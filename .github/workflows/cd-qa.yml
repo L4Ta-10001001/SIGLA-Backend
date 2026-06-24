@@ -1,0 +1,43 @@
+name: Deploy QA
+
+on:
+  push:
+    branches:
+      - QA
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deploy on EC2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            if [ ! -d "/home/ubuntu/sigla/.git" ]; then
+              git clone -b QA https://github.com/Alex-Xav-Ch/SIGLA-Backend.git /home/ubuntu/sigla
+            fi
+
+            cd /home/ubuntu/sigla
+
+            git fetch origin QA
+            git reset --hard origin/QA
+
+            cd infra/docker
+            rm -f .env
+
+            cat << EOF > .env
+            DB_NAME=sigla_qa
+            DB_USERNAME=${{ secrets.DB_USERNAME }}
+            DB_PASSWORD=${{ secrets.DB_PASSWORD }}
+            JWT_SECRET=${{ secrets.JWT_SECRET }}
+            EOF
+
+            docker compose -f docker-compose.qa.yml down --remove-orphans
+            docker compose -f docker-compose.qa.yml down || true
+            docker compose -f docker-compose.qa.yml up -d --build
