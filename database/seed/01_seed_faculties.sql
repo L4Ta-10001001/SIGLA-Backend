@@ -1,0 +1,23 @@
+INSERT INTO faculties (id, name, created_at, updated_at) VALUES
+    ('10000000-0000-0000-0000-000000000001', 'Facultad de Artes', NOW(), NOW()),
+    ('10000000-0000-0000-0000-000000000002', 'Facultad de Arquitectura y Urbanismo', NOW(), NOW()),
+    ('10000000-0000-0000-0000-000000000003', 'Facultad de Ciencias', NOW(), NOW()),
+    ('10000000-0000-0000-0000-000000000004', 'Facultad de Ciencias Administrativas', NOW(), NOW()),
+    ('10000000-0000-0000-0000-000000000005', 'Facultad de Ciencias Agricolas', NOW(), NOW()),
+    ('10000000-0000-0000-0000-000000000006', 'Facultad de Ciencias Biologicas', NOW(), NOW()),
+    ('10000000-0000-0000-0000-000000000007', 'Facultad de Ciencias de la Discapacidad, Atencion Prehospitalaria y Desastres', NOW(), NOW()),
+    ('10000000-0000-0000-0000-000000000008', 'Facultad de Ciencias Economicas', NOW(), NOW()),
+    ('10000000-0000-0000-0000-000000000009', 'Facultad de Ciencias Medicas', NOW(), NOW()),
+    ('10000000-0000-0000-0000-000000000010', 'Facultad de Ciencias Psicologicas', NOW(), NOW()),
+    ('10000000-0000-0000-0000-000000000011', 'Facultad de Ciencias Quimicas', NOW(), NOW()),
+    ('10000000-0000-0000-0000-000000000012', 'Facultad de Ciencias Sociales y Humanas', NOW(), NOW()),
+    ('10000000-0000-0000-0000-000000000013', 'Facultad de Comunicacion Social', NOW(), NOW()),
+    ('10000000-0000-0000-0000-000000000014', 'Facultad de Cultura Fisica', NOW(), NOW()),
+    ('10000000-0000-0000-0000-000000000015', 'Facultad de Ingenieria y Ciencias Aplicadas', NOW(), NOW()),
+    ('10000000-0000-0000-0000-000000000016', 'Facultad de Filosofia, Letras y Ciencias de la Educacion', NOW(), NOW()),
+    ('10000000-0000-0000-0000-000000000017', 'Facultad de Ingenieria en Geologia, Minas, Petroleo y Ambiental', NOW(), NOW()),
+    ('10000000-0000-0000-0000-000000000018', 'Facultad de Ingenieria Quimica', NOW(), NOW()),
+    ('10000000-0000-0000-0000-000000000019', 'Facultad de Jurisprudencia, Ciencias Politicas y Sociales', NOW(), NOW()),
+    ('10000000-0000-0000-0000-000000000020', 'Facultad de Medicina Veterinaria y Zootecnia', NOW(), NOW()),
+    ('10000000-0000-0000-0000-000000000021', 'Facultad de Odontologia', NOW(), NOW())
+ON CONFLICT DO NOTHING;

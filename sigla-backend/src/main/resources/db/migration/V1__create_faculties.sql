@@ -1,0 +1,8 @@
+CREATE TABLE IF NOT EXISTS faculties (
+    id UUID PRIMARY KEY,
+    name VARCHAR(150) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    updated_at TIMESTAMP WITH TIME ZONE NOT NULL
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uk_faculties_name_lower ON faculties (LOWER(name));
