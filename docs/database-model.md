@@ -30,7 +30,97 @@ El dominio del sistema se encuentra organizado en los siguientes contextos:
 
 Los modulos de Inventario, Incidencias, Inteligencia Artificial y MCP permanecen definidos para futuras fases.
 
-## 4. Diagrama General del Modelo Relacional
+## 4. Convencion de Traduccion Tecnica
+
+La documentacion del modelo de datos se mantiene en espanol para conservar claridad con el negocio. La implementacion tecnica se realizara en ingles para nombres de entidades JPA, tablas, columnas, repositorios, migraciones y componentes relacionados con persistencia.
+
+Esta tabla sirve como referencia para mantener consistencia entre el modelo documentado y la implementacion futura:
+
+| Termino en espanol | Nombre tecnico en ingles | Tabla sugerida |
+| --- | --- | --- |
+| Usuario | User | users |
+| Administrador | Administrator | users |
+| Docente | Teacher | users |
+| Facultad | Faculty | faculties |
+| Carrera | AcademicProgram | academic_programs |
+| Materia | Subject | subjects |
+| Docente_Materia | TeacherSubject | teacher_subjects |
+| Periodo Academico | AcademicPeriod | academic_periods |
+| Laboratorio | Laboratory | laboratories |
+| Horario Base | BaseSchedule | base_schedules |
+| Sesion | Session | sessions |
+| Asistencia Docente | TeacherAttendance | teacher_attendance |
+| Puesto | Workstation | workstations |
+| Equipo | Equipment | equipment |
+| Software Instalado | InstalledSoftware | installed_software |
+| Incidencia | Incident | incidents |
+| Recomendacion Laboratorio | LaboratoryRecommendation | laboratory_recommendations |
+| Analisis Ocupacion | OccupancyAnalysis | occupancy_analyses |
+| Consulta IA | AiQuery | ai_queries |
+
+Para columnas se utilizara `snake_case` en base de datos y `camelCase` en Java. Ejemplo: `fecha_inicio` en PostgreSQL y `startDate` en Java cuando se use traduccion completa.
+
+### Traduccion de Atributos y Columnas
+
+| Atributo en espanol | Atributo Java en ingles | Columna PostgreSQL sugerida |
+| --- | --- | --- |
+| id | id | id |
+| nombre | name | name |
+| apellido | lastName | last_name |
+| correo | email | email |
+| password | password | password |
+| contrasena | password | password |
+| role | role | role |
+| rol | role | role |
+| enabled | enabled | enabled |
+| activo | active | active |
+| estado | status | status |
+| createdAt | createdAt | created_at |
+| updatedAt | updatedAt | updated_at |
+| creadoEn | createdAt | created_at |
+| actualizadoEn | updatedAt | updated_at |
+| facultadId | facultyId | faculty_id |
+| carreraId | academicProgramId | academic_program_id |
+| materiaId | subjectId | subject_id |
+| usuarioId | userId | user_id |
+| docenteId | teacherId | teacher_id |
+| periodoAcademicoId | academicPeriodId | academic_period_id |
+| laboratorioId | laboratoryId | laboratory_id |
+| horarioBaseId | baseScheduleId | base_schedule_id |
+| puestoId | workstationId | workstation_id |
+| equipoId | equipmentId | equipment_id |
+| laboratorioOrigenId | sourceLaboratoryId | source_laboratory_id |
+| laboratorioSugeridoId | suggestedLaboratoryId | suggested_laboratory_id |
+| fechaInicio | startDate | start_date |
+| fechaFin | endDate | end_date |
+| fecha | date | date |
+| fechaGeneracion | generatedAt | generated_at |
+| fechaAnalisis | analyzedAt | analyzed_at |
+| diaSemana | dayOfWeek | day_of_week |
+| horaInicio | startTime | start_time |
+| horaFin | endTime | end_time |
+| codigo | code | code |
+| tipo | type | type |
+| capacidadMaxima | maxCapacity | max_capacity |
+| semestre | semester | semester |
+| fila | rowNumber | row_number |
+| columna | columnNumber | column_number |
+| version | version | version |
+| descripcion | description | description |
+| categoria | category | category |
+| prioridad | priority | priority |
+| solucion | solution | solution |
+| motivo | reason | reason |
+| pregunta | question | question |
+| respuesta | answer | answer |
+| totalEstudiantes | studentCount | student_count |
+| asistenciaDocente | teacherAttendance | teacher_attendance |
+| porcentajeOcupacion | occupancyPercentage | occupancy_percentage |
+| tipoAnalisis | analysisType | analysis_type |
+
+Los valores de enumeraciones podran mantenerse en ingles o espanol tecnico segun se defina antes de la implementacion, pero deberan ser consistentes en todo el backend y en las migraciones.
+
+## 5. Diagrama General del Modelo Relacional
 
 ```mermaid
 erDiagram
@@ -234,7 +324,7 @@ erDiagram
     USUARIO ||--o{ CONSULTA_IA : realiza
 ```
 
-## 5. Modelo de Autenticacion
+## 6. Modelo de Autenticacion
 
 ### Entidad Usuario
 
@@ -250,7 +340,7 @@ erDiagram
 | created_at | TIMESTAMP | NOT NULL |
 | updated_at | TIMESTAMP | NOT NULL |
 
-## 6. Modelo Academico
+## 7. Modelo Academico
 
 ### Entidad Facultad
 
@@ -317,7 +407,7 @@ Restriccion adicional:
 | --- | --- |
 | Indice unico parcial sobre estado = ACTIVO | Permite mantener un unico periodo academico activo. |
 
-## 7. Modelo de Laboratorios
+## 8. Modelo de Laboratorios
 
 ### Entidad Laboratorio
 
@@ -332,7 +422,7 @@ Restriccion adicional:
 | created_at | TIMESTAMP | NOT NULL |
 | updated_at | TIMESTAMP | NOT NULL |
 
-## 8. Modelo de Horarios
+## 9. Modelo de Horarios
 
 ### Entidad Horario_Base
 
@@ -357,7 +447,7 @@ Restricciones principales:
 | Sin solapamiento por laboratorio | No deben existir horarios superpuestos para el mismo laboratorio en el mismo periodo y dia. |
 | Validacion docente-materia | Para crear un horario base debe existir previamente la relacion entre el docente y la materia. |
 
-## 9. Modelo de Sesiones
+## 10. Modelo de Sesiones
 
 ### Entidad Sesion
 
@@ -377,7 +467,7 @@ Restricciones principales:
 | created_at | TIMESTAMP | NOT NULL |
 | updated_at | TIMESTAMP | NOT NULL |
 
-## 10. Modelo de Inventario Futuro
+## 11. Modelo de Inventario Futuro
 
 Estas entidades pertenecen a futuras fases del proyecto y no forman parte del MVP.
 
@@ -419,7 +509,7 @@ Estas entidades pertenecen a futuras fases del proyecto y no forman parte del MV
 | created_at | TIMESTAMP | NOT NULL |
 | updated_at | TIMESTAMP | NOT NULL |
 
-## 11. Modelo de Incidencias Futuro
+## 12. Modelo de Incidencias Futuro
 
 ### Entidad Incidencia
 
@@ -440,7 +530,7 @@ Estas entidades pertenecen a futuras fases del proyecto y no forman parte del MV
 | created_at | TIMESTAMP | NOT NULL |
 | updated_at | TIMESTAMP | NOT NULL |
 
-## 12. Modelo de Inteligencia Artificial Futuro
+## 13. Modelo de Inteligencia Artificial Futuro
 
 ### Entidad Recomendacion_Laboratorio
 
@@ -467,7 +557,7 @@ Estas entidades pertenecen a futuras fases del proyecto y no forman parte del MV
 | created_at | TIMESTAMP | NOT NULL |
 | updated_at | TIMESTAMP | NOT NULL |
 
-## 13. Modelo MCP Futuro
+## 14. Modelo MCP Futuro
 
 ### Entidad Consulta_IA
 
@@ -481,7 +571,7 @@ Estas entidades pertenecen a futuras fases del proyecto y no forman parte del MV
 | created_at | TIMESTAMP | NOT NULL |
 | updated_at | TIMESTAMP | NOT NULL |
 
-## 14. Restricciones de Integridad
+## 15. Restricciones de Integridad
 
 La base de datos implementa las siguientes restricciones:
 
@@ -497,7 +587,7 @@ La base de datos implementa las siguientes restricciones:
 - Uso de valores controlados para estados, roles y tipos.
 - Separacion entre entidades del MVP y entidades futuras.
 
-## 15. Modelo de Datos Futuro
+## 16. Modelo de Datos Futuro
 
 Las siguientes entidades permanecen definidas para futuras fases del proyecto:
 

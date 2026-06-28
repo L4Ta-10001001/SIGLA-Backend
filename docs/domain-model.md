@@ -36,9 +36,39 @@ El MVP incluye:
 
 Tambien se incluyen entidades futuras para reflejar la vision evolutiva del sistema, pero estas no forman parte de la implementacion inicial.
 
-## 4. Modelo de Dominio del MVP
+## 4. Convencion de Traduccion Tecnica
 
-### 4.1 Autenticacion
+La documentacion del dominio se mantiene en espanol para conservar claridad con el negocio. La implementacion tecnica del backend se realizara en ingles, utilizando nombres consistentes para paquetes, clases, metodos, DTOs, endpoints y tablas cuando corresponda.
+
+Esta tabla sirve como referencia para evitar ambiguedades durante la implementacion:
+
+| Termino en espanol | Nombre tecnico en ingles | Uso sugerido |
+| --- | --- | --- |
+| Usuario | User | Entidad de autenticacion y seguridad. |
+| Administrador | Administrator | Rol administrativo del MVP. |
+| Docente | Teacher | Usuario con rol docente. |
+| Facultad | Faculty | Entidad academica superior. |
+| Carrera | AcademicProgram | Programa academico asociado a una facultad. |
+| Materia | Subject | Asignatura asociada a una carrera. |
+| Docente_Materia | TeacherSubject | Asignacion entre docente y materia. |
+| Periodo Academico | AcademicPeriod | Ciclo academico usado para planificacion. |
+| Laboratorio | Laboratory | Espacio fisico academico. |
+| Horario Base | BaseSchedule | Plantilla semanal de planificacion. |
+| Sesion | Session | Clase real ejecutada en una fecha especifica. |
+| Asistencia Docente | TeacherAttendance | Registro de asistencia del docente en una sesion. |
+| Puesto | Workstation | Puesto fisico dentro de un laboratorio. |
+| Equipo | Equipment | Recurso tecnologico asociado a laboratorio o puesto. |
+| Software Instalado | InstalledSoftware | Software registrado en un equipo. |
+| Incidencia | Incident | Problema o solicitud operativa. |
+| Recomendacion Laboratorio | LaboratoryRecommendation | Recomendacion generada para optimizacion. |
+| Analisis Ocupacion | OccupancyAnalysis | Analisis historico o calculado de ocupacion. |
+| Consulta IA | AiQuery | Consulta realizada al asistente inteligente. |
+
+Los valores de enumeraciones podran mantenerse en ingles o espanol tecnico segun se defina antes de la implementacion, pero deberan ser consistentes en todo el backend.
+
+## 5. Modelo de Dominio del MVP
+
+### 5.1 Autenticacion
 
 ### Usuario
 
@@ -66,9 +96,9 @@ Relaciones:
 | Usuario DOCENTE 1:N HorarioBase | Un docente puede tener varios horarios base asignados. |
 | Usuario DOCENTE 1:N Sesion | Un docente puede estar asociado a varias sesiones academicas. |
 
-## 5. Gestion Academica
+## 6. Gestion Academica
 
-### 5.1 Facultad
+### 6.1 Facultad
 
 Representa una unidad academica superior dentro de la institucion.
 
@@ -85,7 +115,7 @@ Relaciones:
 | --- | --- |
 | Facultad 1:N Carrera | Una facultad puede contener varias carreras. |
 
-### 5.2 Carrera
+### 6.2 Carrera
 
 Representa un programa academico perteneciente a una facultad.
 
@@ -104,7 +134,7 @@ Relaciones:
 | Carrera N:1 Facultad | Una carrera pertenece a una facultad. |
 | Carrera 1:N Materia | Una carrera puede contener varias materias. |
 
-### 5.3 Materia
+### 6.3 Materia
 
 Representa una asignatura perteneciente a una carrera.
 
@@ -124,7 +154,7 @@ Relaciones:
 | Materia N:1 Carrera | Una materia pertenece a una carrera. |
 | Materia N:M Usuario DOCENTE | Una materia puede ser impartida por varios docentes. |
 
-### 5.4 Docente_Materia
+### 6.4 Docente_Materia
 
 Representa la asignacion entre un docente y una materia.
 
@@ -146,7 +176,7 @@ Relaciones:
 | Docente_Materia N:1 Usuario DOCENTE | Una asignacion pertenece a un docente. |
 | Docente_Materia N:1 Materia | Una asignacion pertenece a una materia. |
 
-### 5.5 PeriodoAcademico
+### 6.5 PeriodoAcademico
 
 Representa el ciclo academico sobre el cual se planifican horarios y sesiones.
 
@@ -166,9 +196,9 @@ Relaciones:
 | --- | --- |
 | PeriodoAcademico 1:N HorarioBase | Un periodo academico puede contener varios horarios base. |
 
-## 6. Gestion de Laboratorios
+## 7. Gestion de Laboratorios
 
-### 6.1 Laboratorio
+### 7.1 Laboratorio
 
 Representa un espacio fisico utilizado para actividades academicas.
 
@@ -193,9 +223,9 @@ Relaciones:
 | Laboratorio 1:N Equipo | Relacion futura. |
 | Laboratorio 1:N Incidencia | Relacion futura. |
 
-## 7. Gestion de Horarios
+## 8. Gestion de Horarios
 
-### 7.1 HorarioBase
+### 8.1 HorarioBase
 
 Representa una plantilla semanal de planificacion academica.
 
@@ -224,9 +254,9 @@ Relaciones:
 | HorarioBase N:1 Laboratorio | Un horario base utiliza un laboratorio. |
 | HorarioBase 1:N Sesion | Un horario base puede generar varias sesiones. |
 
-## 8. Gestion de Sesiones
+## 9. Gestion de Sesiones
 
-### 8.1 Sesion
+### 9.1 Sesion
 
 Representa una clase real en una fecha especifica.
 
@@ -257,11 +287,11 @@ Relaciones:
 | Sesion N:1 Usuario DOCENTE | Una sesion es impartida por un docente. |
 | Sesion N:1 Laboratorio | Una sesion se realiza en un laboratorio. |
 
-## 9. Entidades Futuras
+## 10. Entidades Futuras
 
 Las siguientes entidades forman parte de la vision futura del sistema, pero no se implementan en el MVP.
 
-### 9.1 Puesto
+### 10.1 Puesto
 
 Representa un asiento o espacio fisico dentro de un laboratorio.
 
@@ -274,7 +304,7 @@ Representa un asiento o espacio fisico dentro de un laboratorio.
 | estado | ACTIVO, INACTIVO o MANTENIMIENTO. |
 | laboratorioId | Referencia al laboratorio. |
 
-### 9.2 Equipo
+### 10.2 Equipo
 
 Representa un recurso tecnologico ubicado dentro de un laboratorio.
 
@@ -288,7 +318,7 @@ Representa un recurso tecnologico ubicado dentro de un laboratorio.
 | laboratorioId | Referencia al laboratorio. |
 | puestoId | Referencia opcional al puesto. |
 
-### 9.3 SoftwareInstalado
+### 10.3 SoftwareInstalado
 
 Representa el software disponible en un equipo de computo.
 
@@ -299,7 +329,7 @@ Representa el software disponible en un equipo de computo.
 | version | Version instalada. |
 | equipoId | Referencia al equipo. |
 
-### 9.4 Incidencia
+### 10.4 Incidencia
 
 Representa un problema o solicitud relacionada con un laboratorio, equipo o puesto.
 
@@ -318,7 +348,7 @@ Representa un problema o solicitud relacionada con un laboratorio, equipo o pues
 | equipoId | Referencia opcional al equipo. |
 | puestoId | Referencia opcional al puesto. |
 
-### 9.5 RecomendacionLaboratorio
+### 10.5 RecomendacionLaboratorio
 
 Representa una recomendacion generada para optimizar el uso de laboratorios.
 
@@ -331,7 +361,7 @@ Representa una recomendacion generada para optimizar el uso de laboratorios.
 | motivo | Justificacion de la recomendacion. |
 | estado | PENDIENTE, ACEPTADA o RECHAZADA. |
 
-### 9.6 AnalisisOcupacion
+### 10.6 AnalisisOcupacion
 
 Representa un analisis calculado sobre el uso de los laboratorios.
 
@@ -342,7 +372,7 @@ Representa un analisis calculado sobre el uso de los laboratorios.
 | porcentajeOcupacion | Porcentaje de ocupacion. |
 | tipoAnalisis | DIARIO, SEMANAL o MENSUAL. |
 
-### 9.7 ConsultaIA
+### 10.7 ConsultaIA
 
 Representa una consulta realizada al asistente inteligente.
 
@@ -354,7 +384,7 @@ Representa una consulta realizada al asistente inteligente.
 | respuesta | Respuesta generada. |
 | usuarioId | Usuario que realizo la consulta. |
 
-## 10. Resumen de Entidades del MVP
+## 11. Resumen de Entidades del MVP
 
 | Area | Entidades |
 | --- | --- |
@@ -364,7 +394,7 @@ Representa una consulta realizada al asistente inteligente.
 | Gestion de Horarios | HorarioBase |
 | Gestion de Sesiones | Sesion |
 
-## 11. Resumen de Entidades Futuras
+## 12. Resumen de Entidades Futuras
 
 | Area | Entidades |
 | --- | --- |
@@ -373,7 +403,7 @@ Representa una consulta realizada al asistente inteligente.
 | Inteligencia Artificial | RecomendacionLaboratorio, AnalisisOcupacion |
 | MCP | ConsultaIA |
 
-## 12. Consideraciones del Modelo
+## 13. Consideraciones del Modelo
 
 - El modelo de dominio del MVP se mantiene enfocado en la administracion academica y operativa de laboratorios.
 - El docente se representa como un usuario con rol DOCENTE.
