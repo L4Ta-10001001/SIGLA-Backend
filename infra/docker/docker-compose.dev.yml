@@ -4,14 +4,14 @@
 services:
   postgres:
     image: postgres:17
-    container_name: sigla-postgres-dev
+    container_name: sigla-postgres
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${DB_NAME}
       POSTGRES_USER: ${DB_USERNAME}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
-      - postgres_dev_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 10s
@@ -22,19 +22,51 @@ services:
     build:
       context: ../../sigla-backend
       dockerfile: Dockerfile
-    container_name: sigla-backend-dev
+    container_name: sigla-backend
     restart: unless-stopped
     environment:
-      SPRING_PROFILES_ACTIVE: dev
       DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME}
       DB_USERNAME: ${DB_USERNAME}
       DB_PASSWORD: ${DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
+      SIGLA_ADMIN_USERNAME: ${SIGLA_ADMIN_USERNAME}
+      SIGLA_ADMIN_PASSWORD: ${SIGLA_ADMIN_PASSWORD}
     ports:
       - "8080:8080"
     depends_on:
       postgres:
         condition: service_healthy
 
+  seed:
+    image: postgres:17
+    container_name: sigla-seed
+    restart: "no"
+    environment:
+      PGPASSWORD: ${DB_PASSWORD}
+    volumes:
+      - ../../database/seed:/seed:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      backend:
+        condition: service_started
+    command:
+      - /bin/sh
+      - -c
+      - |
+        echo "Esperando a que Flyway cree la tabla faculties..."
+        until psql -h postgres -U ${DB_USERNAME} -d ${DB_NAME} -tAc "SELECT 1 FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'faculties';" | grep -q 1; do
+          sleep 2
+        done
+
+        for seed in /seed/*.sql; do
+          if [ -f "$$seed" ]; then
+            echo "Ejecutando seed: $$seed"
+            psql -h postgres -U ${DB_USERNAME} -d ${DB_NAME} -v ON_ERROR_STOP=1 -f "$$seed"
+          fi
+        done
+
+        echo "Carga de seeds finalizada."
+
 volumes:
-  postgres_dev_data:
+  postgres_data:
