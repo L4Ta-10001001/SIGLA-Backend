@@ -1,9 +1,9 @@
 name: Deploy QA
 
-on:
-  push:
-    branches:
-      - QA
+# on:
+#   push:
+#     branches:
+#       - QA
 
 jobs:
   deploy:
