@@ -1,0 +1,92 @@
+# Requerimientos Funcionales SIGLA
+
+Este documento define los requerimientos funcionales del Sistema Integral de Gestion de Laboratorios Academicos (SIGLA). Los requerimientos RF-001 a RF-047 corresponden al MVP. Los requerimientos RF-F001 a RF-F007 quedan definidos para fases futuras.
+
+## Login y Logout
+
+- RF-001. Autenticacion de Usuarios: el sistema debe permitir que un usuario administrador inicie sesion mediante usuario y contrasena.
+- RF-002. Cierre de Sesion: el sistema debe permitir al usuario administrador cerrar su sesion de manera segura.
+
+## Gestion Academica
+
+- RF-003. Registrar Periodo Academico: el sistema debe permitir registrar periodos academicos indicando nombre, fecha de inicio, fecha de fin y estado.
+- RF-004. Consultar Periodos Academicos: el sistema debe permitir consultar la lista de periodos academicos registrados.
+- RF-005. Actualizar Periodo Academico: el sistema debe permitir modificar la informacion de un periodo academico.
+- RF-006. Gestionar Estado de Periodo Academico: el sistema debe permitir activar o cerrar periodos academicos, manteniendo unicamente un periodo academico activo a la vez.
+- RF-007. Registrar Facultad: el sistema debe permitir registrar facultades academicas.
+- RF-008. Consultar Facultades: el sistema debe permitir consultar facultades registradas.
+- RF-009. Actualizar Facultad: el sistema debe permitir modificar facultades registradas.
+- RF-010. Eliminar Facultad: el sistema debe permitir eliminar facultades que no tengan carreras asociadas.
+- RF-011. Registrar Carrera: el sistema debe permitir registrar carreras academicas asociadas a una facultad.
+- RF-012. Consultar Carreras: el sistema debe permitir consultar carreras registradas.
+- RF-013. Actualizar Carrera: el sistema debe permitir modificar carreras registradas.
+- RF-014. Eliminar Carrera: el sistema debe permitir eliminar carreras que no tengan materias asociadas.
+- RF-015. Registrar Materia: el sistema debe permitir registrar materias asociadas a una carrera.
+- RF-016. Consultar Materias: el sistema debe permitir consultar materias registradas.
+- RF-017. Actualizar Materia: el sistema debe permitir modificar materias registradas.
+- RF-018. Eliminar Materia: el sistema debe impedir eliminar materias que posean horarios o sesiones asociadas.
+- RF-019. Registrar Docente: el sistema debe permitir registrar docentes.
+- RF-020. Consultar Docentes: el sistema debe permitir consultar docentes registrados.
+- RF-021. Actualizar Docente: el sistema debe permitir modificar la informacion de docentes.
+- RF-022. Eliminar Docente: el sistema debe impedir eliminar docentes que posean horarios o sesiones asociadas.
+- RF-023. Asignar Materias a Docentes: el sistema debe permitir asociar una o varias materias a un docente.
+
+## Gestion de Laboratorios
+
+- RF-024. Registrar Laboratorio: el sistema debe permitir registrar laboratorios indicando codigo, nombre, tipo, capacidad maxima y estado.
+- RF-025. Consultar Laboratorios: el sistema debe permitir consultar laboratorios registrados.
+- RF-026. Actualizar Laboratorio: el sistema debe permitir modificar la informacion de laboratorios.
+- RF-027. Eliminar Laboratorio: el sistema debe impedir eliminar laboratorios que posean horarios o sesiones asociadas.
+- RF-028. Filtrar Laboratorios: el sistema debe permitir filtrar laboratorios por tipo, estado, nombre o codigo.
+- RF-029. Validar Disponibilidad de Laboratorio: el sistema debe impedir asignar laboratorios que no se encuentren en estado `ACTIVO`.
+
+## Gestion de Horarios
+
+- RF-030. Registrar Horario Base: el sistema debe permitir registrar horarios base para un periodo academico.
+- RF-031. Consultar Horarios Base: el sistema debe permitir consultar horarios base registrados.
+- RF-032. Actualizar Horario Base: el sistema debe permitir modificar horarios base existentes.
+- RF-033. Eliminar Horario Base: el sistema debe permitir eliminar horarios base.
+- RF-034. Validar Conflictos de Laboratorio: el sistema debe impedir registrar horarios que generen solapamiento de laboratorio dentro del mismo periodo academico.
+- RF-035. Validar Conflictos de Docente: el sistema debe impedir registrar horarios que generen solapamiento de docente dentro del mismo periodo academico.
+
+## Gestion de Sesiones
+
+- RF-036. Generar Sesiones Automaticamente: el sistema debe generar automaticamente sesiones academicas a partir de los horarios base definidos para un periodo academico.
+- RF-037. Registrar Sesion Manual: el sistema debe permitir registrar sesiones de forma manual.
+- RF-038. Consultar Sesiones: el sistema debe permitir consultar sesiones programadas.
+- RF-039. Actualizar Sesion: el sistema debe permitir modificar informacion de sesiones.
+- RF-040. Cancelar Sesion: el sistema debe permitir cancelar sesiones programadas.
+- RF-041. Cambiar Estado de Sesion: el sistema debe permitir actualizar el estado de una sesion.
+- RF-042. Registrar Asistencia Docente: el sistema debe permitir registrar la asistencia del docente para una sesion.
+- RF-043. Validar Conflictos en Sesiones Manuales: el sistema debe impedir registrar sesiones manuales que generen conflictos de laboratorio o docente.
+
+### Estados de Sesion
+
+- `PROGRAMADA`
+- `EN_CURSO`
+- `FINALIZADA`
+- `CANCELADA`
+
+### Valores de Asistencia Docente
+
+- `LLEGO`
+- `RETRASO`
+- `NO_LLEGO`
+- `NO_REGISTRADA`
+
+## Dashboard
+
+- RF-044. Consultar Dashboard General: el sistema debe mostrar indicadores generales de operacion.
+- RF-045. Visualizar Estado de Laboratorios: el sistema debe mostrar la cantidad de laboratorios activos, en mantenimiento y cerrados.
+- RF-046. Consultar Sesiones del Dia: el sistema debe mostrar las sesiones programadas para la fecha actual.
+- RF-047. Visualizar Ocupacion de Laboratorios: el sistema debe calcular y mostrar el porcentaje de ocupacion de cada laboratorio utilizando la capacidad maxima registrada y el total de estudiantes de la sesion en curso.
+
+## Evolucion Futura
+
+- RF-F001. Gestion de Equipos: administracion de equipos asociados a laboratorios.
+- RF-F002. Gestion de Puestos: administracion de puestos de trabajo dentro de laboratorios.
+- RF-F003. Gestion de Inventario: control de activos tecnologicos.
+- RF-F004. Gestion de Incidencias: registro y seguimiento de incidencias y solicitudes.
+- RF-F005. Dashboard Avanzado: visualizacion avanzada con indicadores historicos y monitoreo ampliado.
+- RF-F006. Inteligencia Artificial: optimizacion de ocupacion y recomendaciones automaticas.
+- RF-F007. MCP y Asistente Inteligente: consultas y acciones mediante lenguaje natural.

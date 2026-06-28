@@ -1,0 +1,413 @@
+# Modelo de Dominio SIGLA
+
+## 1. Descripcion del Documento
+
+El presente documento describe el modelo de dominio del Sistema Integral de Gestion de Laboratorios Academicos (SIGLA).
+
+Su proposito es representar los principales conceptos del negocio, sus entidades, relaciones y responsabilidades dentro del sistema. Este modelo sirve como base para el diseno de la logica de negocio, la definicion de casos de uso, la estructura modular del backend y la posterior implementacion bajo los principios de Arquitectura Hexagonal.
+
+Este documento no describe detalles fisicos de base de datos, contratos de API ni lenguaje ubicuo, ya que dichos elementos se documentan por separado.
+
+## 2. Objetivo del Modelo de Dominio
+
+El modelo de dominio tiene como objetivo identificar y organizar los elementos principales que participan en la gestion de laboratorios academicos.
+
+A traves de este modelo se busca:
+
+- Representar las entidades principales del sistema.
+- Definir las relaciones entre los elementos del dominio.
+- Separar las responsabilidades por areas funcionales.
+- Facilitar la implementacion de reglas de negocio.
+- Servir como referencia para el diseno de casos de uso y servicios de aplicacion.
+
+## 3. Alcance del Modelo de Dominio
+
+El modelo de dominio contempla las entidades necesarias para el Producto Minimo Viable (MVP) de SIGLA.
+
+El MVP incluye:
+
+- Autenticacion de usuarios.
+- Gestion academica.
+- Gestion de laboratorios.
+- Gestion de horarios base.
+- Gestion de sesiones academicas.
+- Registro de asistencia docente.
+- Consulta de indicadores operativos.
+
+Tambien se incluyen entidades futuras para reflejar la vision evolutiva del sistema, pero estas no forman parte de la implementacion inicial.
+
+## 4. Convencion de Traduccion Tecnica
+
+La documentacion del dominio se mantiene en espanol para conservar claridad con el negocio. La implementacion tecnica del backend se realizara en ingles, utilizando nombres consistentes para paquetes, clases, metodos, DTOs, endpoints y tablas cuando corresponda.
+
+Esta tabla sirve como referencia para evitar ambiguedades durante la implementacion:
+
+| Termino en espanol | Nombre tecnico en ingles | Uso sugerido |
+| --- | --- | --- |
+| Usuario | User | Entidad de autenticacion y seguridad. |
+| Administrador | Administrator | Rol administrativo del MVP. |
+| Docente | Teacher | Usuario con rol docente. |
+| Facultad | Faculty | Entidad academica superior. |
+| Carrera | AcademicProgram | Programa academico asociado a una facultad. |
+| Materia | Subject | Asignatura asociada a una carrera. |
+| Docente_Materia | TeacherSubject | Asignacion entre docente y materia. |
+| Periodo Academico | AcademicPeriod | Ciclo academico usado para planificacion. |
+| Laboratorio | Laboratory | Espacio fisico academico. |
+| Horario Base | BaseSchedule | Plantilla semanal de planificacion. |
+| Sesion | Session | Clase real ejecutada en una fecha especifica. |
+| Asistencia Docente | TeacherAttendance | Registro de asistencia del docente en una sesion. |
+| Puesto | Workstation | Puesto fisico dentro de un laboratorio. |
+| Equipo | Equipment | Recurso tecnologico asociado a laboratorio o puesto. |
+| Software Instalado | InstalledSoftware | Software registrado en un equipo. |
+| Incidencia | Incident | Problema o solicitud operativa. |
+| Recomendacion Laboratorio | LaboratoryRecommendation | Recomendacion generada para optimizacion. |
+| Analisis Ocupacion | OccupancyAnalysis | Analisis historico o calculado de ocupacion. |
+| Consulta IA | AiQuery | Consulta realizada al asistente inteligente. |
+
+Los valores de enumeraciones podran mantenerse en ingles o espanol tecnico segun se defina antes de la implementacion, pero deberan ser consistentes en todo el backend.
+
+## 5. Modelo de Dominio del MVP
+
+### 5.1 Autenticacion
+
+### Usuario
+
+Representa a una persona registrada dentro del sistema.
+
+En el MVP, el usuario principal es el administrador. Tambien se contempla el rol docente como parte del dominio academico, aunque no dispone de un modulo independiente de interaccion.
+
+| Atributo | Descripcion |
+| --- | --- |
+| id | Identificador unico del usuario. |
+| nombre | Nombre del usuario. |
+| apellido | Apellido del usuario. |
+| correo | Correo institucional. |
+| password | Contrasena hasheada. |
+| role | Rol del usuario: ADMIN o DOCENTE. |
+| enabled | Indica si el usuario esta activo o inactivo. |
+| createdAt | Fecha de creacion del registro. |
+| updatedAt | Fecha de ultima actualizacion. |
+
+Relaciones:
+
+| Relacion | Descripcion |
+| --- | --- |
+| Usuario DOCENTE N:M Materia | Un docente puede estar asignado a varias materias y una materia puede ser impartida por varios docentes. |
+| Usuario DOCENTE 1:N HorarioBase | Un docente puede tener varios horarios base asignados. |
+| Usuario DOCENTE 1:N Sesion | Un docente puede estar asociado a varias sesiones academicas. |
+
+## 6. Gestion Academica
+
+### 6.1 Facultad
+
+Representa una unidad academica superior dentro de la institucion.
+
+| Atributo | Descripcion |
+| --- | --- |
+| id | Identificador unico de la facultad. |
+| nombre | Nombre de la facultad. |
+| createdAt | Fecha de creacion. |
+| updatedAt | Fecha de actualizacion. |
+
+Relaciones:
+
+| Relacion | Descripcion |
+| --- | --- |
+| Facultad 1:N Carrera | Una facultad puede contener varias carreras. |
+
+### 6.2 Carrera
+
+Representa un programa academico perteneciente a una facultad.
+
+| Atributo | Descripcion |
+| --- | --- |
+| id | Identificador unico de la carrera. |
+| nombre | Nombre de la carrera. |
+| facultadId | Referencia a la facultad a la que pertenece. |
+| createdAt | Fecha de creacion. |
+| updatedAt | Fecha de actualizacion. |
+
+Relaciones:
+
+| Relacion | Descripcion |
+| --- | --- |
+| Carrera N:1 Facultad | Una carrera pertenece a una facultad. |
+| Carrera 1:N Materia | Una carrera puede contener varias materias. |
+
+### 6.3 Materia
+
+Representa una asignatura perteneciente a una carrera.
+
+| Atributo | Descripcion |
+| --- | --- |
+| id | Identificador unico de la materia. |
+| nombre | Nombre de la materia. |
+| semestre | Semestre al que pertenece la materia. |
+| carreraId | Referencia a la carrera a la que pertenece. |
+| createdAt | Fecha de creacion. |
+| updatedAt | Fecha de actualizacion. |
+
+Relaciones:
+
+| Relacion | Descripcion |
+| --- | --- |
+| Materia N:1 Carrera | Una materia pertenece a una carrera. |
+| Materia N:M Usuario DOCENTE | Una materia puede ser impartida por varios docentes. |
+
+### 6.4 Docente_Materia
+
+Representa la asignacion entre un docente y una materia.
+
+Esta entidad permite controlar que materias puede impartir un docente antes de ser utilizado en horarios base o sesiones academicas.
+
+| Atributo | Descripcion |
+| --- | --- |
+| id | Identificador unico de la asignacion. |
+| usuarioId | Referencia al usuario con rol DOCENTE. |
+| materiaId | Referencia a la materia asignada. |
+| estado | Estado de la asignacion: ACTIVO o INACTIVO. |
+| createdAt | Fecha de creacion. |
+| updatedAt | Fecha de actualizacion. |
+
+Relaciones:
+
+| Relacion | Descripcion |
+| --- | --- |
+| Docente_Materia N:1 Usuario DOCENTE | Una asignacion pertenece a un docente. |
+| Docente_Materia N:1 Materia | Una asignacion pertenece a una materia. |
+
+### 6.5 PeriodoAcademico
+
+Representa el ciclo academico sobre el cual se planifican horarios y sesiones.
+
+| Atributo | Descripcion |
+| --- | --- |
+| id | Identificador unico del periodo academico. |
+| nombre | Nombre del periodo, por ejemplo 2024-2025. |
+| fechaInicio | Fecha de inicio. |
+| fechaFin | Fecha de finalizacion. |
+| estado | Estado del periodo: ACTIVO o CERRADO. |
+| createdAt | Fecha de creacion. |
+| updatedAt | Fecha de actualizacion. |
+
+Relaciones:
+
+| Relacion | Descripcion |
+| --- | --- |
+| PeriodoAcademico 1:N HorarioBase | Un periodo academico puede contener varios horarios base. |
+
+## 7. Gestion de Laboratorios
+
+### 7.1 Laboratorio
+
+Representa un espacio fisico utilizado para actividades academicas.
+
+| Atributo | Descripcion |
+| --- | --- |
+| id | Identificador unico del laboratorio. |
+| codigo | Codigo unico del laboratorio. |
+| nombre | Nombre del laboratorio. |
+| tipo | Tipo de laboratorio: COMPUTO, REDES, INDUSTRIAL, TEORICO u OTRO. |
+| capacidadMaxima | Numero maximo de estudiantes permitido. |
+| estado | Estado del laboratorio: ACTIVO, EN_MANTENIMIENTO o CERRADO. |
+| createdAt | Fecha de creacion. |
+| updatedAt | Fecha de actualizacion. |
+
+Relaciones:
+
+| Relacion | Descripcion |
+| --- | --- |
+| Laboratorio 1:N HorarioBase | Un laboratorio puede estar asociado a varios horarios base. |
+| Laboratorio 1:N Sesion | Un laboratorio puede estar asociado a varias sesiones. |
+| Laboratorio 1:N Puesto | Relacion futura. |
+| Laboratorio 1:N Equipo | Relacion futura. |
+| Laboratorio 1:N Incidencia | Relacion futura. |
+
+## 8. Gestion de Horarios
+
+### 8.1 HorarioBase
+
+Representa una plantilla semanal de planificacion academica.
+
+Un horario base define que docente imparte una materia en un laboratorio, dentro de un periodo academico, en un dia y franja horaria especificos.
+
+| Atributo | Descripcion |
+| --- | --- |
+| id | Identificador unico del horario base. |
+| periodoAcademicoId | Referencia al periodo academico. |
+| diaSemana | Dia de la semana. |
+| horaInicio | Hora de inicio. |
+| horaFin | Hora de fin. |
+| docenteId | Referencia al usuario con rol DOCENTE. |
+| materiaId | Referencia a la materia. |
+| laboratorioId | Referencia al laboratorio. |
+| createdAt | Fecha de creacion. |
+| updatedAt | Fecha de actualizacion. |
+
+Relaciones:
+
+| Relacion | Descripcion |
+| --- | --- |
+| HorarioBase N:1 PeriodoAcademico | Un horario base pertenece a un periodo academico. |
+| HorarioBase N:1 Usuario DOCENTE | Un horario base es impartido por un docente. |
+| HorarioBase N:1 Materia | Un horario base corresponde a una materia. |
+| HorarioBase N:1 Laboratorio | Un horario base utiliza un laboratorio. |
+| HorarioBase 1:N Sesion | Un horario base puede generar varias sesiones. |
+
+## 9. Gestion de Sesiones
+
+### 9.1 Sesion
+
+Representa una clase real en una fecha especifica.
+
+Una sesion puede originarse a partir de un horario base o ser creada manualmente. Aunque una sesion pueda estar asociada a un horario base, mantiene su propia referencia a docente, materia y laboratorio para conservar la informacion historica.
+
+| Atributo | Descripcion |
+| --- | --- |
+| id | Identificador unico de la sesion. |
+| horarioBaseId | Referencia opcional al horario base. |
+| materiaId | Referencia a la materia. |
+| docenteId | Referencia al usuario con rol DOCENTE. |
+| laboratorioId | Referencia al laboratorio. |
+| fecha | Fecha de ejecucion de la sesion. |
+| horaInicio | Hora de inicio. |
+| horaFin | Hora de fin. |
+| totalEstudiantes | Numero de estudiantes registrados en la sesion. |
+| estado | PROGRAMADA, EN_CURSO, FINALIZADA o CANCELADA. |
+| asistenciaDocente | LLEGO, RETRASO, NO_LLEGO o NO_REGISTRADA. |
+| createdAt | Fecha de creacion. |
+| updatedAt | Fecha de actualizacion. |
+
+Relaciones:
+
+| Relacion | Descripcion |
+| --- | --- |
+| Sesion N:1 HorarioBase | Una sesion puede originarse desde un horario base. |
+| Sesion N:1 Materia | Una sesion corresponde a una materia. |
+| Sesion N:1 Usuario DOCENTE | Una sesion es impartida por un docente. |
+| Sesion N:1 Laboratorio | Una sesion se realiza en un laboratorio. |
+
+## 10. Entidades Futuras
+
+Las siguientes entidades forman parte de la vision futura del sistema, pero no se implementan en el MVP.
+
+### 10.1 Puesto
+
+Representa un asiento o espacio fisico dentro de un laboratorio.
+
+| Atributo | Descripcion |
+| --- | --- |
+| id | Identificador unico. |
+| codigo | Codigo unico del puesto. |
+| fila | Fila donde se ubica. |
+| columna | Columna donde se ubica. |
+| estado | ACTIVO, INACTIVO o MANTENIMIENTO. |
+| laboratorioId | Referencia al laboratorio. |
+
+### 10.2 Equipo
+
+Representa un recurso tecnologico ubicado dentro de un laboratorio.
+
+| Atributo | Descripcion |
+| --- | --- |
+| id | Identificador unico. |
+| codigo | Codigo unico del equipo. |
+| nombre | Nombre del equipo. |
+| tipo | COMPUTO, REDES, IMPRESORA u OTRO. |
+| estado | ACTIVO, INACTIVO, DANADO o EN_MANTENIMIENTO. |
+| laboratorioId | Referencia al laboratorio. |
+| puestoId | Referencia opcional al puesto. |
+
+### 10.3 SoftwareInstalado
+
+Representa el software disponible en un equipo de computo.
+
+| Atributo | Descripcion |
+| --- | --- |
+| id | Identificador unico. |
+| nombre | Nombre del software. |
+| version | Version instalada. |
+| equipoId | Referencia al equipo. |
+
+### 10.4 Incidencia
+
+Representa un problema o solicitud relacionada con un laboratorio, equipo o puesto.
+
+| Atributo | Descripcion |
+| --- | --- |
+| id | Identificador unico. |
+| codigo | Codigo unico de la incidencia. |
+| fecha | Fecha de registro. |
+| descripcion | Descripcion de la incidencia. |
+| tipo | HARDWARE, SOFTWARE o INFRAESTRUCTURA. |
+| categoria | MENOR, MAYOR o CRITICA. |
+| estado | ABIERTA, EN_PROCESO, RESUELTA o CERRADA. |
+| prioridad | BAJA, MEDIA, ALTA o CRITICA. |
+| solucion | Solucion registrada. |
+| laboratorioId | Referencia al laboratorio. |
+| equipoId | Referencia opcional al equipo. |
+| puestoId | Referencia opcional al puesto. |
+
+### 10.5 RecomendacionLaboratorio
+
+Representa una recomendacion generada para optimizar el uso de laboratorios.
+
+| Atributo | Descripcion |
+| --- | --- |
+| id | Identificador unico. |
+| fechaGeneracion | Fecha de generacion. |
+| laboratorioOrigen | Laboratorio analizado. |
+| laboratorioSugerido | Laboratorio recomendado. |
+| motivo | Justificacion de la recomendacion. |
+| estado | PENDIENTE, ACEPTADA o RECHAZADA. |
+
+### 10.6 AnalisisOcupacion
+
+Representa un analisis calculado sobre el uso de los laboratorios.
+
+| Atributo | Descripcion |
+| --- | --- |
+| id | Identificador unico. |
+| fechaAnalisis | Fecha del analisis. |
+| porcentajeOcupacion | Porcentaje de ocupacion. |
+| tipoAnalisis | DIARIO, SEMANAL o MENSUAL. |
+
+### 10.7 ConsultaIA
+
+Representa una consulta realizada al asistente inteligente.
+
+| Atributo | Descripcion |
+| --- | --- |
+| id | Identificador unico. |
+| fecha | Fecha de la consulta. |
+| pregunta | Pregunta realizada. |
+| respuesta | Respuesta generada. |
+| usuarioId | Usuario que realizo la consulta. |
+
+## 11. Resumen de Entidades del MVP
+
+| Area | Entidades |
+| --- | --- |
+| Autenticacion | Usuario |
+| Gestion Academica | Facultad, Carrera, Materia, Docente_Materia, PeriodoAcademico |
+| Gestion de Laboratorios | Laboratorio |
+| Gestion de Horarios | HorarioBase |
+| Gestion de Sesiones | Sesion |
+
+## 12. Resumen de Entidades Futuras
+
+| Area | Entidades |
+| --- | --- |
+| Inventario | Puesto, Equipo, SoftwareInstalado |
+| Incidencias | Incidencia |
+| Inteligencia Artificial | RecomendacionLaboratorio, AnalisisOcupacion |
+| MCP | ConsultaIA |
+
+## 13. Consideraciones del Modelo
+
+- El modelo de dominio del MVP se mantiene enfocado en la administracion academica y operativa de laboratorios.
+- El docente se representa como un usuario con rol DOCENTE.
+- La relacion Docente_Materia permite controlar que materias puede impartir un docente.
+- Las sesiones conservan referencias propias a docente, materia y laboratorio para mantener informacion historica.
+- Las entidades futuras quedan definidas conceptualmente, pero no se implementan en la primera version del sistema.
+- El modelo esta preparado para ser implementado dentro de una arquitectura modular y hexagonal.
