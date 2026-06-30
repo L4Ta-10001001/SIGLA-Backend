@@ -21,7 +21,7 @@ public class FacultyPersistenceAdapter implements FacultyRepository {
 
     @Override
     public Faculty save(Faculty faculty) {
-        var entity = facultyJpaRepository.save(FacultyPersistenceMapper.toJpaEntity(faculty));
+        FacultyJpaEntity entity = facultyJpaRepository.save(FacultyPersistenceMapper.toJpaEntity(faculty));
         return FacultyPersistenceMapper.toDomain(entity);
     }
 
@@ -52,7 +52,7 @@ public class FacultyPersistenceAdapter implements FacultyRepository {
 
     @Override
     public boolean hasAssociatedPrograms(FacultyId facultyId) {
-        return false;
+        return facultyJpaRepository.existsAssociatedProgramByFacultyId(facultyId.value());
     }
 
     @Override
