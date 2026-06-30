@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface AcademicProgramJpaRepository extends JpaRepository<AcademicProgramJpaEntity, UUID> {
 
@@ -12,4 +14,7 @@ public interface AcademicProgramJpaRepository extends JpaRepository<AcademicProg
     boolean existsByFacultyIdAndNameIgnoreCase(UUID facultyId, String name);
 
     boolean existsByFacultyIdAndNameIgnoreCaseAndIdNot(UUID facultyId, String name, UUID id);
+
+    @Query(value = "SELECT EXISTS (SELECT 1 FROM subjects WHERE academic_program_id = :academicProgramId)", nativeQuery = true)
+    boolean existsAssociatedSubjectByAcademicProgramId(@Param("academicProgramId") UUID academicProgramId);
 }

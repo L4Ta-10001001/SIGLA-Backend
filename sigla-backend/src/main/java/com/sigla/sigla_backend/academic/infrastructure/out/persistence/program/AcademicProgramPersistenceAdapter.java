@@ -66,7 +66,7 @@ public class AcademicProgramPersistenceAdapter implements AcademicProgramReposit
 
     @Override
     public boolean hasAssociatedSubjects(AcademicProgramId academicProgramId) {
-        return false;
+        return academicProgramJpaRepository.existsAssociatedSubjectByAcademicProgramId(academicProgramId.value());
     }
 
     @Override
