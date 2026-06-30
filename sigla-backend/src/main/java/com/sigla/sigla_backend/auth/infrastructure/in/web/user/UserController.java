@@ -1,0 +1,109 @@
+package com.sigla.sigla_backend.auth.infrastructure.in.web.user;
+
+import java.net.URI;
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.sigla.sigla_backend.auth.application.user.dto.UserResponse;
+import com.sigla.sigla_backend.auth.application.user.usecase.ChangeUserRoleUseCase;
+import com.sigla.sigla_backend.auth.application.user.usecase.CreateUserUseCase;
+import com.sigla.sigla_backend.auth.application.user.usecase.DeleteUserUseCase;
+import com.sigla.sigla_backend.auth.application.user.usecase.DisableUserUseCase;
+import com.sigla.sigla_backend.auth.application.user.usecase.EnableUserUseCase;
+import com.sigla.sigla_backend.auth.application.user.usecase.GetUserUseCase;
+import com.sigla.sigla_backend.auth.application.user.usecase.ListUsersUseCase;
+import com.sigla.sigla_backend.auth.application.user.usecase.UpdateUserUseCase;
+
+import jakarta.validation.Valid;
+
+@RestController
+@RequestMapping("/api/v1/users")
+public class UserController {
+
+    private final CreateUserUseCase createUserUseCase;
+    private final GetUserUseCase getUserUseCase;
+    private final ListUsersUseCase listUsersUseCase;
+    private final UpdateUserUseCase updateUserUseCase;
+    private final ChangeUserRoleUseCase changeUserRoleUseCase;
+    private final EnableUserUseCase enableUserUseCase;
+    private final DisableUserUseCase disableUserUseCase;
+    private final DeleteUserUseCase deleteUserUseCase;
+
+    public UserController(
+            CreateUserUseCase createUserUseCase,
+            GetUserUseCase getUserUseCase,
+            ListUsersUseCase listUsersUseCase,
+            UpdateUserUseCase updateUserUseCase,
+            ChangeUserRoleUseCase changeUserRoleUseCase,
+            EnableUserUseCase enableUserUseCase,
+            DisableUserUseCase disableUserUseCase,
+            DeleteUserUseCase deleteUserUseCase) {
+        this.createUserUseCase = createUserUseCase;
+        this.getUserUseCase = getUserUseCase;
+        this.listUsersUseCase = listUsersUseCase;
+        this.updateUserUseCase = updateUserUseCase;
+        this.changeUserRoleUseCase = changeUserRoleUseCase;
+        this.enableUserUseCase = enableUserUseCase;
+        this.disableUserUseCase = disableUserUseCase;
+        this.deleteUserUseCase = deleteUserUseCase;
+    }
+
+    @PostMapping
+    public ResponseEntity<UserResponse> create(@Valid @RequestBody CreateUserRequest request) {
+        UserResponse response = createUserUseCase.execute(UserWebMapper.toCommand(request));
+        return ResponseEntity
+            .created(URI.create("/api/v1/users/" + response.id()))
+            .body(response);
+    }
+
+    @GetMapping
+    public ResponseEntity<List<UserResponse>> findAll() {
+        return ResponseEntity.ok(listUsersUseCase.execute());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<UserResponse> findById(@PathVariable UUID id) {
+        return ResponseEntity.ok(getUserUseCase.execute(id));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<UserResponse> update(
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateUserRequest request) {
+        return ResponseEntity.ok(updateUserUseCase.execute(UserWebMapper.toCommand(id, request)));
+    }
+
+    @PatchMapping("/{id}/role")
+    public ResponseEntity<UserResponse> changeRole(
+            @PathVariable UUID id,
+            @Valid @RequestBody ChangeUserRoleRequest request) {
+        return ResponseEntity.ok(changeUserRoleUseCase.execute(UserWebMapper.toCommand(id, request)));
+    }
+
+    @PatchMapping("/{id}/enable")
+    public ResponseEntity<UserResponse> enable(@PathVariable UUID id) {
+        return ResponseEntity.ok(enableUserUseCase.execute(id));
+    }
+
+    @PatchMapping("/{id}/disable")
+    public ResponseEntity<UserResponse> disable(@PathVariable UUID id) {
+        return ResponseEntity.ok(disableUserUseCase.execute(id));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> delete(@PathVariable UUID id) {
+        deleteUserUseCase.execute(id);
+        return ResponseEntity.ok("Usuario eliminado correctamente");
+    }
+}
