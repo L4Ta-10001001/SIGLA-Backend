@@ -2,7 +2,6 @@ package com.sigla.sigla_backend.academic.domain.repository;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 import com.sigla.sigla_backend.academic.domain.model.Faculty;
 import com.sigla.sigla_backend.academic.domain.valueobject.FacultyId;
