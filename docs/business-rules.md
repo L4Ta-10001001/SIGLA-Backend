@@ -12,7 +12,7 @@ Este documento define las reglas de negocio principales del Sistema Integral de 
 
 - RN-004. Solo podra existir un unico periodo academico con estado `ACTIVO`.
 - RN-005. No sera posible activar un nuevo periodo academico mientras exista otro periodo con estado `ACTIVO`.
-- RN-006. Una facultad no podra eliminarse si posee carreras asociadas.
+- RN-006. Una facultad no podra eliminarse si posee carreras o laboratorios asociados.
 - RN-007. Una carrera no podra eliminarse si posee materias asociadas.
 - RN-008. Una materia no podra eliminarse si tiene horarios base o sesiones academicas asociadas.
 - RN-009. Un docente no podra eliminarse si tiene horarios base o sesiones asociadas.
@@ -24,6 +24,7 @@ Este documento define las reglas de negocio principales del Sistema Integral de 
 - RN-011. El codigo de cada laboratorio debera ser unico dentro del sistema.
 - RN-012. Solo los laboratorios con estado `ACTIVO` podran utilizarse para programar horarios o sesiones.
 - RN-013. La capacidad maxima del laboratorio debera ser mayor que cero.
+- RN-054. Todo laboratorio debera pertenecer administrativamente a una facultad existente.
 
 ## Horarios Base
 

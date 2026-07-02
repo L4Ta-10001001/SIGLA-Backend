@@ -181,6 +181,7 @@ erDiagram
 
     LABORATORIO {
         UUID id PK
+        UUID facultad_id FK
         string codigo UK
         string nombre
         string tipo "COMPUTO | REDES | INDUSTRIAL | TEORICO | OTRO"
@@ -300,6 +301,7 @@ erDiagram
     }
 
     FACULTAD ||--o{ CARRERA : posee
+    FACULTAD ||--o{ LABORATORIO : administra
     CARRERA ||--o{ MATERIA : contiene
     USUARIO ||--o{ DOCENTE_MATERIA : tiene
     MATERIA ||--o{ DOCENTE_MATERIA : asignada
@@ -414,6 +416,7 @@ Restriccion adicional:
 | Campo | Tipo | Restriccion |
 | --- | --- | --- |
 | id | UUID | PK |
+| facultad_id | UUID | FK a Facultad, NOT NULL |
 | codigo | VARCHAR | UNIQUE, NOT NULL |
 | nombre | VARCHAR | NOT NULL |
 | tipo | ENUM / VARCHAR | COMPUTO, REDES, INDUSTRIAL, TEORICO, OTRO |
@@ -580,6 +583,7 @@ La base de datos implementa las siguientes restricciones:
 - Eliminacion restringida cuando existan dependencias.
 - Correo institucional unico.
 - Codigo de laboratorio unico.
+- Todo laboratorio debe pertenecer administrativamente a una facultad existente.
 - Relacion unica entre docente y materia.
 - Un unico periodo academico activo.
 - Validacion de horarios sin solapamientos.

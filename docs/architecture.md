@@ -101,7 +101,7 @@ sigla-backend/
 | --- | --- |
 | auth | Autenticacion y autorizacion. |
 | academic | Gestion academica. |
-| laboratory | Administracion de laboratorios. |
+| laboratory | Administracion de laboratorios y su facultad responsable. |
 | scheduling | Gestion de horarios y sesiones. |
 | dashboard | Indicadores operativos. |
 | inventory | Gestion de inventario (Fase 2). |

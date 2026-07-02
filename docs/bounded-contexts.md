@@ -40,7 +40,7 @@ Para paquetes se usara minuscula en ingles. Para clases Java se usara `PascalCas
 | --- | --- |
 | `auth` | Gestiona la autenticacion, autorizacion, usuarios y roles del sistema. |
 | `academic` | Gestiona la estructura academica institucional, incluyendo facultades, carreras, materias, periodos academicos y asignacion docente-materia. |
-| `laboratory` | Gestiona los laboratorios, su capacidad, clasificacion, disponibilidad y estado operativo. |
+| `laboratory` | Gestiona los laboratorios, su facultad responsable, capacidad, clasificacion, disponibilidad y estado operativo. |
 | `scheduling` | Gestiona la planificacion academica mediante horarios base y sesiones, incluyendo generacion automatica, validaciones y asistencia docente. |
 | `dashboard` | Proporciona indicadores operativos y consultas de solo lectura para apoyar la toma de decisiones. |
 | `shared` | Contiene componentes transversales reutilizables por los demas modulos, sin incorporar logica de negocio. |
@@ -112,13 +112,14 @@ Modelo del dominio:
 Responsabilidades:
 
 - Registro de laboratorios.
+- Asociacion administrativa de laboratorios con facultades.
 - Gestion de capacidad.
 - Gestion de estados.
 - Validacion de disponibilidad.
 
 Dependencias:
 
-- No posee dependencias funcionales con otros contextos.
+- Consume informacion de `academic` para validar la existencia de la facultad responsable del laboratorio.
 
 ### 4.4 scheduling
 
@@ -194,6 +195,7 @@ flowchart LR
     SHARED[shared]
 
     AUTH --> ACADEMIC
+    ACADEMIC --> LAB
     ACADEMIC --> SCHED
     LAB --> SCHED
     ACADEMIC --> DASH
@@ -251,6 +253,18 @@ Laboratory -> Scheduling:
 - Disponibilidad.
 - Estado.
 - Capacidad de laboratorios.
+
+Academic -> Laboratory:
+
+| Rol | Contexto |
+| --- | --- |
+| Supplier | `academic` |
+| Customer | `laboratory` |
+
+`laboratory` consulta:
+
+- Existencia de facultades.
+- Facultad responsable asociada a un laboratorio.
 
 ### 6.3 Conformist
 

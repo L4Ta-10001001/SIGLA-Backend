@@ -228,6 +228,7 @@ El modulo Laboratory gestiona los espacios fisicos utilizados para el desarrollo
 | Termino | Definicion |
 | --- | --- |
 | Laboratorio | Espacio fisico donde se desarrollan sesiones academicas. |
+| Facultad Responsable | Facultad que administra o tiene responsabilidad institucional sobre un laboratorio. |
 | Codigo de Laboratorio | Identificador unico asignado a cada laboratorio. |
 | Tipo de Laboratorio | Clasificacion del laboratorio segun su finalidad academica. |
 | Laboratorio de Computo | Laboratorio equipado con equipos informaticos. |
@@ -245,6 +246,7 @@ Relaciones conceptuales:
 
 | Concepto | Significado |
 | --- | --- |
+| Un laboratorio pertenece a una facultad responsable | La propiedad administrativa del laboratorio se registra para organizacion institucional. |
 | Un laboratorio puede tener multiples horarios base | La planificacion academica reutiliza el mismo laboratorio en distintos horarios. |
 | Un laboratorio puede albergar multiples sesiones | Las sesiones representan ejecuciones reales de una planificacion. |
 | Solo un laboratorio activo puede utilizarse | Los laboratorios en mantenimiento o cerrados no pueden asignarse. |
@@ -396,6 +398,7 @@ Aunque estos modulos no forman parte del Producto Minimo Viable, su terminologia
 | Concepto | Relacion |
 | --- | --- |
 | Una Facultad contiene multiples Carreras | Organizacion academica. |
+| Una Facultad administra multiples Laboratorios | Propiedad administrativa de los espacios fisicos. |
 | Una Carrera contiene multiples Materias | Organizacion curricular. |
 | Un Docente puede impartir multiples Materias | Mediante la entidad Docente_Materia. |
 | Una Materia puede ser impartida por multiples Docentes | Relacion muchos a muchos. |

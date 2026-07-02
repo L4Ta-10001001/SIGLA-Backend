@@ -114,6 +114,7 @@ Relaciones:
 | Relacion | Descripcion |
 | --- | --- |
 | Facultad 1:N Carrera | Una facultad puede contener varias carreras. |
+| Facultad 1:N Laboratorio | Una facultad puede ser responsable administrativamente de varios laboratorios. |
 
 ### 6.2 Carrera
 
@@ -205,6 +206,7 @@ Representa un espacio fisico utilizado para actividades academicas.
 | Atributo | Descripcion |
 | --- | --- |
 | id | Identificador unico del laboratorio. |
+| facultadId | Referencia a la facultad responsable del laboratorio. |
 | codigo | Codigo unico del laboratorio. |
 | nombre | Nombre del laboratorio. |
 | tipo | Tipo de laboratorio: COMPUTO, REDES, INDUSTRIAL, TEORICO u OTRO. |
@@ -217,6 +219,7 @@ Relaciones:
 
 | Relacion | Descripcion |
 | --- | --- |
+| Laboratorio N:1 Facultad | Un laboratorio pertenece administrativamente a una facultad. |
 | Laboratorio 1:N HorarioBase | Un laboratorio puede estar asociado a varios horarios base. |
 | Laboratorio 1:N Sesion | Un laboratorio puede estar asociado a varias sesiones. |
 | Laboratorio 1:N Puesto | Relacion futura. |
@@ -408,6 +411,7 @@ Representa una consulta realizada al asistente inteligente.
 - El modelo de dominio del MVP se mantiene enfocado en la administracion academica y operativa de laboratorios.
 - El docente se representa como un usuario con rol DOCENTE.
 - La relacion Docente_Materia permite controlar que materias puede impartir un docente.
+- Los laboratorios pertenecen administrativamente a una facultad, pero su uso academico se determina mediante horarios y sesiones.
 - Las sesiones conservan referencias propias a docente, materia y laboratorio para mantener informacion historica.
 - Las entidades futuras quedan definidas conceptualmente, pero no se implementan en la primera version del sistema.
 - El modelo esta preparado para ser implementado dentro de una arquitectura modular y hexagonal.
