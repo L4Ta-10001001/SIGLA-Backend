@@ -21,6 +21,10 @@ CREATE TABLE base_schedules (
         FOREIGN KEY (subject_id)
         REFERENCES subjects (id)
         ON DELETE RESTRICT,
+    CONSTRAINT fk_base_schedules_laboratory
+        FOREIGN KEY (laboratory_id)
+        REFERENCES laboratories (id)
+        ON DELETE RESTRICT,
     CONSTRAINT chk_base_schedules_week_day
         CHECK (week_day IN ('MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY')),
     CONSTRAINT chk_base_schedules_time_range
