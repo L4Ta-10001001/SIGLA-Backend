@@ -5,7 +5,7 @@ import java.util.UUID;
 public record LaboratoryId(UUID value) {
 
     public LaboratoryId {
-        if (value == null) throw new IllegalArgumentException("LaboratoryId cannot be null");
+        if (value == null) throw new IllegalArgumentException("El identificador del laboratorio es obligatorio");
     }
 
     public static LaboratoryId generate() {

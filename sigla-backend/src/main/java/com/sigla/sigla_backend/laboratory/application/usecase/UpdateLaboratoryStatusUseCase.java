@@ -23,9 +23,9 @@ public class UpdateLaboratoryStatusUseCase {
                 .orElseThrow(() -> new LaboratoryNotFoundException(command.id().toString()));
 
         switch (command.status()) {
-            case ACTIVE      -> laboratory.activate();
-            case MAINTENANCE -> laboratory.setMaintenance();
-            case CLOSED      -> laboratory.close();
+            case ACTIVE            -> laboratory.activate();
+            case UNDER_MAINTENANCE -> laboratory.setMaintenance();
+            case CLOSED            -> laboratory.close();
         }
 
         return LaboratoryResponse.from(repository.save(laboratory));

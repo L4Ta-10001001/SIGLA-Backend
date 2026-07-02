@@ -6,6 +6,7 @@ import com.sigla.sigla_backend.laboratory.domain.model.LaboratoryType;
 import com.sigla.sigla_backend.laboratory.domain.repository.LaboratoryRepository;
 import com.sigla.sigla_backend.laboratory.domain.valueobject.LaboratoryCode;
 import com.sigla.sigla_backend.laboratory.domain.valueobject.LaboratoryId;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -15,9 +16,11 @@ import java.util.Optional;
 public class LaboratoryPersistenceAdapter implements LaboratoryRepository {
 
     private final LaboratoryJpaRepository jpaRepository;
+    private final JdbcTemplate jdbcTemplate;
 
-    public LaboratoryPersistenceAdapter(LaboratoryJpaRepository jpaRepository) {
+    public LaboratoryPersistenceAdapter(LaboratoryJpaRepository jpaRepository, JdbcTemplate jdbcTemplate) {
         this.jpaRepository = jpaRepository;
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     @Override
@@ -71,6 +74,33 @@ public class LaboratoryPersistenceAdapter implements LaboratoryRepository {
 
     @Override
     public boolean hasSchedulesOrSessions(LaboratoryId id) {
-        return false;
+        if (!tableExists("base_schedules")) {
+            return false;
+        }
+
+        Boolean hasBaseSchedules = jdbcTemplate.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM base_schedules WHERE laboratory_id = ?)",
+                Boolean.class,
+                id.value()
+        );
+
+        return Boolean.TRUE.equals(hasBaseSchedules);
+    }
+
+    private boolean tableExists(String tableName) {
+        Boolean exists = jdbcTemplate.queryForObject(
+                """
+                SELECT EXISTS (
+                    SELECT 1
+                    FROM information_schema.tables
+                    WHERE table_schema = 'public'
+                      AND table_name = ?
+                )
+                """,
+                Boolean.class,
+                tableName
+        );
+
+        return Boolean.TRUE.equals(exists);
     }
 }

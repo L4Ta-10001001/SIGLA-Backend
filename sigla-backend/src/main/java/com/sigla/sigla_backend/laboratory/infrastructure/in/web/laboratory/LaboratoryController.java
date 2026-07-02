@@ -74,8 +74,8 @@ public class LaboratoryController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+    public ResponseEntity<String> delete(@PathVariable UUID id) {
         deleteUseCase.execute(id);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok("Laboratorio eliminado correctamente");
     }
 }

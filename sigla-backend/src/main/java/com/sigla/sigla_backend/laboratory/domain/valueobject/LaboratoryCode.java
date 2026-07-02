@@ -4,8 +4,8 @@ public record LaboratoryCode(String value) {
 
     public LaboratoryCode {
         if (value == null || value.isBlank())
-            throw new IllegalArgumentException("Laboratory code cannot be blank");
+            throw new IllegalArgumentException("El codigo del laboratorio es obligatorio");
         if (value.length() > 20)
-            throw new IllegalArgumentException("Laboratory code cannot exceed 20 characters");
+            throw new IllegalArgumentException("El codigo del laboratorio no debe superar 20 caracteres");
     }
 }

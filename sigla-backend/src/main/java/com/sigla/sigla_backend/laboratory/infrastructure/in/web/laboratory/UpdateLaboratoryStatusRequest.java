@@ -4,6 +4,6 @@ import com.sigla.sigla_backend.laboratory.domain.model.LaboratoryStatus;
 import jakarta.validation.constraints.NotNull;
 
 public record UpdateLaboratoryStatusRequest(
-        @NotNull(message = "Status is required")
+        @NotNull(message = "El estado del laboratorio es obligatorio")
         LaboratoryStatus status
 ) {}
