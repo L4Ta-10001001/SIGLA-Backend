@@ -22,14 +22,14 @@ public class Laboratory {
                        LaboratoryType type, int capacity, LaboratoryStatus status,
                        DomainTimestamp createdAt, DomainTimestamp updatedAt) {
         validateCapacity(capacity);
-        this.id        = Objects.requireNonNull(id,        "Laboratory id is required");
-        this.code      = Objects.requireNonNull(code,      "Laboratory code is required");
-        this.name      = Objects.requireNonNull(name,      "Laboratory name is required");
-        this.type      = Objects.requireNonNull(type,      "Laboratory type is required");
+        this.id        = Objects.requireNonNull(id,        "El identificador del laboratorio es obligatorio");
+        this.code      = Objects.requireNonNull(code,      "El codigo del laboratorio es obligatorio");
+        this.name      = Objects.requireNonNull(name,      "El nombre del laboratorio es obligatorio");
+        this.type      = Objects.requireNonNull(type,      "El tipo de laboratorio es obligatorio");
         this.capacity  = capacity;
-        this.status    = Objects.requireNonNull(status,    "Laboratory status is required");
-        this.createdAt = Objects.requireNonNull(createdAt, "Laboratory createdAt is required");
-        this.updatedAt = Objects.requireNonNull(updatedAt, "Laboratory updatedAt is required");
+        this.status    = Objects.requireNonNull(status,    "El estado del laboratorio es obligatorio");
+        this.createdAt = Objects.requireNonNull(createdAt, "La fecha de creacion del laboratorio es obligatoria");
+        this.updatedAt = Objects.requireNonNull(updatedAt, "La fecha de actualizacion del laboratorio es obligatoria");
     }
 
     public static Laboratory create(String code, String name, LaboratoryType type, int capacity) {
@@ -64,14 +64,14 @@ public class Laboratory {
     }
 
     public void activate()       { this.status = LaboratoryStatus.ACTIVE;      this.updatedAt = DomainTimestamp.now(); }
-    public void setMaintenance() { this.status = LaboratoryStatus.MAINTENANCE; this.updatedAt = DomainTimestamp.now(); }
+    public void setMaintenance() { this.status = LaboratoryStatus.UNDER_MAINTENANCE; this.updatedAt = DomainTimestamp.now(); }
     public void close()          { this.status = LaboratoryStatus.CLOSED;      this.updatedAt = DomainTimestamp.now(); }
 
     public boolean isActive() { return this.status == LaboratoryStatus.ACTIVE; }
 
     private void validateCapacity(int capacity) {
         if (capacity <= 0)
-            throw new IllegalArgumentException("Capacity must be greater than zero");
+            throw new IllegalArgumentException("La capacidad maxima del laboratorio debe ser mayor que cero");
     }
 
     public LaboratoryId id()           { return id; }

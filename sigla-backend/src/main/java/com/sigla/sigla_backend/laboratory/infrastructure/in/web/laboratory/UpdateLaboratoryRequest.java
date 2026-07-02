@@ -8,17 +8,17 @@ import jakarta.validation.constraints.Size;
 
 public record UpdateLaboratoryRequest(
 
-        @NotBlank(message = "Code is required")
-        @Size(max = 20, message = "Code cannot exceed 20 characters")
+        @NotBlank(message = "El codigo del laboratorio es obligatorio")
+        @Size(max = 20, message = "El codigo del laboratorio no debe superar 20 caracteres")
         String code,
 
-        @NotBlank(message = "Name is required")
-        @Size(max = 100, message = "Name cannot exceed 100 characters")
+        @NotBlank(message = "El nombre del laboratorio es obligatorio")
+        @Size(max = 100, message = "El nombre del laboratorio no debe superar 100 caracteres")
         String name,
 
-        @NotNull(message = "Type is required")
+        @NotNull(message = "El tipo de laboratorio es obligatorio")
         LaboratoryType type,
 
-        @Min(value = 1, message = "Capacity must be at least 1")
+        @Min(value = 1, message = "La capacidad maxima del laboratorio debe ser mayor que cero")
         int capacity
 ) {}
