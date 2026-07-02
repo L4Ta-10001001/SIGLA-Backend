@@ -55,8 +55,9 @@ public class LaboratoryController {
     @GetMapping
     public ResponseEntity<List<LaboratoryResponse>> list(
             @RequestParam(required = false) LaboratoryStatus status,
-            @RequestParam(required = false) LaboratoryType type) {
-        return ResponseEntity.ok(listUseCase.execute(status, type));
+            @RequestParam(required = false) LaboratoryType type,
+            @RequestParam(required = false) UUID facultyId) {
+        return ResponseEntity.ok(listUseCase.execute(status, type, facultyId));
     }
 
     @PutMapping("/{id}")

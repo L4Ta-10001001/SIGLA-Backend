@@ -5,6 +5,7 @@ import java.util.UUID;
 
 public record UpdateLaboratoryCommand(
         UUID id,
+        UUID facultyId,
         String code,
         String name,
         LaboratoryType type,
