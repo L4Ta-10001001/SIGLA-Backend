@@ -9,6 +9,7 @@ import java.util.UUID;
 
 public record LaboratoryResponse(
         UUID id,
+        UUID facultyId,
         String code,
         String name,
         LaboratoryType type,
@@ -20,6 +21,7 @@ public record LaboratoryResponse(
     public static LaboratoryResponse from(Laboratory laboratory) {
         return new LaboratoryResponse(
                 laboratory.id().value(),
+                laboratory.facultyId().value(),
                 laboratory.code().value(),
                 laboratory.name().value(),
                 laboratory.type(),

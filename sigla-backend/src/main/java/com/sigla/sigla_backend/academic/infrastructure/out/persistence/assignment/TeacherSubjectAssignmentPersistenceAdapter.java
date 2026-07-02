@@ -11,6 +11,7 @@ import com.sigla.sigla_backend.academic.domain.repository.TeacherSubjectAssignme
 import com.sigla.sigla_backend.academic.domain.valueobject.SubjectId;
 import com.sigla.sigla_backend.academic.domain.valueobject.TeacherId;
 import com.sigla.sigla_backend.academic.domain.valueobject.TeacherSubjectAssignmentId;
+import com.sigla.sigla_backend.academic.domain.valueobject.TeacherSubjectAssignmentStatus;
 
 @Repository
 public class TeacherSubjectAssignmentPersistenceAdapter implements TeacherSubjectAssignmentRepository {
@@ -63,6 +64,15 @@ public class TeacherSubjectAssignmentPersistenceAdapter implements TeacherSubjec
     @Override
     public boolean existsByTeacherIdAndSubjectId(TeacherId teacherId, SubjectId subjectId) {
         return assignmentJpaRepository.existsByTeacherIdAndSubjectId(teacherId.value(), subjectId.value());
+    }
+
+    @Override
+    public boolean existsActiveByTeacherIdAndSubjectId(TeacherId teacherId, SubjectId subjectId) {
+        return assignmentJpaRepository.existsByTeacherIdAndSubjectIdAndStatus(
+            teacherId.value(),
+            subjectId.value(),
+            TeacherSubjectAssignmentStatus.ACTIVE
+        );
     }
 
     @Override

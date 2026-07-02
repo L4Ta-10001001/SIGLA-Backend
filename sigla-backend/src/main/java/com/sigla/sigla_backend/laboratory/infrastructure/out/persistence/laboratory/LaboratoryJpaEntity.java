@@ -14,6 +14,9 @@ public class LaboratoryJpaEntity {
     @Column(nullable = false, updatable = false)
     private UUID id;
 
+    @Column(name = "faculty_id", nullable = false)
+    private UUID facultyId;
+
     @Column(nullable = false, unique = true, length = 20)
     private String code;
 
@@ -39,11 +42,12 @@ public class LaboratoryJpaEntity {
 
     protected LaboratoryJpaEntity() {}
 
-    public LaboratoryJpaEntity(UUID id, String code, String name,
+    public LaboratoryJpaEntity(UUID id, UUID facultyId, String code, String name,
                                 LaboratoryType type, int capacity,
                                 LaboratoryStatus status,
                                 Instant createdAt, Instant updatedAt) {
         this.id = id;
+        this.facultyId = facultyId;
         this.code = code;
         this.name = name;
         this.type = type;
@@ -54,6 +58,7 @@ public class LaboratoryJpaEntity {
     }
 
     public UUID getId()                 { return id; }
+    public UUID getFacultyId()          { return facultyId; }
     public String getCode()             { return code; }
     public String getName()             { return name; }
     public LaboratoryType getType()     { return type; }

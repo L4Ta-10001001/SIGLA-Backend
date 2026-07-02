@@ -22,6 +22,8 @@ public interface TeacherSubjectAssignmentRepository {
 
     boolean existsByTeacherIdAndSubjectId(TeacherId teacherId, SubjectId subjectId);
 
+    boolean existsActiveByTeacherIdAndSubjectId(TeacherId teacherId, SubjectId subjectId);
+
     boolean existsByTeacherIdAndSubjectIdExcludingId(
             TeacherId teacherId,
             SubjectId subjectId,

@@ -5,8 +5,12 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
+import java.util.UUID;
 
 public record UpdateLaboratoryRequest(
+
+        @NotNull(message = "La facultad del laboratorio es obligatoria")
+        UUID facultyId,
 
         @NotBlank(message = "El codigo del laboratorio es obligatorio")
         @Size(max = 20, message = "El codigo del laboratorio no debe superar 20 caracteres")

@@ -5,6 +5,8 @@ import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import com.sigla.sigla_backend.academic.domain.valueobject.TeacherSubjectAssignmentStatus;
+
 public interface TeacherSubjectAssignmentJpaRepository extends JpaRepository<TeacherSubjectAssignmentJpaEntity, UUID> {
 
     List<TeacherSubjectAssignmentJpaEntity> findAllByTeacherId(UUID teacherId);
@@ -12,6 +14,8 @@ public interface TeacherSubjectAssignmentJpaRepository extends JpaRepository<Tea
     List<TeacherSubjectAssignmentJpaEntity> findAllBySubjectId(UUID subjectId);
 
     boolean existsByTeacherIdAndSubjectId(UUID teacherId, UUID subjectId);
+
+    boolean existsByTeacherIdAndSubjectIdAndStatus(UUID teacherId, UUID subjectId, TeacherSubjectAssignmentStatus status);
 
     boolean existsByTeacherIdAndSubjectIdAndIdNot(UUID teacherId, UUID subjectId, UUID id);
 }

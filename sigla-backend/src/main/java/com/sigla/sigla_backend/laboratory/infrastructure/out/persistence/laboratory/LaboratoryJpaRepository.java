@@ -12,6 +12,7 @@ public interface LaboratoryJpaRepository extends JpaRepository<LaboratoryJpaEnti
 
     Optional<LaboratoryJpaEntity> findByCode(String code);
     boolean existsByCode(String code);
+    List<LaboratoryJpaEntity> findByFacultyId(UUID facultyId);
     List<LaboratoryJpaEntity> findByStatus(LaboratoryStatus status);
     List<LaboratoryJpaEntity> findByType(LaboratoryType type);
 }
