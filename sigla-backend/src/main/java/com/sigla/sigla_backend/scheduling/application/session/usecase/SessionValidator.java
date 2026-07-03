@@ -90,6 +90,20 @@ public class SessionValidator {
         validateBaseScheduleConflicts(academicPeriodId, teacherId, laboratoryId, sessionDate, timeRange);
     }
 
+    public void validateForAutomaticGeneration(
+            UUID academicPeriodUuid,
+            UUID subjectUuid,
+            UUID laboratoryUuid,
+            AcademicPeriodId academicPeriodId,
+            TeacherId teacherId,
+            SubjectId subjectId,
+            LaboratoryId laboratoryId,
+            SessionDate sessionDate,
+            TimeRange timeRange) {
+        validateReferences(academicPeriodUuid, subjectUuid, laboratoryUuid, academicPeriodId, teacherId, subjectId, laboratoryId);
+        validateSessionConflicts(teacherId, laboratoryId, sessionDate, timeRange);
+    }
+
     private void validateReferences(
             UUID academicPeriodUuid,
             UUID subjectUuid,

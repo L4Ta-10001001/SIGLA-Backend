@@ -475,6 +475,12 @@ Restricciones principales:
 | created_at | TIMESTAMP | NOT NULL |
 | updated_at | TIMESTAMP | NOT NULL |
 
+Restriccion adicional:
+
+| Restriccion | Descripcion |
+| --- | --- |
+| UNIQUE(base_schedule_id, fecha) cuando base_schedule_id no es NULL | Evita duplicar sesiones generadas desde el mismo horario base para una misma fecha. |
+
 ## 11. Modelo de Inventario Futuro
 
 Estas entidades pertenecen a futuras fases del proyecto y no forman parte del MVP.

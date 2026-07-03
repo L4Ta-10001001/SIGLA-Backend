@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import com.sigla.sigla_backend.academic.domain.valueobject.TeacherId;
 import com.sigla.sigla_backend.scheduling.domain.model.Session;
+import com.sigla.sigla_backend.scheduling.domain.valueobject.BaseScheduleId;
 import com.sigla.sigla_backend.scheduling.domain.valueobject.LaboratoryId;
 import com.sigla.sigla_backend.scheduling.domain.valueobject.SessionDate;
 import com.sigla.sigla_backend.scheduling.domain.valueobject.SessionId;
@@ -21,6 +22,8 @@ public interface SessionRepository {
     List<Session> findAllByDate(SessionDate sessionDate);
 
     List<Session> findAllByLaboratoryId(LaboratoryId laboratoryId);
+
+    boolean existsByBaseScheduleIdAndDate(BaseScheduleId baseScheduleId, SessionDate sessionDate);
 
     boolean existsLaboratoryConflict(LaboratoryId laboratoryId, SessionDate sessionDate, TimeRange timeRange);
 

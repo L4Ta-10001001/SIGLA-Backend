@@ -90,6 +90,26 @@ public class Session {
         );
     }
 
+    public static Session createFromBaseSchedule(BaseSchedule baseSchedule, SessionDate sessionDate) {
+        var now = DomainTimestamp.now();
+        return new Session(
+                SessionId.newId(),
+                baseSchedule.id(),
+                baseSchedule.academicPeriodId(),
+                baseSchedule.teacherId(),
+                baseSchedule.subjectId(),
+                baseSchedule.laboratoryId(),
+                sessionDate,
+                baseSchedule.timeRange(),
+                baseSchedule.registeredStudentCount(),
+                StudentCount.from(0),
+                SessionStatus.SCHEDULED,
+                TeacherAttendance.NOT_RECORDED,
+                now,
+                now
+        );
+    }
+
     public static Session restore(
             SessionId id,
             BaseScheduleId baseScheduleId,

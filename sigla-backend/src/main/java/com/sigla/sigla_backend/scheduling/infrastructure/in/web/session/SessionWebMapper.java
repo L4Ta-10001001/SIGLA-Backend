@@ -4,6 +4,7 @@ import java.util.UUID;
 
 import com.sigla.sigla_backend.scheduling.application.session.command.ChangeSessionStatusCommand;
 import com.sigla.sigla_backend.scheduling.application.session.command.CreateManualSessionCommand;
+import com.sigla.sigla_backend.scheduling.application.session.command.GenerateSessionsFromSelectedBaseSchedulesCommand;
 import com.sigla.sigla_backend.scheduling.application.session.command.RegisterTeacherAttendanceCommand;
 import com.sigla.sigla_backend.scheduling.application.session.command.UpdateSessionCommand;
 
@@ -43,6 +44,12 @@ public final class SessionWebMapper {
 
     public static ChangeSessionStatusCommand toCommand(UUID id, ChangeSessionStatusRequest request) {
         return new ChangeSessionStatusCommand(id, request.status());
+    }
+
+    public static GenerateSessionsFromSelectedBaseSchedulesCommand toCommand(
+            UUID academicPeriodId,
+            GenerateSessionsFromBaseSchedulesRequest request) {
+        return new GenerateSessionsFromSelectedBaseSchedulesCommand(academicPeriodId, request.baseScheduleIds());
     }
 
     public static RegisterTeacherAttendanceCommand toCommand(UUID id, RegisterTeacherAttendanceRequest request) {

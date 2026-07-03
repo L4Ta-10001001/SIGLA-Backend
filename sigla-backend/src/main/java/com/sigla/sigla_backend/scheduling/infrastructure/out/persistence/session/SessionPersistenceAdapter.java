@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 import com.sigla.sigla_backend.academic.domain.valueobject.TeacherId;
 import com.sigla.sigla_backend.scheduling.domain.model.Session;
 import com.sigla.sigla_backend.scheduling.domain.repository.SessionRepository;
+import com.sigla.sigla_backend.scheduling.domain.valueobject.BaseScheduleId;
 import com.sigla.sigla_backend.scheduling.domain.valueobject.LaboratoryId;
 import com.sigla.sigla_backend.scheduling.domain.valueobject.SessionDate;
 import com.sigla.sigla_backend.scheduling.domain.valueobject.SessionId;
@@ -57,6 +58,11 @@ public class SessionPersistenceAdapter implements SessionRepository {
                 .map(SessionPersistenceMapper::toDomain)
                 .sorted(sessionComparator())
                 .toList();
+    }
+
+    @Override
+    public boolean existsByBaseScheduleIdAndDate(BaseScheduleId baseScheduleId, SessionDate sessionDate) {
+        return sessionJpaRepository.existsByBaseScheduleIdAndDate(baseScheduleId.value(), sessionDate.value());
     }
 
     @Override

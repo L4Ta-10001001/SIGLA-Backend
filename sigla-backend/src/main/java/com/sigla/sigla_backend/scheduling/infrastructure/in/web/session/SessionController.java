@@ -23,6 +23,7 @@ import com.sigla.sigla_backend.scheduling.application.session.usecase.CancelSess
 import com.sigla.sigla_backend.scheduling.application.session.usecase.ChangeSessionStatusUseCase;
 import com.sigla.sigla_backend.scheduling.application.session.usecase.CreateManualSessionUseCase;
 import com.sigla.sigla_backend.scheduling.application.session.usecase.DeleteSessionUseCase;
+import com.sigla.sigla_backend.scheduling.application.session.usecase.GenerateSessionsFromBaseSchedulesUseCase;
 import com.sigla.sigla_backend.scheduling.application.session.usecase.GetSessionUseCase;
 import com.sigla.sigla_backend.scheduling.application.session.usecase.ListSessionsByDateUseCase;
 import com.sigla.sigla_backend.scheduling.application.session.usecase.ListSessionsByLaboratoryUseCase;
@@ -37,6 +38,7 @@ import jakarta.validation.Valid;
 public class SessionController {
 
     private final CreateManualSessionUseCase createManualSessionUseCase;
+    private final GenerateSessionsFromBaseSchedulesUseCase generateSessionsFromBaseSchedulesUseCase;
     private final GetSessionUseCase getSessionUseCase;
     private final ListSessionsUseCase listSessionsUseCase;
     private final ListSessionsByDateUseCase listSessionsByDateUseCase;
@@ -49,6 +51,7 @@ public class SessionController {
 
     public SessionController(
             CreateManualSessionUseCase createManualSessionUseCase,
+            GenerateSessionsFromBaseSchedulesUseCase generateSessionsFromBaseSchedulesUseCase,
             GetSessionUseCase getSessionUseCase,
             ListSessionsUseCase listSessionsUseCase,
             ListSessionsByDateUseCase listSessionsByDateUseCase,
@@ -59,6 +62,7 @@ public class SessionController {
             RegisterTeacherAttendanceUseCase registerTeacherAttendanceUseCase,
             DeleteSessionUseCase deleteSessionUseCase) {
         this.createManualSessionUseCase = createManualSessionUseCase;
+        this.generateSessionsFromBaseSchedulesUseCase = generateSessionsFromBaseSchedulesUseCase;
         this.getSessionUseCase = getSessionUseCase;
         this.listSessionsUseCase = listSessionsUseCase;
         this.listSessionsByDateUseCase = listSessionsByDateUseCase;
@@ -76,6 +80,20 @@ public class SessionController {
         return ResponseEntity
                 .created(URI.create("/api/v1/sessions/" + response.id()))
                 .body(response);
+    }
+
+    @PostMapping("/academic-periods/{academicPeriodId}/sessions/generate")
+    public ResponseEntity<List<SessionResponse>> generateFromBaseSchedules(@PathVariable UUID academicPeriodId) {
+        return ResponseEntity.ok(generateSessionsFromBaseSchedulesUseCase.execute(academicPeriodId));
+    }
+
+    @PostMapping("/academic-periods/{academicPeriodId}/sessions/generate-from-base-schedules")
+    public ResponseEntity<List<SessionResponse>> generateFromSelectedBaseSchedules(
+            @PathVariable UUID academicPeriodId,
+            @Valid @RequestBody GenerateSessionsFromBaseSchedulesRequest request) {
+        return ResponseEntity.ok(generateSessionsFromBaseSchedulesUseCase.execute(
+                SessionWebMapper.toCommand(academicPeriodId, request)
+        ));
     }
 
     @GetMapping("/sessions")

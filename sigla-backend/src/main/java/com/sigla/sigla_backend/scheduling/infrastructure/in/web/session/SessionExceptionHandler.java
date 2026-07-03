@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.sigla.sigla_backend.scheduling.domain.exception.AcademicPeriodNotValidException;
+import com.sigla.sigla_backend.scheduling.domain.exception.BaseScheduleDoesNotBelongToAcademicPeriodException;
+import com.sigla.sigla_backend.scheduling.domain.exception.BaseScheduleNotFoundException;
 import com.sigla.sigla_backend.scheduling.domain.exception.InvalidSessionStatusTransitionException;
 import com.sigla.sigla_backend.scheduling.domain.exception.LaboratoryNotActiveException;
 import com.sigla.sigla_backend.scheduling.domain.exception.LaboratoryScheduleConflictException;
@@ -25,6 +27,7 @@ public class SessionExceptionHandler {
 
     @ExceptionHandler({
         SessionNotFoundException.class,
+        BaseScheduleNotFoundException.class,
         AcademicPeriodNotValidException.class,
         SubjectNotValidException.class
     })
@@ -45,6 +48,7 @@ public class SessionExceptionHandler {
     @ExceptionHandler({
         LaboratoryNotActiveException.class,
         TeacherSubjectAssignmentRequiredException.class,
+        BaseScheduleDoesNotBelongToAcademicPeriodException.class,
         InvalidSessionStatusTransitionException.class
     })
     public ResponseEntity<ApiErrorResponse> handleUnprocessable(RuntimeException exception) {

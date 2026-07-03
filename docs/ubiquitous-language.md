@@ -279,7 +279,7 @@ El modulo Scheduling administra la planificacion semanal y la ejecucion real de 
 | Sesion Finalizada | Sesion concluida correctamente. |
 | Sesion Cancelada | Sesion anulada antes o durante su ejecucion. |
 | Sesion Manual | Sesion creada sin provenir de un horario base. |
-| Generacion de Sesiones | Proceso automatico que crea sesiones a partir de los horarios base de un periodo academico. |
+| Generacion de Sesiones | Proceso automatico que crea sesiones a partir de los horarios base de un periodo academico, sin duplicar sesiones del mismo horario base y fecha. |
 | Estudiantes Registrados | Cantidad planificada de estudiantes asociada a un horario base o conservada historicamente en una sesion. |
 | Estudiantes Asistentes | Cantidad real de estudiantes presentes o asistentes en una sesion especifica. |
 

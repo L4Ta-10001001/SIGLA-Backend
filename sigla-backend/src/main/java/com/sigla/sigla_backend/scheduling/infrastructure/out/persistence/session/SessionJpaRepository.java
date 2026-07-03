@@ -15,6 +15,8 @@ public interface SessionJpaRepository extends JpaRepository<SessionJpaEntity, UU
 
     List<SessionJpaEntity> findAllByLaboratoryId(UUID laboratoryId);
 
+    boolean existsByBaseScheduleIdAndDate(UUID baseScheduleId, LocalDate date);
+
     @Query("""
         SELECT COUNT(session) > 0
         FROM SessionJpaEntity session

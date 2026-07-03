@@ -69,3 +69,7 @@ CREATE INDEX idx_sessions_laboratory_conflict
 
 CREATE INDEX idx_sessions_teacher_conflict
     ON sessions (teacher_id, date, start_time, end_time);
+
+CREATE UNIQUE INDEX uq_sessions_base_schedule_date
+    ON sessions (base_schedule_id, date)
+    WHERE base_schedule_id IS NOT NULL;

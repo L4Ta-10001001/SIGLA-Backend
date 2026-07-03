@@ -51,7 +51,8 @@ Este documento define los requerimientos funcionales del Sistema Integral de Ges
 
 ## Gestion de Sesiones
 
-- RF-036. Generar Sesiones Automaticamente: el sistema debe generar automaticamente sesiones academicas a partir de los horarios base definidos para un periodo academico.
+- RF-036. Generar Sesiones Automaticamente: el sistema debe generar automaticamente sesiones academicas a partir de los horarios base definidos para un periodo academico, evitando duplicar sesiones ya generadas para el mismo horario base y fecha.
+- RF-050. Generar Sesiones desde Horarios Base Seleccionados: el sistema debe permitir generar sesiones automaticamente a partir de una lista de horarios base pertenecientes a un periodo academico.
 - RF-037. Registrar Sesion Manual: el sistema debe permitir registrar sesiones de forma manual.
 - RF-038. Consultar Sesiones: el sistema debe permitir consultar sesiones programadas.
 - RF-039. Actualizar Sesion: el sistema debe permitir modificar informacion de sesiones.

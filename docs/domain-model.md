@@ -256,7 +256,7 @@ Relaciones:
 | HorarioBase N:1 Usuario DOCENTE | Un horario base es impartido por un docente. |
 | HorarioBase N:1 Materia | Un horario base corresponde a una materia. |
 | HorarioBase N:1 Laboratorio | Un horario base utiliza un laboratorio. |
-| HorarioBase 1:N Sesion | Un horario base puede generar varias sesiones. |
+| HorarioBase 1:N Sesion | Un horario base puede generar varias sesiones, una por cada fecha compatible dentro del periodo academico. |
 
 ## 9. Gestion de Sesiones
 

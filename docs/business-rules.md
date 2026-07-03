@@ -34,7 +34,9 @@ Este documento define las reglas de negocio principales del Sistema Integral de 
 
 ## Sesiones
 
-- RN-017. Las sesiones academicas se generaran automaticamente a partir de los horarios base registrados para un periodo academico.
+- RN-017. Las sesiones academicas se generaran automaticamente a partir de los horarios base registrados para un periodo academico, copiando docente, materia, laboratorio, franja horaria y cantidad de estudiantes registrados.
+- RN-057. La generacion automatica de sesiones no debera crear sesiones duplicadas para el mismo horario base y fecha.
+- RN-058. Cuando la generacion automatica reciba una lista de horarios base, todos deberan existir y pertenecer al periodo academico solicitado.
 - RN-018. Las sesiones creadas manualmente deberan cumplir las mismas validaciones de conflicto aplicadas a los horarios base.
 - RN-019. Una sesion solo podra tener uno de estos estados: `PROGRAMADA`, `EN_CURSO`, `FINALIZADA`, `CANCELADA`.
 - RN-020. Las transiciones validas son `PROGRAMADA -> EN_CURSO`, `PROGRAMADA -> CANCELADA` y `EN_CURSO -> FINALIZADA`.
