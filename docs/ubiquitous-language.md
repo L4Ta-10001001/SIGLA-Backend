@@ -279,7 +279,9 @@ El modulo Scheduling administra la planificacion semanal y la ejecucion real de 
 | Sesion Finalizada | Sesion concluida correctamente. |
 | Sesion Cancelada | Sesion anulada antes o durante su ejecucion. |
 | Sesion Manual | Sesion creada sin provenir de un horario base. |
-| Generacion de Sesiones | Proceso automatico que crea sesiones a partir de los horarios base de un periodo academico. |
+| Generacion de Sesiones | Proceso automatico que crea sesiones a partir de los horarios base de un periodo academico, sin duplicar sesiones del mismo horario base y fecha. |
+| Estudiantes Registrados | Cantidad planificada de estudiantes asociada a un horario base o conservada historicamente en una sesion. |
+| Estudiantes Asistentes | Cantidad real de estudiantes presentes o asistentes en una sesion especifica. |
 
 ### Conceptos relacionados con Asistencia
 
@@ -323,7 +325,7 @@ Relaciones conceptuales:
 | --- | --- |
 | El dashboard consume informacion de todos los modulos del MVP | Presenta una vision consolidada del sistema. |
 | Los indicadores se calculan bajo demanda | No requieren almacenamiento permanente. |
-| La ocupacion depende de la capacidad del laboratorio y del numero de estudiantes | Se expresa como porcentaje de utilizacion. |
+| La ocupacion depende de la capacidad del laboratorio y de los estudiantes asistentes | Se expresa como porcentaje de utilizacion. |
 
 ## 13. Lenguaje Ubicuo del Modulo Shared
 

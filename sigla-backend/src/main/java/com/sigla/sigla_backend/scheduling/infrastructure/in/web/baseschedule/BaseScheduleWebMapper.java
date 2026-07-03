@@ -18,7 +18,8 @@ public final class BaseScheduleWebMapper {
             request.laboratoryId(),
             request.weekDay(),
             request.startTime(),
-            request.endTime()
+            request.endTime(),
+            request.registeredStudentCount()
         );
     }
 
@@ -31,7 +32,8 @@ public final class BaseScheduleWebMapper {
             request.laboratoryId(),
             request.weekDay(),
             request.startTime(),
-            request.endTime()
+            request.endTime(),
+            request.registeredStudentCount()
         );
     }
 }

@@ -42,6 +42,9 @@ public class BaseScheduleJpaEntity {
     @Column(name = "end_time", nullable = false)
     private LocalTime endTime;
 
+    @Column(name = "registered_student_count", nullable = false)
+    private int registeredStudentCount;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -60,6 +63,7 @@ public class BaseScheduleJpaEntity {
             WeekDay weekDay,
             LocalTime startTime,
             LocalTime endTime,
+            int registeredStudentCount,
             Instant createdAt,
             Instant updatedAt) {
         this.id = id;
@@ -70,6 +74,7 @@ public class BaseScheduleJpaEntity {
         this.weekDay = weekDay;
         this.startTime = startTime;
         this.endTime = endTime;
+        this.registeredStudentCount = registeredStudentCount;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -104,6 +109,10 @@ public class BaseScheduleJpaEntity {
 
     public LocalTime getEndTime() {
         return endTime;
+    }
+
+    public int getRegisteredStudentCount() {
+        return registeredStudentCount;
     }
 
     public Instant getCreatedAt() {

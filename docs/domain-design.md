@@ -54,7 +54,8 @@ La documentacion del dominio se mantiene en espanol. La implementacion tecnica s
 | FranjaHoraria | TimeSlot | Value Object. |
 | DiaSemana | DayOfWeek | Enum o Value Object. |
 | FechaSesion | SessionDate | Value Object. |
-| TotalEstudiantes | StudentCount | Value Object. |
+| EstudiantesRegistrados | StudentCount | Value Object. |
+| EstudiantesAsistentes | StudentCount | Value Object. |
 | EstadoSesion | SessionStatus | Enum. |
 | AsistenciaDocente | TeacherAttendance | Enum. |
 | DashboardOperativo | OperationalDashboard | Modelo de lectura. |
@@ -258,7 +259,7 @@ Invariantes:
 | --- | --- |
 | Aggregate Root | Sesion (`Session`) |
 | Entidades internas | No aplica inicialmente |
-| Value Objects | FranjaHoraria (`TimeSlot`), FechaSesion (`SessionDate`), TotalEstudiantes (`StudentCount`), DocenteId (`TeacherId`), MateriaId (`SubjectId`), LaboratorioId (`LaboratoryId`) |
+| Value Objects | FranjaHoraria (`TimeSlot`), FechaSesion (`SessionDate`), EstudiantesRegistrados (`StudentCount`), EstudiantesAsistentes (`StudentCount`), DocenteId (`TeacherId`), MateriaId (`SubjectId`), LaboratorioId (`LaboratoryId`) |
 | Enumeraciones | EstadoSesion (`SessionStatus`), AsistenciaDocente (`TeacherAttendance`) |
 | Repositorio | SesionRepository (`SessionRepository`) |
 
@@ -270,7 +271,7 @@ Invariantes:
 
 - Una sesion debe tener fecha valida.
 - Una sesion debe tener docente, materia y laboratorio.
-- El total de estudiantes no puede ser negativo.
+- La cantidad de estudiantes registrados y asistentes no puede ser negativa.
 - Una sesion manual debe validar conflictos de docente y laboratorio.
 - Una sesion puede originarse desde un horario base o ser creada manualmente.
 - Una sesion conserva referencias propias a docente, materia y laboratorio para mantener trazabilidad historica.
@@ -321,7 +322,8 @@ Consideraciones:
 | CapacidadMaxima | MaxCapacity | laboratory | Representa la capacidad maxima permitida. |
 | FranjaHoraria | TimeSlot | scheduling | Representa una hora de inicio y una hora de fin. |
 | FechaSesion | SessionDate | scheduling | Representa la fecha especifica de una sesion. |
-| TotalEstudiantes | StudentCount | scheduling | Representa el numero de estudiantes de una sesion. |
+| EstudiantesRegistrados | StudentCount | scheduling | Representa el numero planificado de estudiantes de un horario base o sesion. |
+| EstudiantesAsistentes | StudentCount | scheduling | Representa el numero real de estudiantes presentes en una sesion. |
 | OcupacionLaboratorio | LaboratoryOccupancy | dashboard | Representa el porcentaje de ocupacion de un laboratorio. |
 
 ## 7. Enumeraciones Propuestas

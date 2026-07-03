@@ -51,7 +51,8 @@ Este documento define los requerimientos funcionales del Sistema Integral de Ges
 
 ## Gestion de Sesiones
 
-- RF-036. Generar Sesiones Automaticamente: el sistema debe generar automaticamente sesiones academicas a partir de los horarios base definidos para un periodo academico.
+- RF-036. Generar Sesiones Automaticamente: el sistema debe generar automaticamente sesiones academicas a partir de los horarios base definidos para un periodo academico, evitando duplicar sesiones ya generadas para el mismo horario base y fecha.
+- RF-050. Generar Sesiones desde Horarios Base Seleccionados: el sistema debe permitir generar sesiones automaticamente a partir de una lista de horarios base pertenecientes a un periodo academico.
 - RF-037. Registrar Sesion Manual: el sistema debe permitir registrar sesiones de forma manual.
 - RF-038. Consultar Sesiones: el sistema debe permitir consultar sesiones programadas.
 - RF-039. Actualizar Sesion: el sistema debe permitir modificar informacion de sesiones.
@@ -79,7 +80,9 @@ Este documento define los requerimientos funcionales del Sistema Integral de Ges
 - RF-044. Consultar Dashboard General: el sistema debe mostrar indicadores generales de operacion.
 - RF-045. Visualizar Estado de Laboratorios: el sistema debe mostrar la cantidad de laboratorios activos, en mantenimiento y cerrados.
 - RF-046. Consultar Sesiones del Dia: el sistema debe mostrar las sesiones programadas para la fecha actual.
-- RF-047. Visualizar Ocupacion de Laboratorios: el sistema debe calcular y mostrar el porcentaje de ocupacion de cada laboratorio utilizando la capacidad maxima registrada y el total de estudiantes de la sesion en curso.
+- RF-047. Visualizar Ocupacion de Laboratorios: el sistema debe calcular y mostrar el porcentaje de ocupacion de cada laboratorio utilizando la capacidad maxima registrada y la cantidad de estudiantes asistentes de la sesion en curso.
+- RF-048. Gestionar Cantidad de Estudiantes en Horarios Base: el sistema debe permitir registrar la cantidad de estudiantes registrados en un horario base para replicarla en las sesiones generadas automaticamente.
+- RF-049. Gestionar Asistencia de Estudiantes por Sesion: el sistema debe permitir modificar la cantidad de estudiantes asistentes en cada sesion sin modificar la cantidad planificada de estudiantes registrados.
 
 ## Evolucion Futura
 

@@ -34,16 +34,20 @@ Este documento define las reglas de negocio principales del Sistema Integral de 
 
 ## Sesiones
 
-- RN-017. Las sesiones academicas se generaran automaticamente a partir de los horarios base registrados para un periodo academico.
+- RN-017. Las sesiones academicas se generaran automaticamente a partir de los horarios base registrados para un periodo academico, copiando docente, materia, laboratorio, franja horaria y cantidad de estudiantes registrados.
+- RN-057. La generacion automatica de sesiones no debera crear sesiones duplicadas para el mismo horario base y fecha.
+- RN-058. Cuando la generacion automatica reciba una lista de horarios base, todos deberan existir y pertenecer al periodo academico solicitado.
 - RN-018. Las sesiones creadas manualmente deberan cumplir las mismas validaciones de conflicto aplicadas a los horarios base.
 - RN-019. Una sesion solo podra tener uno de estos estados: `PROGRAMADA`, `EN_CURSO`, `FINALIZADA`, `CANCELADA`.
 - RN-020. Las transiciones validas son `PROGRAMADA -> EN_CURSO`, `PROGRAMADA -> CANCELADA` y `EN_CURSO -> FINALIZADA`.
 - RN-021. La asistencia docente solo podra registrarse como `LLEGO`, `RETRASO`, `NO_LLEGO` o `NO_REGISTRADA`.
-- RN-022. El numero de estudiantes registrados en una sesion debera ser mayor o igual a cero.
+- RN-022. La cantidad de estudiantes registrados y la cantidad de estudiantes asistentes de una sesion deberan ser mayores o iguales a cero.
+- RN-055. La cantidad de estudiantes registrados de un horario base se replicara en las sesiones generadas automaticamente desde dicho horario.
+- RN-056. La cantidad de estudiantes asistentes se registrara y modificara por sesion sin alterar la cantidad planificada de estudiantes registrados.
 
 ## Dashboard
 
-- RN-023. La ocupacion de un laboratorio se calculara como `(total de estudiantes de la sesion en curso / capacidad maxima del laboratorio) * 100`.
+- RN-023. La ocupacion de un laboratorio se calculara como `(cantidad de estudiantes asistentes de la sesion en curso / capacidad maxima del laboratorio) * 100`.
 - RN-024. Cuando un laboratorio no tenga una sesion `EN_CURSO`, el dashboard debera mostrarlo como libre.
 - RN-025. Los indicadores del dashboard se calcularan bajo demanda durante el MVP.
 

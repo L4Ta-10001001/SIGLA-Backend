@@ -4,20 +4,20 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Component;
 
-import com.sigla.sigla_backend.academic.domain.exception.AcademicPeriodNotFoundException;
-import com.sigla.sigla_backend.academic.domain.exception.SubjectNotFoundException;
-import com.sigla.sigla_backend.academic.domain.repository.AcademicPeriodRepository;
-import com.sigla.sigla_backend.academic.domain.repository.SubjectRepository;
-import com.sigla.sigla_backend.academic.domain.repository.TeacherSubjectAssignmentRepository;
 import com.sigla.sigla_backend.academic.domain.valueobject.AcademicPeriodId;
 import com.sigla.sigla_backend.academic.domain.valueobject.SubjectId;
 import com.sigla.sigla_backend.academic.domain.valueobject.TeacherId;
+import com.sigla.sigla_backend.scheduling.domain.exception.AcademicPeriodNotValidException;
 import com.sigla.sigla_backend.scheduling.domain.exception.LaboratoryNotActiveException;
 import com.sigla.sigla_backend.scheduling.domain.exception.LaboratoryScheduleConflictException;
+import com.sigla.sigla_backend.scheduling.domain.exception.SubjectNotValidException;
 import com.sigla.sigla_backend.scheduling.domain.exception.TeacherScheduleConflictException;
 import com.sigla.sigla_backend.scheduling.domain.exception.TeacherSubjectAssignmentRequiredException;
 import com.sigla.sigla_backend.scheduling.domain.repository.BaseScheduleRepository;
+import com.sigla.sigla_backend.scheduling.domain.service.AcademicPeriodChecker;
 import com.sigla.sigla_backend.scheduling.domain.service.LaboratoryChecker;
+import com.sigla.sigla_backend.scheduling.domain.service.SubjectChecker;
+import com.sigla.sigla_backend.scheduling.domain.service.TeacherSubjectAssignmentChecker;
 import com.sigla.sigla_backend.scheduling.domain.valueobject.BaseScheduleId;
 import com.sigla.sigla_backend.scheduling.domain.valueobject.LaboratoryId;
 import com.sigla.sigla_backend.scheduling.domain.valueobject.TimeRange;
@@ -27,21 +27,21 @@ import com.sigla.sigla_backend.scheduling.domain.valueobject.WeekDay;
 public class BaseScheduleValidator {
 
     private final BaseScheduleRepository baseScheduleRepository;
-    private final AcademicPeriodRepository academicPeriodRepository;
-    private final SubjectRepository subjectRepository;
-    private final TeacherSubjectAssignmentRepository assignmentRepository;
+    private final AcademicPeriodChecker academicPeriodChecker;
+    private final SubjectChecker subjectChecker;
+    private final TeacherSubjectAssignmentChecker assignmentChecker;
     private final LaboratoryChecker laboratoryChecker;
 
     public BaseScheduleValidator(
             BaseScheduleRepository baseScheduleRepository,
-            AcademicPeriodRepository academicPeriodRepository,
-            SubjectRepository subjectRepository,
-            TeacherSubjectAssignmentRepository assignmentRepository,
+            AcademicPeriodChecker academicPeriodChecker,
+            SubjectChecker subjectChecker,
+            TeacherSubjectAssignmentChecker assignmentChecker,
             LaboratoryChecker laboratoryChecker) {
         this.baseScheduleRepository = baseScheduleRepository;
-        this.academicPeriodRepository = academicPeriodRepository;
-        this.subjectRepository = subjectRepository;
-        this.assignmentRepository = assignmentRepository;
+        this.academicPeriodChecker = academicPeriodChecker;
+        this.subjectChecker = subjectChecker;
+        this.assignmentChecker = assignmentChecker;
         this.laboratoryChecker = laboratoryChecker;
     }
 
@@ -96,13 +96,15 @@ public class BaseScheduleValidator {
             TeacherId teacherId,
             SubjectId subjectId,
             LaboratoryId laboratoryId) {
-        academicPeriodRepository.findById(academicPeriodId)
-            .orElseThrow(() -> new AcademicPeriodNotFoundException(academicPeriodUuid));
+        if (!academicPeriodChecker.existsAcademicPeriod(academicPeriodId)) {
+            throw new AcademicPeriodNotValidException(academicPeriodUuid);
+        }
 
-        subjectRepository.findById(subjectId)
-            .orElseThrow(() -> new SubjectNotFoundException(subjectUuid));
+        if (!subjectChecker.existsSubject(subjectId)) {
+            throw new SubjectNotValidException(subjectUuid);
+        }
 
-        if (!assignmentRepository.existsActiveByTeacherIdAndSubjectId(teacherId, subjectId)) {
+        if (!assignmentChecker.existsActiveAssignment(teacherId, subjectId)) {
             throw new TeacherSubjectAssignmentRequiredException();
         }
 

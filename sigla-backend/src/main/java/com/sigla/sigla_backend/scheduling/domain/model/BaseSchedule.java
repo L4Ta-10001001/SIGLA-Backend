@@ -7,6 +7,7 @@ import com.sigla.sigla_backend.academic.domain.valueobject.SubjectId;
 import com.sigla.sigla_backend.academic.domain.valueobject.TeacherId;
 import com.sigla.sigla_backend.scheduling.domain.valueobject.BaseScheduleId;
 import com.sigla.sigla_backend.scheduling.domain.valueobject.LaboratoryId;
+import com.sigla.sigla_backend.scheduling.domain.valueobject.StudentCount;
 import com.sigla.sigla_backend.scheduling.domain.valueobject.TimeRange;
 import com.sigla.sigla_backend.scheduling.domain.valueobject.WeekDay;
 import com.sigla.sigla_backend.shared.domain.valueobject.DomainTimestamp;
@@ -20,6 +21,7 @@ public class BaseSchedule {
     private LaboratoryId laboratoryId;
     private WeekDay weekDay;
     private TimeRange timeRange;
+    private StudentCount registeredStudentCount;
     private final DomainTimestamp createdAt;
     private DomainTimestamp updatedAt;
 
@@ -31,6 +33,7 @@ public class BaseSchedule {
             LaboratoryId laboratoryId,
             WeekDay weekDay,
             TimeRange timeRange,
+            StudentCount registeredStudentCount,
             DomainTimestamp createdAt,
             DomainTimestamp updatedAt) {
         this.id = Objects.requireNonNull(id, "El identificador del horario base es obligatorio");
@@ -40,6 +43,7 @@ public class BaseSchedule {
         this.laboratoryId = Objects.requireNonNull(laboratoryId, "El laboratorio del horario base es obligatorio");
         this.weekDay = Objects.requireNonNull(weekDay, "El dia de la semana del horario base es obligatorio");
         this.timeRange = Objects.requireNonNull(timeRange, "El rango horario del horario base es obligatorio");
+        this.registeredStudentCount = Objects.requireNonNull(registeredStudentCount, "La cantidad de estudiantes registrados del horario base es obligatoria");
         this.createdAt = Objects.requireNonNull(createdAt, "La fecha de creacion del horario base es obligatoria");
         this.updatedAt = Objects.requireNonNull(updatedAt, "La fecha de actualizacion del horario base es obligatoria");
     }
@@ -50,7 +54,8 @@ public class BaseSchedule {
             SubjectId subjectId,
             LaboratoryId laboratoryId,
             WeekDay weekDay,
-            TimeRange timeRange) {
+            TimeRange timeRange,
+            StudentCount registeredStudentCount) {
         var now = DomainTimestamp.now();
         return new BaseSchedule(
             BaseScheduleId.newId(),
@@ -60,6 +65,7 @@ public class BaseSchedule {
             laboratoryId,
             weekDay,
             timeRange,
+            registeredStudentCount,
             now,
             now
         );
@@ -73,9 +79,10 @@ public class BaseSchedule {
             LaboratoryId laboratoryId,
             WeekDay weekDay,
             TimeRange timeRange,
+            StudentCount registeredStudentCount,
             DomainTimestamp createdAt,
             DomainTimestamp updatedAt) {
-        return new BaseSchedule(id, academicPeriodId, teacherId, subjectId, laboratoryId, weekDay, timeRange, createdAt, updatedAt);
+        return new BaseSchedule(id, academicPeriodId, teacherId, subjectId, laboratoryId, weekDay, timeRange, registeredStudentCount, createdAt, updatedAt);
     }
 
     public void update(
@@ -84,13 +91,15 @@ public class BaseSchedule {
             SubjectId newSubjectId,
             LaboratoryId newLaboratoryId,
             WeekDay newWeekDay,
-            TimeRange newTimeRange) {
+            TimeRange newTimeRange,
+            StudentCount newRegisteredStudentCount) {
         this.academicPeriodId = Objects.requireNonNull(newAcademicPeriodId, "El periodo academico del horario base es obligatorio");
         this.teacherId = Objects.requireNonNull(newTeacherId, "El docente del horario base es obligatorio");
         this.subjectId = Objects.requireNonNull(newSubjectId, "La materia del horario base es obligatoria");
         this.laboratoryId = Objects.requireNonNull(newLaboratoryId, "El laboratorio del horario base es obligatorio");
         this.weekDay = Objects.requireNonNull(newWeekDay, "El dia de la semana del horario base es obligatorio");
         this.timeRange = Objects.requireNonNull(newTimeRange, "El rango horario del horario base es obligatorio");
+        this.registeredStudentCount = Objects.requireNonNull(newRegisteredStudentCount, "La cantidad de estudiantes registrados del horario base es obligatoria");
         this.updatedAt = DomainTimestamp.now();
     }
 
@@ -120,6 +129,10 @@ public class BaseSchedule {
 
     public TimeRange timeRange() {
         return timeRange;
+    }
+
+    public StudentCount registeredStudentCount() {
+        return registeredStudentCount;
     }
 
     public DomainTimestamp createdAt() {

@@ -82,17 +82,25 @@ public class LaboratoryPersistenceAdapter implements LaboratoryRepository {
 
     @Override
     public boolean hasSchedulesOrSessions(LaboratoryId id) {
-        if (!tableExists("base_schedules")) {
+        if (hasRelatedRecord("base_schedules", "laboratory_id", id)) {
+            return true;
+        }
+
+        return hasRelatedRecord("sessions", "laboratory_id", id);
+    }
+
+    private boolean hasRelatedRecord(String tableName, String columnName, LaboratoryId id) {
+        if (!tableExists(tableName)) {
             return false;
         }
 
-        Boolean hasBaseSchedules = jdbcTemplate.queryForObject(
-                "SELECT EXISTS (SELECT 1 FROM base_schedules WHERE laboratory_id = ?)",
+        Boolean hasRecord = jdbcTemplate.queryForObject(
+                "SELECT EXISTS (SELECT 1 FROM " + tableName + " WHERE " + columnName + " = ?)",
                 Boolean.class,
                 id.value()
         );
 
-        return Boolean.TRUE.equals(hasBaseSchedules);
+        return Boolean.TRUE.equals(hasRecord);
     }
 
     private boolean tableExists(String tableName) {
