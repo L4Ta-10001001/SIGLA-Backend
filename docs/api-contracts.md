@@ -1,0 +1,442 @@
+# Contratos de API
+
+Sistema Integral de Gestion de Laboratorios Academicos (SIGLA)
+
+## 1. Descripcion del Documento
+
+Este documento describe los contratos REST expuestos por el backend de SIGLA.
+
+Incluye los endpoints disponibles, los parametros que reciben, los cuerpos de solicitud esperados y las respuestas devueltas por cada modulo.
+
+La documentacion funcional se mantiene en espanol. Los nombres de campos, rutas y valores tecnicos se documentan en ingles, siguiendo las convenciones de implementacion del backend.
+
+## 2. Convenciones Generales
+
+- Prefijo base: `/api/v1`
+- Formato de datos: `application/json`
+- Identificadores: `UUID`
+- Fechas: `YYYY-MM-DD`
+- Horas: `HH:mm:ss`
+- Timestamps: ISO-8601
+- Eliminaciones exitosas: `200 OK` con mensaje en texto plano.
+- Creaciones exitosas: `201 Created` con el recurso creado.
+- Consultas exitosas: `200 OK`.
+- Si no existe periodo academico activo: `204 No Content`.
+
+## 3. Respuesta de Error
+
+Los controladores devuelven una estructura de error equivalente a:
+
+```json
+{
+  "timestamp": "2026-07-03T12:00:00Z",
+  "status": 400,
+  "error": "Bad Request",
+  "message": "La validacion de la solicitud fallo",
+  "details": [
+    "name: El nombre es obligatorio"
+  ]
+}
+```
+
+## 4. Auth - Usuarios
+
+### UserResponse
+
+```json
+{
+  "id": "uuid",
+  "firstName": "string",
+  "lastName": "string",
+  "email": "string",
+  "role": "ADMIN | TEACHER",
+  "enabled": true,
+  "createdAt": "timestamp",
+  "updatedAt": "timestamp"
+}
+```
+
+| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
+| --- | --- | --- | --- | --- |
+| POST | `/api/v1/users` | Crea un usuario. | `CreateUserRequest` | `201 Created` + `UserResponse` |
+| GET | `/api/v1/users` | Lista usuarios. | No requiere body. | `200 OK` + `UserResponse[]` |
+| GET | `/api/v1/users/{id}` | Obtiene un usuario por id. | Path: `id` UUID. | `200 OK` + `UserResponse` |
+| PUT | `/api/v1/users/{id}` | Actualiza datos basicos de usuario. | Path: `id` UUID + `UpdateUserRequest` | `200 OK` + `UserResponse` |
+| PATCH | `/api/v1/users/{id}/role` | Cambia el rol de usuario. | Path: `id` UUID + `ChangeUserRoleRequest` | `200 OK` + `UserResponse` |
+| PATCH | `/api/v1/users/{id}/enable` | Habilita un usuario. | Path: `id` UUID. | `200 OK` + `UserResponse` |
+| PATCH | `/api/v1/users/{id}/disable` | Deshabilita un usuario. | Path: `id` UUID. | `200 OK` + `UserResponse` |
+| DELETE | `/api/v1/users/{id}` | Elimina un usuario. | Path: `id` UUID. | `200 OK` + `"Usuario eliminado correctamente"` |
+
+### CreateUserRequest
+
+```json
+{
+  "firstName": "string",
+  "lastName": "string",
+  "email": "string",
+  "password": "string",
+  "role": "ADMIN | TEACHER",
+  "enabled": true
+}
+```
+
+### UpdateUserRequest
+
+```json
+{
+  "firstName": "string",
+  "lastName": "string",
+  "email": "string"
+}
+```
+
+### ChangeUserRoleRequest
+
+```json
+{
+  "role": "ADMIN | TEACHER"
+}
+```
+
+## 5. Academic - Facultades
+
+### FacultyResponse
+
+```json
+{
+  "id": "uuid",
+  "name": "string",
+  "createdAt": "timestamp",
+  "updatedAt": "timestamp"
+}
+```
+
+| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
+| --- | --- | --- | --- | --- |
+| POST | `/api/v1/faculties` | Crea una facultad. | `CreateFacultyRequest` | `201 Created` + `FacultyResponse` |
+| GET | `/api/v1/faculties` | Lista facultades. | No requiere body. | `200 OK` + `FacultyResponse[]` |
+| GET | `/api/v1/faculties/{id}` | Obtiene una facultad por id. | Path: `id` UUID. | `200 OK` + `FacultyResponse` |
+| PUT | `/api/v1/faculties/{id}` | Actualiza una facultad. | Path: `id` UUID + `UpdateFacultyRequest` | `200 OK` + `FacultyResponse` |
+| DELETE | `/api/v1/faculties/{id}` | Elimina una facultad. | Path: `id` UUID. | `200 OK` + `"Facultad eliminada correctamente"` |
+
+### CreateFacultyRequest / UpdateFacultyRequest
+
+```json
+{
+  "name": "string"
+}
+```
+
+## 6. Academic - Carreras
+
+### AcademicProgramResponse
+
+```json
+{
+  "id": "uuid",
+  "facultyId": "uuid",
+  "name": "string",
+  "createdAt": "timestamp",
+  "updatedAt": "timestamp"
+}
+```
+
+| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
+| --- | --- | --- | --- | --- |
+| POST | `/api/v1/academic-programs` | Crea una carrera. | `CreateAcademicProgramRequest` | `201 Created` + `AcademicProgramResponse` |
+| GET | `/api/v1/academic-programs` | Lista carreras. | No requiere body. | `200 OK` + `AcademicProgramResponse[]` |
+| GET | `/api/v1/academic-programs/{id}` | Obtiene una carrera por id. | Path: `id` UUID. | `200 OK` + `AcademicProgramResponse` |
+| GET | `/api/v1/faculties/{facultyId}/academic-programs` | Lista carreras por facultad. | Path: `facultyId` UUID. | `200 OK` + `AcademicProgramResponse[]` |
+| PUT | `/api/v1/academic-programs/{id}` | Actualiza una carrera. | Path: `id` UUID + `UpdateAcademicProgramRequest` | `200 OK` + `AcademicProgramResponse` |
+| DELETE | `/api/v1/academic-programs/{id}` | Elimina una carrera. | Path: `id` UUID. | `200 OK` + `"Carrera eliminada correctamente"` |
+
+### CreateAcademicProgramRequest / UpdateAcademicProgramRequest
+
+```json
+{
+  "facultyId": "uuid",
+  "name": "string"
+}
+```
+
+## 7. Academic - Periodos Academicos
+
+### AcademicPeriodResponse
+
+```json
+{
+  "id": "uuid",
+  "name": "string",
+  "startDate": "YYYY-MM-DD",
+  "endDate": "YYYY-MM-DD",
+  "status": "ACTIVE | CLOSED",
+  "createdAt": "timestamp",
+  "updatedAt": "timestamp"
+}
+```
+
+| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
+| --- | --- | --- | --- | --- |
+| POST | `/api/v1/academic-periods` | Crea un periodo academico. | `CreateAcademicPeriodRequest` | `201 Created` + `AcademicPeriodResponse` |
+| GET | `/api/v1/academic-periods` | Lista periodos academicos. | No requiere body. | `200 OK` + `AcademicPeriodResponse[]` |
+| GET | `/api/v1/academic-periods/active` | Obtiene el periodo activo. | No requiere body. | `200 OK` + `AcademicPeriodResponse` o `204 No Content` |
+| GET | `/api/v1/academic-periods/{id}` | Obtiene un periodo por id. | Path: `id` UUID. | `200 OK` + `AcademicPeriodResponse` |
+| PUT | `/api/v1/academic-periods/{id}` | Actualiza un periodo academico. | Path: `id` UUID + `UpdateAcademicPeriodRequest` | `200 OK` + `AcademicPeriodResponse` |
+| PATCH | `/api/v1/academic-periods/{id}/activate` | Activa un periodo academico. | Path: `id` UUID. | `200 OK` + `AcademicPeriodResponse` |
+| PATCH | `/api/v1/academic-periods/{id}/close` | Cierra un periodo academico. | Path: `id` UUID. | `200 OK` + `AcademicPeriodResponse` |
+| DELETE | `/api/v1/academic-periods/{id}` | Elimina un periodo academico. | Path: `id` UUID. | `200 OK` + `"Periodo academico eliminado correctamente"` |
+
+### CreateAcademicPeriodRequest / UpdateAcademicPeriodRequest
+
+```json
+{
+  "name": "string",
+  "startDate": "YYYY-MM-DD",
+  "endDate": "YYYY-MM-DD",
+  "status": "ACTIVE | CLOSED"
+}
+```
+
+## 8. Academic - Materias
+
+### SubjectResponse
+
+```json
+{
+  "id": "uuid",
+  "academicProgramId": "uuid",
+  "name": "string",
+  "semester": 1,
+  "createdAt": "timestamp",
+  "updatedAt": "timestamp"
+}
+```
+
+| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
+| --- | --- | --- | --- | --- |
+| POST | `/api/v1/subjects` | Crea una materia. | `CreateSubjectRequest` | `201 Created` + `SubjectResponse` |
+| GET | `/api/v1/subjects` | Lista materias. | No requiere body. | `200 OK` + `SubjectResponse[]` |
+| GET | `/api/v1/subjects/{id}` | Obtiene una materia por id. | Path: `id` UUID. | `200 OK` + `SubjectResponse` |
+| GET | `/api/v1/academic-programs/{academicProgramId}/subjects` | Lista materias por carrera. | Path: `academicProgramId` UUID. | `200 OK` + `SubjectResponse[]` |
+| PUT | `/api/v1/subjects/{id}` | Actualiza una materia. | Path: `id` UUID + `UpdateSubjectRequest` | `200 OK` + `SubjectResponse` |
+| DELETE | `/api/v1/subjects/{id}` | Elimina una materia. | Path: `id` UUID. | `200 OK` + `"Materia eliminada correctamente"` |
+
+### CreateSubjectRequest / UpdateSubjectRequest
+
+```json
+{
+  "academicProgramId": "uuid",
+  "name": "string",
+  "semester": 1
+}
+```
+
+## 9. Academic - Asignacion Docente-Materia
+
+### TeacherSubjectAssignmentResponse
+
+```json
+{
+  "id": "uuid",
+  "teacherId": "uuid",
+  "subjectId": "uuid",
+  "status": "ACTIVE | INACTIVE",
+  "createdAt": "timestamp",
+  "updatedAt": "timestamp"
+}
+```
+
+| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
+| --- | --- | --- | --- | --- |
+| POST | `/api/v1/teacher-subject-assignments` | Crea una asignacion docente-materia. | `CreateTeacherSubjectAssignmentRequest` | `201 Created` + `TeacherSubjectAssignmentResponse` |
+| GET | `/api/v1/teacher-subject-assignments` | Lista asignaciones. | No requiere body. | `200 OK` + `TeacherSubjectAssignmentResponse[]` |
+| GET | `/api/v1/teacher-subject-assignments/{id}` | Obtiene una asignacion por id. | Path: `id` UUID. | `200 OK` + `TeacherSubjectAssignmentResponse` |
+| GET | `/api/v1/users/{teacherId}/subject-assignments` | Lista asignaciones por docente. | Path: `teacherId` UUID. | `200 OK` + `TeacherSubjectAssignmentResponse[]` |
+| GET | `/api/v1/subjects/{subjectId}/teacher-assignments` | Lista asignaciones por materia. | Path: `subjectId` UUID. | `200 OK` + `TeacherSubjectAssignmentResponse[]` |
+| PUT | `/api/v1/teacher-subject-assignments/{id}` | Actualiza una asignacion. | Path: `id` UUID + `UpdateTeacherSubjectAssignmentRequest` | `200 OK` + `TeacherSubjectAssignmentResponse` |
+| PATCH | `/api/v1/teacher-subject-assignments/{id}/activate` | Activa una asignacion. | Path: `id` UUID. | `200 OK` + `TeacherSubjectAssignmentResponse` |
+| PATCH | `/api/v1/teacher-subject-assignments/{id}/deactivate` | Desactiva una asignacion. | Path: `id` UUID. | `200 OK` + `TeacherSubjectAssignmentResponse` |
+| DELETE | `/api/v1/teacher-subject-assignments/{id}` | Elimina una asignacion. | Path: `id` UUID. | `200 OK` + `"Asignacion docente-materia eliminada correctamente"` |
+
+### CreateTeacherSubjectAssignmentRequest / UpdateTeacherSubjectAssignmentRequest
+
+```json
+{
+  "teacherId": "uuid",
+  "subjectId": "uuid",
+  "status": "ACTIVE | INACTIVE"
+}
+```
+
+## 10. Laboratory - Laboratorios
+
+### LaboratoryResponse
+
+```json
+{
+  "id": "uuid",
+  "facultyId": "uuid",
+  "code": "string",
+  "name": "string",
+  "type": "COMPUTING | NETWORKS | INDUSTRIAL | THEORETICAL | OTHER",
+  "capacity": 30,
+  "status": "ACTIVE | UNDER_MAINTENANCE | CLOSED",
+  "createdAt": "timestamp",
+  "updatedAt": "timestamp"
+}
+```
+
+| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
+| --- | --- | --- | --- | --- |
+| POST | `/api/v1/laboratories` | Crea un laboratorio. | `CreateLaboratoryRequest` | `201 Created` + `LaboratoryResponse` |
+| GET | `/api/v1/laboratories` | Lista laboratorios. | Query opcional: `status`, `type`, `facultyId`. | `200 OK` + `LaboratoryResponse[]` |
+| GET | `/api/v1/laboratories/{id}` | Obtiene un laboratorio por id. | Path: `id` UUID. | `200 OK` + `LaboratoryResponse` |
+| PUT | `/api/v1/laboratories/{id}` | Actualiza un laboratorio. | Path: `id` UUID + `UpdateLaboratoryRequest` | `200 OK` + `LaboratoryResponse` |
+| PATCH | `/api/v1/laboratories/{id}/status` | Actualiza el estado del laboratorio. | Path: `id` UUID + `UpdateLaboratoryStatusRequest` | `200 OK` + `LaboratoryResponse` |
+| DELETE | `/api/v1/laboratories/{id}` | Elimina un laboratorio. | Path: `id` UUID. | `200 OK` + `"Laboratorio eliminado correctamente"` |
+
+### CreateLaboratoryRequest / UpdateLaboratoryRequest
+
+```json
+{
+  "facultyId": "uuid",
+  "code": "string",
+  "name": "string",
+  "type": "COMPUTING | NETWORKS | INDUSTRIAL | THEORETICAL | OTHER",
+  "capacity": 30
+}
+```
+
+### UpdateLaboratoryStatusRequest
+
+```json
+{
+  "status": "ACTIVE | UNDER_MAINTENANCE | CLOSED"
+}
+```
+
+## 11. Scheduling - Horarios Base
+
+### BaseScheduleResponse
+
+```json
+{
+  "id": "uuid",
+  "academicPeriodId": "uuid",
+  "teacherId": "uuid",
+  "subjectId": "uuid",
+  "laboratoryId": "uuid",
+  "weekDay": "MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY",
+  "startTime": "HH:mm:ss",
+  "endTime": "HH:mm:ss",
+  "registeredStudentCount": 30,
+  "createdAt": "timestamp",
+  "updatedAt": "timestamp"
+}
+```
+
+| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
+| --- | --- | --- | --- | --- |
+| POST | `/api/v1/base-schedules` | Crea un horario base. | `CreateBaseScheduleRequest` | `201 Created` + `BaseScheduleResponse` |
+| GET | `/api/v1/base-schedules` | Lista horarios base. | No requiere body. | `200 OK` + `BaseScheduleResponse[]` |
+| GET | `/api/v1/base-schedules/{id}` | Obtiene un horario base por id. | Path: `id` UUID. | `200 OK` + `BaseScheduleResponse` |
+| GET | `/api/v1/academic-periods/{academicPeriodId}/base-schedules` | Lista horarios por periodo. | Path: `academicPeriodId` UUID. | `200 OK` + `BaseScheduleResponse[]` |
+| GET | `/api/v1/users/{teacherId}/base-schedules` | Lista horarios por docente. | Path: `teacherId` UUID. | `200 OK` + `BaseScheduleResponse[]` |
+| GET | `/api/v1/laboratories/{laboratoryId}/base-schedules` | Lista horarios por laboratorio. | Path: `laboratoryId` UUID. | `200 OK` + `BaseScheduleResponse[]` |
+| PUT | `/api/v1/base-schedules/{id}` | Actualiza un horario base. | Path: `id` UUID + `UpdateBaseScheduleRequest` | `200 OK` + `BaseScheduleResponse` |
+| DELETE | `/api/v1/base-schedules/{id}` | Elimina un horario base. | Path: `id` UUID. | `200 OK` + `"Horario base eliminado correctamente"` |
+
+### CreateBaseScheduleRequest / UpdateBaseScheduleRequest
+
+```json
+{
+  "academicPeriodId": "uuid",
+  "teacherId": "uuid",
+  "subjectId": "uuid",
+  "laboratoryId": "uuid",
+  "weekDay": "MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY",
+  "startTime": "HH:mm:ss",
+  "endTime": "HH:mm:ss",
+  "registeredStudentCount": 30
+}
+```
+
+## 12. Scheduling - Sesiones
+
+### SessionResponse
+
+```json
+{
+  "id": "uuid",
+  "baseScheduleId": "uuid | null",
+  "academicPeriodId": "uuid",
+  "teacherId": "uuid",
+  "subjectId": "uuid",
+  "laboratoryId": "uuid",
+  "date": "YYYY-MM-DD",
+  "startTime": "HH:mm:ss",
+  "endTime": "HH:mm:ss",
+  "registeredStudentCount": 30,
+  "attendedStudentCount": 0,
+  "status": "SCHEDULED | IN_PROGRESS | FINISHED | CANCELLED",
+  "teacherAttendance": "ARRIVED | LATE | ABSENT | NOT_RECORDED",
+  "createdAt": "timestamp",
+  "updatedAt": "timestamp"
+}
+```
+
+| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
+| --- | --- | --- | --- | --- |
+| POST | `/api/v1/sessions` | Crea una sesion manual. | `CreateManualSessionRequest` | `201 Created` + `SessionResponse` |
+| POST | `/api/v1/academic-periods/{academicPeriodId}/sessions/generate` | Genera sesiones desde todos los horarios base del periodo. | Path: `academicPeriodId` UUID. | `200 OK` + `SessionResponse[]` |
+| POST | `/api/v1/academic-periods/{academicPeriodId}/sessions/generate-from-base-schedules` | Genera sesiones desde una lista de horarios base. | Path: `academicPeriodId` UUID + `GenerateSessionsFromBaseSchedulesRequest` | `200 OK` + `SessionResponse[]` |
+| GET | `/api/v1/sessions` | Lista sesiones. | Query opcional: `date=YYYY-MM-DD`. | `200 OK` + `SessionResponse[]` |
+| GET | `/api/v1/sessions/{id}` | Obtiene una sesion por id. | Path: `id` UUID. | `200 OK` + `SessionResponse` |
+| GET | `/api/v1/laboratories/{laboratoryId}/sessions` | Lista sesiones por laboratorio. | Path: `laboratoryId` UUID. | `200 OK` + `SessionResponse[]` |
+| PUT | `/api/v1/sessions/{id}` | Actualiza una sesion. | Path: `id` UUID + `UpdateSessionRequest` | `200 OK` + `SessionResponse` |
+| PATCH | `/api/v1/sessions/{id}/status` | Cambia el estado de una sesion. | Path: `id` UUID + `ChangeSessionStatusRequest` | `200 OK` + `SessionResponse` |
+| PATCH | `/api/v1/sessions/{id}/cancel` | Cancela una sesion. | Path: `id` UUID. | `200 OK` + `SessionResponse` |
+| PATCH | `/api/v1/sessions/{id}/teacher-attendance` | Registra asistencia docente. | Path: `id` UUID + `RegisterTeacherAttendanceRequest` | `200 OK` + `SessionResponse` |
+| DELETE | `/api/v1/sessions/{id}` | Elimina una sesion. | Path: `id` UUID. | `200 OK` + `"Sesion eliminada correctamente"` |
+
+### CreateManualSessionRequest / UpdateSessionRequest
+
+```json
+{
+  "academicPeriodId": "uuid",
+  "teacherId": "uuid",
+  "subjectId": "uuid",
+  "laboratoryId": "uuid",
+  "date": "YYYY-MM-DD",
+  "startTime": "HH:mm:ss",
+  "endTime": "HH:mm:ss",
+  "registeredStudentCount": 30,
+  "attendedStudentCount": 0
+}
+```
+
+### GenerateSessionsFromBaseSchedulesRequest
+
+```json
+{
+  "baseScheduleIds": [
+    "uuid"
+  ]
+}
+```
+
+### ChangeSessionStatusRequest
+
+```json
+{
+  "status": "SCHEDULED | IN_PROGRESS | FINISHED | CANCELLED"
+}
+```
+
+### RegisterTeacherAttendanceRequest
+
+```json
+{
+  "teacherAttendance": "ARRIVED | LATE | ABSENT | NOT_RECORDED"
+}
+```
