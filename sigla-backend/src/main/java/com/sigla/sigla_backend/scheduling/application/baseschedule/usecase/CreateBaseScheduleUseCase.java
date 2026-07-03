@@ -11,6 +11,7 @@ import com.sigla.sigla_backend.scheduling.application.baseschedule.dto.BaseSched
 import com.sigla.sigla_backend.scheduling.domain.model.BaseSchedule;
 import com.sigla.sigla_backend.scheduling.domain.repository.BaseScheduleRepository;
 import com.sigla.sigla_backend.scheduling.domain.valueobject.LaboratoryId;
+import com.sigla.sigla_backend.scheduling.domain.valueobject.StudentCount;
 import com.sigla.sigla_backend.scheduling.domain.valueobject.TimeRange;
 import com.sigla.sigla_backend.scheduling.domain.valueobject.WeekDay;
 
@@ -35,6 +36,7 @@ public class CreateBaseScheduleUseCase {
         var laboratoryId = LaboratoryId.from(command.laboratoryId());
         var weekDay = WeekDay.from(command.weekDay());
         var timeRange = TimeRange.of(command.startTime(), command.endTime());
+        var registeredStudentCount = StudentCount.from(command.registeredStudentCount());
 
         baseScheduleValidator.validateForCreate(
             command.academicPeriodId(),
@@ -48,7 +50,15 @@ public class CreateBaseScheduleUseCase {
             timeRange
         );
 
-        var baseSchedule = BaseSchedule.create(academicPeriodId, teacherId, subjectId, laboratoryId, weekDay, timeRange);
+        var baseSchedule = BaseSchedule.create(
+            academicPeriodId,
+            teacherId,
+            subjectId,
+            laboratoryId,
+            weekDay,
+            timeRange,
+            registeredStudentCount
+        );
         return BaseScheduleResponse.from(baseScheduleRepository.save(baseSchedule));
     }
 }

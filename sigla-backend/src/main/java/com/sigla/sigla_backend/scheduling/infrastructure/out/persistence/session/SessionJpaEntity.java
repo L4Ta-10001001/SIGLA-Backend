@@ -46,8 +46,11 @@ public class SessionJpaEntity {
     @Column(name = "end_time", nullable = false)
     private LocalTime endTime;
 
-    @Column(name = "student_count", nullable = false)
-    private int studentCount;
+    @Column(name = "registered_student_count", nullable = false)
+    private int registeredStudentCount;
+
+    @Column(name = "attended_student_count", nullable = false)
+    private int attendedStudentCount;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -76,7 +79,8 @@ public class SessionJpaEntity {
             LocalDate date,
             LocalTime startTime,
             LocalTime endTime,
-            int studentCount,
+            int registeredStudentCount,
+            int attendedStudentCount,
             SessionStatus status,
             TeacherAttendance teacherAttendance,
             Instant createdAt,
@@ -90,7 +94,8 @@ public class SessionJpaEntity {
         this.date = date;
         this.startTime = startTime;
         this.endTime = endTime;
-        this.studentCount = studentCount;
+        this.registeredStudentCount = registeredStudentCount;
+        this.attendedStudentCount = attendedStudentCount;
         this.status = status;
         this.teacherAttendance = teacherAttendance;
         this.createdAt = createdAt;
@@ -106,7 +111,8 @@ public class SessionJpaEntity {
     public LocalDate getDate() { return date; }
     public LocalTime getStartTime() { return startTime; }
     public LocalTime getEndTime() { return endTime; }
-    public int getStudentCount() { return studentCount; }
+    public int getRegisteredStudentCount() { return registeredStudentCount; }
+    public int getAttendedStudentCount() { return attendedStudentCount; }
     public SessionStatus getStatus() { return status; }
     public TeacherAttendance getTeacherAttendance() { return teacherAttendance; }
     public Instant getCreatedAt() { return createdAt; }

@@ -12,6 +12,7 @@ public record CreateManualSessionCommand(
         LocalDate date,
         LocalTime startTime,
         LocalTime endTime,
-        int studentCount
+        int registeredStudentCount,
+        int attendedStudentCount
 ) {
 }

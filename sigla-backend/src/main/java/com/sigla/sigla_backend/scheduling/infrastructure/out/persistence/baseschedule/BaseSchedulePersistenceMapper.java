@@ -6,6 +6,7 @@ import com.sigla.sigla_backend.academic.domain.valueobject.TeacherId;
 import com.sigla.sigla_backend.scheduling.domain.model.BaseSchedule;
 import com.sigla.sigla_backend.scheduling.domain.valueobject.BaseScheduleId;
 import com.sigla.sigla_backend.scheduling.domain.valueobject.LaboratoryId;
+import com.sigla.sigla_backend.scheduling.domain.valueobject.StudentCount;
 import com.sigla.sigla_backend.scheduling.domain.valueobject.TimeRange;
 import com.sigla.sigla_backend.shared.domain.valueobject.DomainTimestamp;
 
@@ -24,6 +25,7 @@ public final class BaseSchedulePersistenceMapper {
             baseSchedule.weekDay(),
             baseSchedule.timeRange().startTime(),
             baseSchedule.timeRange().endTime(),
+            baseSchedule.registeredStudentCount().value(),
             baseSchedule.createdAt().value(),
             baseSchedule.updatedAt().value()
         );
@@ -38,6 +40,7 @@ public final class BaseSchedulePersistenceMapper {
             LaboratoryId.from(entity.getLaboratoryId()),
             entity.getWeekDay(),
             TimeRange.of(entity.getStartTime(), entity.getEndTime()),
+            StudentCount.from(entity.getRegisteredStudentCount()),
             DomainTimestamp.from(entity.getCreatedAt()),
             DomainTimestamp.from(entity.getUpdatedAt())
         );

@@ -8,7 +8,8 @@ CREATE TABLE sessions (
     date DATE NOT NULL,
     start_time TIME NOT NULL,
     end_time TIME NOT NULL,
-    student_count INTEGER NOT NULL,
+    registered_student_count INTEGER NOT NULL,
+    attended_student_count INTEGER NOT NULL,
     status VARCHAR(20) NOT NULL,
     teacher_attendance VARCHAR(20) NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE NOT NULL,
@@ -35,8 +36,10 @@ CREATE TABLE sessions (
         ON DELETE RESTRICT,
     CONSTRAINT chk_sessions_time_range
         CHECK (end_time > start_time),
-    CONSTRAINT chk_sessions_student_count
-        CHECK (student_count >= 0),
+    CONSTRAINT chk_sessions_registered_student_count
+        CHECK (registered_student_count >= 0),
+    CONSTRAINT chk_sessions_attended_student_count
+        CHECK (attended_student_count >= 0),
     CONSTRAINT chk_sessions_status
         CHECK (status IN ('SCHEDULED', 'IN_PROGRESS', 'FINISHED', 'CANCELLED')),
     CONSTRAINT chk_sessions_teacher_attendance

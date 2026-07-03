@@ -21,7 +21,8 @@ public final class SessionWebMapper {
                 request.date(),
                 request.startTime(),
                 request.endTime(),
-                request.studentCount()
+                request.registeredStudentCount(),
+                request.attendedStudentCount()
         );
     }
 
@@ -35,7 +36,8 @@ public final class SessionWebMapper {
                 request.date(),
                 request.startTime(),
                 request.endTime(),
-                request.studentCount()
+                request.registeredStudentCount(),
+                request.attendedStudentCount()
         );
     }
 

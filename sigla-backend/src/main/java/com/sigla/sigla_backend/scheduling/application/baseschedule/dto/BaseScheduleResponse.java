@@ -15,6 +15,7 @@ public record BaseScheduleResponse(
         String weekDay,
         LocalTime startTime,
         LocalTime endTime,
+        int registeredStudentCount,
         Instant createdAt,
         Instant updatedAt) {
 
@@ -28,6 +29,7 @@ public record BaseScheduleResponse(
             baseSchedule.weekDay().name(),
             baseSchedule.timeRange().startTime(),
             baseSchedule.timeRange().endTime(),
+            baseSchedule.registeredStudentCount().value(),
             baseSchedule.createdAt().value(),
             baseSchedule.updatedAt().value()
         );

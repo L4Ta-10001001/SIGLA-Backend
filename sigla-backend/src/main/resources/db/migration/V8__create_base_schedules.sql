@@ -7,6 +7,7 @@ CREATE TABLE base_schedules (
     week_day VARCHAR(20) NOT NULL,
     start_time TIME NOT NULL,
     end_time TIME NOT NULL,
+    registered_student_count INTEGER NOT NULL,
     created_at TIMESTAMP WITH TIME ZONE NOT NULL,
     updated_at TIMESTAMP WITH TIME ZONE NOT NULL,
     CONSTRAINT fk_base_schedules_academic_period
@@ -28,7 +29,9 @@ CREATE TABLE base_schedules (
     CONSTRAINT chk_base_schedules_week_day
         CHECK (week_day IN ('MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY')),
     CONSTRAINT chk_base_schedules_time_range
-        CHECK (end_time > start_time)
+        CHECK (end_time > start_time),
+    CONSTRAINT chk_base_schedules_registered_student_count
+        CHECK (registered_student_count >= 0)
 );
 
 CREATE INDEX idx_base_schedules_academic_period_id

@@ -24,7 +24,8 @@ public class Session {
     private LaboratoryId laboratoryId;
     private SessionDate sessionDate;
     private TimeRange timeRange;
-    private StudentCount studentCount;
+    private StudentCount registeredStudentCount;
+    private StudentCount attendedStudentCount;
     private SessionStatus status;
     private TeacherAttendance teacherAttendance;
     private final DomainTimestamp createdAt;
@@ -39,7 +40,8 @@ public class Session {
             LaboratoryId laboratoryId,
             SessionDate sessionDate,
             TimeRange timeRange,
-            StudentCount studentCount,
+            StudentCount registeredStudentCount,
+            StudentCount attendedStudentCount,
             SessionStatus status,
             TeacherAttendance teacherAttendance,
             DomainTimestamp createdAt,
@@ -52,7 +54,8 @@ public class Session {
         this.laboratoryId = Objects.requireNonNull(laboratoryId, "El laboratorio de la sesion es obligatorio");
         this.sessionDate = Objects.requireNonNull(sessionDate, "La fecha de la sesion es obligatoria");
         this.timeRange = Objects.requireNonNull(timeRange, "El rango horario de la sesion es obligatorio");
-        this.studentCount = Objects.requireNonNull(studentCount, "El numero de estudiantes de la sesion es obligatorio");
+        this.registeredStudentCount = Objects.requireNonNull(registeredStudentCount, "La cantidad de estudiantes registrados de la sesion es obligatoria");
+        this.attendedStudentCount = Objects.requireNonNull(attendedStudentCount, "La cantidad de estudiantes asistentes de la sesion es obligatoria");
         this.status = Objects.requireNonNull(status, "El estado de la sesion es obligatorio");
         this.teacherAttendance = Objects.requireNonNull(teacherAttendance, "La asistencia docente de la sesion es obligatoria");
         this.createdAt = Objects.requireNonNull(createdAt, "La fecha de creacion de la sesion es obligatoria");
@@ -66,7 +69,8 @@ public class Session {
             LaboratoryId laboratoryId,
             SessionDate sessionDate,
             TimeRange timeRange,
-            StudentCount studentCount) {
+            StudentCount registeredStudentCount,
+            StudentCount attendedStudentCount) {
         var now = DomainTimestamp.now();
         return new Session(
                 SessionId.newId(),
@@ -77,7 +81,8 @@ public class Session {
                 laboratoryId,
                 sessionDate,
                 timeRange,
-                studentCount,
+                registeredStudentCount,
+                attendedStudentCount,
                 SessionStatus.SCHEDULED,
                 TeacherAttendance.NOT_RECORDED,
                 now,
@@ -94,7 +99,8 @@ public class Session {
             LaboratoryId laboratoryId,
             SessionDate sessionDate,
             TimeRange timeRange,
-            StudentCount studentCount,
+            StudentCount registeredStudentCount,
+            StudentCount attendedStudentCount,
             SessionStatus status,
             TeacherAttendance teacherAttendance,
             DomainTimestamp createdAt,
@@ -108,7 +114,8 @@ public class Session {
                 laboratoryId,
                 sessionDate,
                 timeRange,
-                studentCount,
+                registeredStudentCount,
+                attendedStudentCount,
                 status,
                 teacherAttendance,
                 createdAt,
@@ -123,14 +130,16 @@ public class Session {
             LaboratoryId newLaboratoryId,
             SessionDate newSessionDate,
             TimeRange newTimeRange,
-            StudentCount newStudentCount) {
+            StudentCount newRegisteredStudentCount,
+            StudentCount newAttendedStudentCount) {
         this.academicPeriodId = Objects.requireNonNull(newAcademicPeriodId, "El periodo academico de la sesion es obligatorio");
         this.teacherId = Objects.requireNonNull(newTeacherId, "El docente de la sesion es obligatorio");
         this.subjectId = Objects.requireNonNull(newSubjectId, "La materia de la sesion es obligatoria");
         this.laboratoryId = Objects.requireNonNull(newLaboratoryId, "El laboratorio de la sesion es obligatorio");
         this.sessionDate = Objects.requireNonNull(newSessionDate, "La fecha de la sesion es obligatoria");
         this.timeRange = Objects.requireNonNull(newTimeRange, "El rango horario de la sesion es obligatorio");
-        this.studentCount = Objects.requireNonNull(newStudentCount, "El numero de estudiantes de la sesion es obligatorio");
+        this.registeredStudentCount = Objects.requireNonNull(newRegisteredStudentCount, "La cantidad de estudiantes registrados de la sesion es obligatoria");
+        this.attendedStudentCount = Objects.requireNonNull(newAttendedStudentCount, "La cantidad de estudiantes asistentes de la sesion es obligatoria");
         this.updatedAt = DomainTimestamp.now();
     }
 
@@ -173,7 +182,8 @@ public class Session {
     public LaboratoryId laboratoryId() { return laboratoryId; }
     public SessionDate sessionDate() { return sessionDate; }
     public TimeRange timeRange() { return timeRange; }
-    public StudentCount studentCount() { return studentCount; }
+    public StudentCount registeredStudentCount() { return registeredStudentCount; }
+    public StudentCount attendedStudentCount() { return attendedStudentCount; }
     public SessionStatus status() { return status; }
     public TeacherAttendance teacherAttendance() { return teacherAttendance; }
     public DomainTimestamp createdAt() { return createdAt; }

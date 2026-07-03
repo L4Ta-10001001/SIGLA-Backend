@@ -13,6 +13,7 @@ public record UpdateSessionCommand(
         LocalDate date,
         LocalTime startTime,
         LocalTime endTime,
-        int studentCount
+        int registeredStudentCount,
+        int attendedStudentCount
 ) {
 }

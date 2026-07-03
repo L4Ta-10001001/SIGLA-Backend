@@ -11,5 +11,6 @@ public record UpdateBaseScheduleCommand(
         UUID laboratoryId,
         String weekDay,
         LocalTime startTime,
-        LocalTime endTime) {
+        LocalTime endTime,
+        int registeredStudentCount) {
 }

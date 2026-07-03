@@ -113,7 +113,8 @@ Para columnas se utilizara `snake_case` en base de datos y `camelCase` en Java. 
 | motivo | reason | reason |
 | pregunta | question | question |
 | respuesta | answer | answer |
-| totalEstudiantes | studentCount | student_count |
+| estudiantesRegistrados | registeredStudentCount | registered_student_count |
+| estudiantesAsistentes | attendedStudentCount | attended_student_count |
 | asistenciaDocente | teacherAttendance | teacher_attendance |
 | porcentajeOcupacion | occupancyPercentage | occupancy_percentage |
 | tipoAnalisis | analysisType | analysis_type |
@@ -200,6 +201,7 @@ erDiagram
         string dia_semana "LUNES | MARTES | MIERCOLES | JUEVES | VIERNES | SABADO"
         time hora_inicio
         time hora_fin
+        int registered_student_count
         timestamp created_at
         timestamp updated_at
     }
@@ -213,7 +215,8 @@ erDiagram
         date fecha
         time hora_inicio
         time hora_fin
-        int total_estudiantes
+        int registered_student_count
+        int attended_student_count
         string estado "PROGRAMADA | EN_CURSO | FINALIZADA | CANCELADA"
         string asistencia_docente "LLEGO | RETRASO | NO_LLEGO | NO_REGISTRADA"
         timestamp created_at
@@ -439,6 +442,7 @@ Restriccion adicional:
 | dia_semana | ENUM / VARCHAR | LUNES, MARTES, MIERCOLES, JUEVES, VIERNES, SABADO |
 | hora_inicio | TIME | NOT NULL |
 | hora_fin | TIME | NOT NULL |
+| registered_student_count | INTEGER | Mayor o igual a 0 |
 | created_at | TIMESTAMP | NOT NULL |
 | updated_at | TIMESTAMP | NOT NULL |
 
@@ -464,7 +468,8 @@ Restricciones principales:
 | fecha | DATE | NOT NULL |
 | hora_inicio | TIME | NOT NULL |
 | hora_fin | TIME | NOT NULL |
-| total_estudiantes | INTEGER | Mayor o igual a 0 |
+| registered_student_count | INTEGER | Mayor o igual a 0 |
+| attended_student_count | INTEGER | Mayor o igual a 0 |
 | estado | ENUM / VARCHAR | PROGRAMADA, EN_CURSO, FINALIZADA, CANCELADA |
 | asistencia_docente | ENUM / VARCHAR | LLEGO, RETRASO, NO_LLEGO, NO_REGISTRADA |
 | created_at | TIMESTAMP | NOT NULL |

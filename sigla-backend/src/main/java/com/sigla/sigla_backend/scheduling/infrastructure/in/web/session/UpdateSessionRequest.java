@@ -29,7 +29,10 @@ public record UpdateSessionRequest(
         @NotNull(message = "La hora de fin de la sesion es obligatoria")
         LocalTime endTime,
 
-        @Min(value = 0, message = "El numero de estudiantes debe ser mayor o igual a cero")
-        int studentCount
+        @Min(value = 0, message = "La cantidad de estudiantes registrados debe ser mayor o igual a cero")
+        int registeredStudentCount,
+
+        @Min(value = 0, message = "La cantidad de estudiantes asistentes debe ser mayor o igual a cero")
+        int attendedStudentCount
 ) {
 }

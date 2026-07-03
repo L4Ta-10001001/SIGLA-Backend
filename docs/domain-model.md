@@ -241,6 +241,7 @@ Un horario base define que docente imparte una materia en un laboratorio, dentro
 | diaSemana | Dia de la semana. |
 | horaInicio | Hora de inicio. |
 | horaFin | Hora de fin. |
+| estudiantesRegistrados | Cantidad planificada de estudiantes registrados para el horario base. |
 | docenteId | Referencia al usuario con rol DOCENTE. |
 | materiaId | Referencia a la materia. |
 | laboratorioId | Referencia al laboratorio. |
@@ -275,7 +276,8 @@ Una sesion puede originarse a partir de un horario base o ser creada manualmente
 | fecha | Fecha de ejecucion de la sesion. |
 | horaInicio | Hora de inicio. |
 | horaFin | Hora de fin. |
-| totalEstudiantes | Numero de estudiantes registrados en la sesion. |
+| estudiantesRegistrados | Cantidad de estudiantes planificada para la sesion. En sesiones generadas automaticamente se copia desde el horario base. |
+| estudiantesAsistentes | Cantidad real de estudiantes que asistieron o se encuentran presentes en la sesion. Este valor puede modificarse por sesion. |
 | estado | PROGRAMADA, EN_CURSO, FINALIZADA o CANCELADA. |
 | asistenciaDocente | LLEGO, RETRASO, NO_LLEGO o NO_REGISTRADA. |
 | createdAt | Fecha de creacion. |
@@ -413,5 +415,6 @@ Representa una consulta realizada al asistente inteligente.
 - La relacion Docente_Materia permite controlar que materias puede impartir un docente.
 - Los laboratorios pertenecen administrativamente a una facultad, pero su uso academico se determina mediante horarios y sesiones.
 - Las sesiones conservan referencias propias a docente, materia y laboratorio para mantener informacion historica.
+- Las sesiones conservan la cantidad de estudiantes registrados para mantener el valor planificado original y registran por separado la cantidad real de estudiantes asistentes.
 - Las entidades futuras quedan definidas conceptualmente, pero no se implementan en la primera version del sistema.
 - El modelo esta preparado para ser implementado dentro de una arquitectura modular y hexagonal.

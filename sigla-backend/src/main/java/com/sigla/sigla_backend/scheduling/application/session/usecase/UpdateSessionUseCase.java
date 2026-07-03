@@ -39,7 +39,8 @@ public class UpdateSessionUseCase {
         var laboratoryId = LaboratoryId.from(command.laboratoryId());
         var sessionDate = SessionDate.from(command.date());
         var timeRange = TimeRange.of(command.startTime(), command.endTime());
-        var studentCount = StudentCount.from(command.studentCount());
+        var registeredStudentCount = StudentCount.from(command.registeredStudentCount());
+        var attendedStudentCount = StudentCount.from(command.attendedStudentCount());
 
         sessionValidator.validateForUpdate(
                 command.academicPeriodId(),
@@ -61,7 +62,8 @@ public class UpdateSessionUseCase {
                 laboratoryId,
                 sessionDate,
                 timeRange,
-                studentCount
+                registeredStudentCount,
+                attendedStudentCount
         );
 
         return SessionResponse.from(sessionRepository.save(session));
