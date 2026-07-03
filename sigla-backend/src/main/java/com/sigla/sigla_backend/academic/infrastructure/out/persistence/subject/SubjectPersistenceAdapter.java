@@ -4,6 +4,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import com.sigla.sigla_backend.academic.domain.model.Subject;
@@ -15,9 +16,11 @@ import com.sigla.sigla_backend.academic.domain.valueobject.SubjectId;
 public class SubjectPersistenceAdapter implements SubjectRepository {
 
     private final SubjectJpaRepository subjectJpaRepository;
+    private final JdbcTemplate jdbcTemplate;
 
-    public SubjectPersistenceAdapter(SubjectJpaRepository subjectJpaRepository) {
+    public SubjectPersistenceAdapter(SubjectJpaRepository subjectJpaRepository, JdbcTemplate jdbcTemplate) {
         this.subjectJpaRepository = subjectJpaRepository;
+        this.jdbcTemplate = jdbcTemplate;
     }
 
     @Override
@@ -71,7 +74,42 @@ public class SubjectPersistenceAdapter implements SubjectRepository {
 
     @Override
     public boolean hasAssociatedSchedulesOrSessions(SubjectId subjectId) {
-        return false;
+        if (hasRelatedRecord("base_schedules", "subject_id", subjectId)) {
+            return true;
+        }
+
+        return hasRelatedRecord("sessions", "subject_id", subjectId);
+    }
+
+    private boolean hasRelatedRecord(String tableName, String columnName, SubjectId subjectId) {
+        if (!tableExists(tableName)) {
+            return false;
+        }
+
+        Boolean hasRecord = jdbcTemplate.queryForObject(
+            "SELECT EXISTS (SELECT 1 FROM " + tableName + " WHERE " + columnName + " = ?)",
+            Boolean.class,
+            subjectId.value()
+        );
+
+        return Boolean.TRUE.equals(hasRecord);
+    }
+
+    private boolean tableExists(String tableName) {
+        Boolean exists = jdbcTemplate.queryForObject(
+            """
+            SELECT EXISTS (
+                SELECT 1
+                FROM information_schema.tables
+                WHERE table_schema = 'public'
+                  AND table_name = ?
+            )
+            """,
+            Boolean.class,
+            tableName
+        );
+
+        return Boolean.TRUE.equals(exists);
     }
 
     @Override

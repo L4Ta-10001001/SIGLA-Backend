@@ -9,11 +9,11 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import com.sigla.sigla_backend.academic.domain.exception.AcademicPeriodNotFoundException;
-import com.sigla.sigla_backend.academic.domain.exception.SubjectNotFoundException;
+import com.sigla.sigla_backend.scheduling.domain.exception.AcademicPeriodNotValidException;
 import com.sigla.sigla_backend.scheduling.domain.exception.BaseScheduleNotFoundException;
 import com.sigla.sigla_backend.scheduling.domain.exception.LaboratoryNotActiveException;
 import com.sigla.sigla_backend.scheduling.domain.exception.LaboratoryScheduleConflictException;
+import com.sigla.sigla_backend.scheduling.domain.exception.SubjectNotValidException;
 import com.sigla.sigla_backend.scheduling.domain.exception.TeacherScheduleConflictException;
 import com.sigla.sigla_backend.scheduling.domain.exception.TeacherSubjectAssignmentRequiredException;
 
@@ -22,8 +22,8 @@ public class BaseScheduleExceptionHandler {
 
     @ExceptionHandler({
         BaseScheduleNotFoundException.class,
-        AcademicPeriodNotFoundException.class,
-        SubjectNotFoundException.class
+        AcademicPeriodNotValidException.class,
+        SubjectNotValidException.class
     })
     public ResponseEntity<ApiErrorResponse> handleNotFound(RuntimeException exception) {
         return build(HttpStatus.NOT_FOUND, exception.getMessage(), List.of());

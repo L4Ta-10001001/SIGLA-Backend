@@ -6,30 +6,31 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.sigla.sigla_backend.academic.domain.exception.AcademicPeriodNotFoundException;
-import com.sigla.sigla_backend.academic.domain.repository.AcademicPeriodRepository;
 import com.sigla.sigla_backend.academic.domain.valueobject.AcademicPeriodId;
 import com.sigla.sigla_backend.scheduling.application.baseschedule.dto.BaseScheduleResponse;
+import com.sigla.sigla_backend.scheduling.domain.exception.AcademicPeriodNotValidException;
 import com.sigla.sigla_backend.scheduling.domain.repository.BaseScheduleRepository;
+import com.sigla.sigla_backend.scheduling.domain.service.AcademicPeriodChecker;
 
 @Service
 public class ListBaseSchedulesByAcademicPeriodUseCase {
 
     private final BaseScheduleRepository baseScheduleRepository;
-    private final AcademicPeriodRepository academicPeriodRepository;
+    private final AcademicPeriodChecker academicPeriodChecker;
 
     public ListBaseSchedulesByAcademicPeriodUseCase(
             BaseScheduleRepository baseScheduleRepository,
-            AcademicPeriodRepository academicPeriodRepository) {
+            AcademicPeriodChecker academicPeriodChecker) {
         this.baseScheduleRepository = baseScheduleRepository;
-        this.academicPeriodRepository = academicPeriodRepository;
+        this.academicPeriodChecker = academicPeriodChecker;
     }
 
     @Transactional(readOnly = true)
     public List<BaseScheduleResponse> execute(UUID academicPeriodUuid) {
         var academicPeriodId = AcademicPeriodId.from(academicPeriodUuid);
-        academicPeriodRepository.findById(academicPeriodId)
-            .orElseThrow(() -> new AcademicPeriodNotFoundException(academicPeriodUuid));
+        if (!academicPeriodChecker.existsAcademicPeriod(academicPeriodId)) {
+            throw new AcademicPeriodNotValidException(academicPeriodUuid);
+        }
 
         return baseScheduleRepository.findAllByAcademicPeriodId(academicPeriodId)
             .stream()
