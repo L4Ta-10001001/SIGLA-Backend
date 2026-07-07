@@ -7,11 +7,11 @@ import com.sigla.sigla_backend.scheduling.domain.service.LaboratoryChecker;
 import com.sigla.sigla_backend.scheduling.domain.valueobject.LaboratoryId;
 
 @Component
-public class LaboratoryModuleCheckerAdapter implements LaboratoryChecker {
+public class SchedulingLaboratoryModuleCheckerAdapter implements LaboratoryChecker {
 
     private final LaboratoryRepository laboratoryRepository;
 
-    public LaboratoryModuleCheckerAdapter(LaboratoryRepository laboratoryRepository) {
+    public SchedulingLaboratoryModuleCheckerAdapter(LaboratoryRepository laboratoryRepository) {
         this.laboratoryRepository = laboratoryRepository;
     }
 

@@ -1,6 +1,6 @@
 # Requerimientos Funcionales SIGLA
 
-Este documento define los requerimientos funcionales del Sistema Integral de Gestion de Laboratorios Academicos (SIGLA). Los requerimientos RF-001 a RF-065 corresponden a funcionalidades implementadas o priorizadas. Los requerimientos RF-F003 a RF-F007 quedan definidos para fases futuras.
+Este documento define los requerimientos funcionales del Sistema Integral de Gestion de Laboratorios Academicos (SIGLA). Los requerimientos RF-001 a RF-065 corresponden a funcionalidades implementadas o priorizadas. Los requerimientos RF-F004 a RF-F007 quedan definidos para fases futuras.
 
 ## Login y Logout
 
@@ -105,7 +105,6 @@ Este documento define los requerimientos funcionales del Sistema Integral de Ges
 
 ## Evolucion Futura
 
-- RF-F003. Gestion de Inventario: control de activos tecnologicos.
 - RF-F004. Gestion de Incidencias: registro y seguimiento de incidencias y solicitudes.
 - RF-F005. Dashboard Avanzado: visualizacion avanzada con indicadores historicos y monitoreo ampliado.
 - RF-F006. Inteligencia Artificial: optimizacion de ocupacion y recomendaciones automaticas.

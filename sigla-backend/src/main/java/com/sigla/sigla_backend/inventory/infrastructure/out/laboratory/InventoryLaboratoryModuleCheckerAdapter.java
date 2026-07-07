@@ -6,11 +6,11 @@ import com.sigla.sigla_backend.laboratory.domain.repository.LaboratoryRepository
 import org.springframework.stereotype.Component;
 
 @Component
-public class LaboratoryModuleCheckerAdapter implements LaboratoryChecker {
+public class InventoryLaboratoryModuleCheckerAdapter implements LaboratoryChecker {
 
     private final LaboratoryRepository laboratoryRepository;
 
-    public LaboratoryModuleCheckerAdapter(LaboratoryRepository laboratoryRepository) {
+    public InventoryLaboratoryModuleCheckerAdapter(LaboratoryRepository laboratoryRepository) {
         this.laboratoryRepository = laboratoryRepository;
     }
 
