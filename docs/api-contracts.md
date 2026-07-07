@@ -440,3 +440,49 @@ Los controladores devuelven una estructura de error equivalente a:
   "teacherAttendance": "ARRIVED | LATE | ABSENT | NOT_RECORDED"
 }
 ```
+
+## 13. Inventory - Puestos de Trabajo
+
+### WorkstationResponse
+
+```json
+{
+  "id": "uuid",
+  "laboratoryId": "uuid",
+  "code": "string",
+  "rowNumber": 1,
+  "columnNumber": 1,
+  "status": "ACTIVE | INACTIVE | UNDER_MAINTENANCE",
+  "createdAt": "timestamp",
+  "updatedAt": "timestamp"
+}
+```
+
+| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
+| --- | --- | --- | --- | --- |
+| POST | `/api/v1/workstations` | Crea un puesto de trabajo. | `CreateWorkstationRequest` | `201 Created` + `WorkstationResponse` |
+| GET | `/api/v1/workstations` | Lista puestos de trabajo. | No requiere body. | `200 OK` + `WorkstationResponse[]` |
+| GET | `/api/v1/workstations/{id}` | Obtiene un puesto de trabajo por id. | Path: `id` UUID. | `200 OK` + `WorkstationResponse` |
+| GET | `/api/v1/laboratories/{laboratoryId}/workstations` | Lista puestos por laboratorio. | Path: `laboratoryId` UUID. | `200 OK` + `WorkstationResponse[]` |
+| PUT | `/api/v1/workstations/{id}` | Actualiza un puesto de trabajo. | Path: `id` UUID + `UpdateWorkstationRequest` | `200 OK` + `WorkstationResponse` |
+| PATCH | `/api/v1/workstations/{id}/status` | Actualiza el estado del puesto de trabajo. | Path: `id` UUID + `UpdateWorkstationStatusRequest` | `200 OK` + `WorkstationResponse` |
+| DELETE | `/api/v1/workstations/{id}` | Elimina un puesto de trabajo. | Path: `id` UUID. | `200 OK` + `"Puesto de trabajo eliminado correctamente"` |
+
+### CreateWorkstationRequest / UpdateWorkstationRequest
+
+```json
+{
+  "laboratoryId": "uuid",
+  "code": "string",
+  "rowNumber": 1,
+  "columnNumber": 1
+}
+```
+
+### UpdateWorkstationStatusRequest
+
+```json
+{
+  "status": "ACTIVE | INACTIVE | UNDER_MAINTENANCE"
+}
+```

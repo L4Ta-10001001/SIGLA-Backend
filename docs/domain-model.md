@@ -292,24 +292,37 @@ Relaciones:
 | Sesion N:1 Usuario DOCENTE | Una sesion es impartida por un docente. |
 | Sesion N:1 Laboratorio | Una sesion se realiza en un laboratorio. |
 
-## 10. Entidades Futuras
+## 10. Gestion de Inventario
 
-Las siguientes entidades forman parte de la vision futura del sistema, pero no se implementan en el MVP.
-
-### 10.1 Puesto
+### 10.1 Puesto (`Workstation`)
 
 Representa un asiento o espacio fisico dentro de un laboratorio.
 
-| Atributo | Descripcion |
-| --- | --- |
-| id | Identificador unico. |
-| codigo | Codigo unico del puesto. |
-| fila | Fila donde se ubica. |
-| columna | Columna donde se ubica. |
-| estado | ACTIVO, INACTIVO o MANTENIMIENTO. |
-| laboratorioId | Referencia al laboratorio. |
+En la implementacion tecnica se utiliza el nombre `Workstation` para mantener la convencion de codigo en ingles.
 
-### 10.2 Equipo
+| Atributo | Traduccion tecnica | Descripcion |
+| --- | --- | --- |
+| id | id | Identificador unico. |
+| laboratorioId | laboratoryId | Referencia al laboratorio al que pertenece. |
+| codigo | code | Codigo unico del puesto. |
+| fila | rowNumber | Fila donde se ubica. |
+| columna | columnNumber | Columna donde se ubica. |
+| estado | status | ACTIVE, INACTIVE o UNDER_MAINTENANCE. |
+| createdAt | createdAt | Fecha de creacion. |
+| updatedAt | updatedAt | Fecha de actualizacion. |
+
+Relaciones:
+
+| Relacion | Descripcion |
+| --- | --- |
+| Puesto N:1 Laboratorio | Todo puesto de trabajo pertenece a un unico laboratorio. |
+| Puesto 1:0..1 Equipo | Relacion futura para asociar como maximo un equipo a un puesto. |
+
+## 11. Entidades Futuras
+
+Las siguientes entidades forman parte de la vision futura del sistema.
+
+### 11.1 Equipo
 
 Representa un recurso tecnologico ubicado dentro de un laboratorio.
 
@@ -323,7 +336,7 @@ Representa un recurso tecnologico ubicado dentro de un laboratorio.
 | laboratorioId | Referencia al laboratorio. |
 | puestoId | Referencia opcional al puesto. |
 
-### 10.3 SoftwareInstalado
+### 11.2 SoftwareInstalado
 
 Representa el software disponible en un equipo de computo.
 
@@ -334,7 +347,7 @@ Representa el software disponible en un equipo de computo.
 | version | Version instalada. |
 | equipoId | Referencia al equipo. |
 
-### 10.4 Incidencia
+### 11.3 Incidencia
 
 Representa un problema o solicitud relacionada con un laboratorio, equipo o puesto.
 
@@ -353,7 +366,7 @@ Representa un problema o solicitud relacionada con un laboratorio, equipo o pues
 | equipoId | Referencia opcional al equipo. |
 | puestoId | Referencia opcional al puesto. |
 
-### 10.5 RecomendacionLaboratorio
+### 11.4 RecomendacionLaboratorio
 
 Representa una recomendacion generada para optimizar el uso de laboratorios.
 
@@ -366,7 +379,7 @@ Representa una recomendacion generada para optimizar el uso de laboratorios.
 | motivo | Justificacion de la recomendacion. |
 | estado | PENDIENTE, ACEPTADA o RECHAZADA. |
 
-### 10.6 AnalisisOcupacion
+### 11.5 AnalisisOcupacion
 
 Representa un analisis calculado sobre el uso de los laboratorios.
 
@@ -377,7 +390,7 @@ Representa un analisis calculado sobre el uso de los laboratorios.
 | porcentajeOcupacion | Porcentaje de ocupacion. |
 | tipoAnalisis | DIARIO, SEMANAL o MENSUAL. |
 
-### 10.7 ConsultaIA
+### 11.6 ConsultaIA
 
 Representa una consulta realizada al asistente inteligente.
 
@@ -389,7 +402,7 @@ Representa una consulta realizada al asistente inteligente.
 | respuesta | Respuesta generada. |
 | usuarioId | Usuario que realizo la consulta. |
 
-## 11. Resumen de Entidades del MVP
+## 12. Resumen de Entidades del MVP
 
 | Area | Entidades |
 | --- | --- |
@@ -398,23 +411,25 @@ Representa una consulta realizada al asistente inteligente.
 | Gestion de Laboratorios | Laboratorio |
 | Gestion de Horarios | HorarioBase |
 | Gestion de Sesiones | Sesion |
+| Gestion de Inventario | Puesto |
 
-## 12. Resumen de Entidades Futuras
+## 13. Resumen de Entidades Futuras
 
 | Area | Entidades |
 | --- | --- |
-| Inventario | Puesto, Equipo, SoftwareInstalado |
+| Inventario | Equipo, SoftwareInstalado |
 | Incidencias | Incidencia |
 | Inteligencia Artificial | RecomendacionLaboratorio, AnalisisOcupacion |
 | MCP | ConsultaIA |
 
-## 13. Consideraciones del Modelo
+## 14. Consideraciones del Modelo
 
 - El modelo de dominio del MVP se mantiene enfocado en la administracion academica y operativa de laboratorios.
 - El docente se representa como un usuario con rol DOCENTE.
 - La relacion Docente_Materia permite controlar que materias puede impartir un docente.
 - Los laboratorios pertenecen administrativamente a una facultad, pero su uso academico se determina mediante horarios y sesiones.
+- Los puestos de trabajo pertenecen a un unico laboratorio y permiten representar la distribucion fisica basica del espacio.
 - Las sesiones conservan referencias propias a docente, materia y laboratorio para mantener informacion historica.
 - Las sesiones conservan la cantidad de estudiantes registrados para mantener el valor planificado original y registran por separado la cantidad real de estudiantes asistentes.
-- Las entidades futuras quedan definidas conceptualmente, pero no se implementan en la primera version del sistema.
+- Las entidades futuras quedan definidas conceptualmente y se incorporaran de forma progresiva.
 - El modelo esta preparado para ser implementado dentro de una arquitectura modular y hexagonal.

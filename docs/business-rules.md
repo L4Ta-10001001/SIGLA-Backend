@@ -65,6 +65,8 @@ Este documento define las reglas de negocio principales del Sistema Integral de 
 ## Reglas Futuras
 
 - RN-031. Todo puesto de trabajo debera pertenecer a un unico laboratorio.
+- RN-031A. El codigo de cada puesto de trabajo debera ser unico dentro del sistema.
+- RN-031B. No podran existir dos puestos de trabajo con la misma fila y columna dentro de un mismo laboratorio.
 - RN-032. Un equipo podra estar asociado como maximo a un unico puesto de trabajo.
 - RN-033. El software instalado solo podra registrarse para equipos de computo.
 - RN-034. Los equipos deberan mantener un estado operativo valido: `OPERATIVO`, `EN_MANTENIMIENTO` o `FUERA_DE_SERVICIO`.

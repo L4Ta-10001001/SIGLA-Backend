@@ -481,22 +481,31 @@ Restriccion adicional:
 | --- | --- |
 | UNIQUE(base_schedule_id, fecha) cuando base_schedule_id no es NULL | Evita duplicar sesiones generadas desde el mismo horario base para una misma fecha. |
 
-## 11. Modelo de Inventario Futuro
+## 11. Modelo de Inventario
 
-Estas entidades pertenecen a futuras fases del proyecto y no forman parte del MVP.
+El inventario inicia con la administracion de puestos de trabajo por laboratorio. Las entidades de equipos y software instalado permanecen definidas para futuras fases.
 
-### Entidad Puesto
+### Entidad Puesto (`Workstation`)
 
-| Campo | Tipo | Restriccion |
-| --- | --- | --- |
-| id | UUID | PK |
-| laboratorio_id | UUID | FK a Laboratorio |
-| codigo | VARCHAR | UNIQUE, NOT NULL |
-| fila | INTEGER | NOT NULL |
-| columna | INTEGER | NOT NULL |
-| estado | ENUM / VARCHAR | ACTIVO, INACTIVO, MANTENIMIENTO |
-| created_at | TIMESTAMP | NOT NULL |
-| updated_at | TIMESTAMP | NOT NULL |
+Tabla fisica: `workstations`.
+
+| Campo conceptual | Columna tecnica | Tipo | Restriccion |
+| --- | --- | --- | --- |
+| id | id | UUID | PK |
+| laboratorio_id | laboratory_id | UUID | FK a `laboratories`, NOT NULL |
+| codigo | code | VARCHAR(30) | UNIQUE, NOT NULL |
+| fila | row_number | INTEGER | NOT NULL, mayor que 0 |
+| columna | column_number | INTEGER | NOT NULL, mayor que 0 |
+| estado | status | ENUM / VARCHAR | ACTIVE, INACTIVE, UNDER_MAINTENANCE |
+| created_at | created_at | TIMESTAMP | NOT NULL |
+| updated_at | updated_at | TIMESTAMP | NOT NULL |
+
+Restricciones adicionales:
+
+| Restriccion | Descripcion |
+| --- | --- |
+| UNIQUE(code) | Evita duplicar codigos de puestos de trabajo. |
+| UNIQUE(laboratory_id, row_number, column_number) | Evita duplicar la misma posicion fisica dentro de un laboratorio. |
 
 ### Entidad Equipo
 

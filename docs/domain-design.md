@@ -61,6 +61,10 @@ La documentacion del dominio se mantiene en espanol. La implementacion tecnica s
 | DashboardOperativo | OperationalDashboard | Modelo de lectura. |
 | OcupacionLaboratorio | LaboratoryOccupancy | Value Object. |
 | IndicadorDashboard | DashboardIndicator | Value Object. |
+| Puesto | Workstation | Aggregate Root en `inventory`. |
+| CodigoPuesto | WorkstationCode | Value Object. |
+| PosicionPuesto | WorkstationPosition | Value Object. |
+| EstadoPuesto | WorkstationStatus | Enum. |
 
 Los nombres de repositorios deberan seguir el formato `NombreAggregateRepository`, por ejemplo `UserRepository`, `AcademicPeriodRepository` o `BaseScheduleRepository`.
 

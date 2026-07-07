@@ -21,4 +21,5 @@ public interface LaboratoryRepository {
     void deleteById(LaboratoryId id);
     boolean existsByCode(LaboratoryCode code);
     boolean hasSchedulesOrSessions(LaboratoryId id);
+    boolean hasWorkstations(LaboratoryId id);
 }

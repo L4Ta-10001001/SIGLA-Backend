@@ -352,15 +352,18 @@ Relaciones conceptuales:
 | El dominio no depende de la infraestructura | Principio fundamental de la Arquitectura Hexagonal. |
 | Los adaptadores implementan los puertos definidos por el dominio | Mantiene el desacoplamiento entre capas. |
 
-## 14. Lenguaje Ubicuo para Modulos Futuros
+## 14. Lenguaje Ubicuo para Inventory
 
-Aunque estos modulos no forman parte del Producto Minimo Viable, su terminologia queda definida para mantener la coherencia del dominio durante futuras etapas del proyecto.
+La administracion de puestos de trabajo inicia el modulo Inventory. Los conceptos restantes permanecen definidos para mantener la coherencia del dominio durante futuras etapas del proyecto.
 
 ### 14.1 Inventory
 
 | Termino | Definicion |
 | --- | --- |
-| Puesto | Espacio fisico destinado para un estudiante dentro de un laboratorio. |
+| Puesto | Espacio fisico destinado para un estudiante dentro de un laboratorio. En codigo se implementa como `Workstation`. |
+| Codigo de Puesto | Identificador unico asignado a cada puesto de trabajo. |
+| Posicion del Puesto | Ubicacion del puesto dentro de un laboratorio mediante fila y columna. |
+| Estado del Puesto | Condicion actual del puesto: activo, inactivo o en mantenimiento. |
 | Equipo | Recurso tecnologico asociado a un laboratorio o puesto. |
 | Inventario | Conjunto de recursos fisicos registrados en el sistema. |
 | Software Instalado | Aplicacion instalada en un equipo de computo. |

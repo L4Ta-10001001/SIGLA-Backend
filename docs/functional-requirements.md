@@ -83,11 +83,16 @@ Este documento define los requerimientos funcionales del Sistema Integral de Ges
 - RF-047. Visualizar Ocupacion de Laboratorios: el sistema debe calcular y mostrar el porcentaje de ocupacion de cada laboratorio utilizando la capacidad maxima registrada y la cantidad de estudiantes asistentes de la sesion en curso.
 - RF-048. Gestionar Cantidad de Estudiantes en Horarios Base: el sistema debe permitir registrar la cantidad de estudiantes registrados en un horario base para replicarla en las sesiones generadas automaticamente.
 - RF-049. Gestionar Asistencia de Estudiantes por Sesion: el sistema debe permitir modificar la cantidad de estudiantes asistentes en cada sesion sin modificar la cantidad planificada de estudiantes registrados.
+- RF-050. Registrar Puesto de Trabajo: el sistema debe permitir registrar puestos de trabajo asociados a un laboratorio.
+- RF-051. Consultar Puestos de Trabajo: el sistema debe permitir consultar puestos de trabajo registrados.
+- RF-052. Actualizar Puesto de Trabajo: el sistema debe permitir modificar la informacion de puestos de trabajo.
+- RF-053. Cambiar Estado de Puesto de Trabajo: el sistema debe permitir actualizar el estado de un puesto de trabajo.
+- RF-054. Eliminar Puesto de Trabajo: el sistema debe permitir eliminar puestos de trabajo registrados.
+- RF-055. Consultar Puestos por Laboratorio: el sistema debe permitir consultar los puestos de trabajo pertenecientes a un laboratorio.
 
 ## Evolucion Futura
 
 - RF-F001. Gestion de Equipos: administracion de equipos asociados a laboratorios.
-- RF-F002. Gestion de Puestos: administracion de puestos de trabajo dentro de laboratorios.
 - RF-F003. Gestion de Inventario: control de activos tecnologicos.
 - RF-F004. Gestion de Incidencias: registro y seguimiento de incidencias y solicitudes.
 - RF-F005. Dashboard Avanzado: visualizacion avanzada con indicadores historicos y monitoreo ampliado.

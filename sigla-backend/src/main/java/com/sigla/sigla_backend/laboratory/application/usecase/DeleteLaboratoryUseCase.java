@@ -1,6 +1,7 @@
 package com.sigla.sigla_backend.laboratory.application.usecase;
 
 import com.sigla.sigla_backend.laboratory.domain.exception.LaboratoryHasSchedulesException;
+import com.sigla.sigla_backend.laboratory.domain.exception.LaboratoryHasWorkstationsException;
 import com.sigla.sigla_backend.laboratory.domain.exception.LaboratoryNotFoundException;
 import com.sigla.sigla_backend.laboratory.domain.repository.LaboratoryRepository;
 import com.sigla.sigla_backend.laboratory.domain.valueobject.LaboratoryId;
@@ -27,6 +28,9 @@ public class DeleteLaboratoryUseCase {
         }
         if (repository.hasSchedulesOrSessions(laboratoryId)) {
             throw new LaboratoryHasSchedulesException(id.toString());
+        }
+        if (repository.hasWorkstations(laboratoryId)) {
+            throw new LaboratoryHasWorkstationsException(id.toString());
         }
 
         repository.deleteById(laboratoryId);
