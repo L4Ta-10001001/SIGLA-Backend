@@ -629,3 +629,90 @@ Los controladores devuelven una estructura de error equivalente a:
   "version": "string"
 }
 ```
+
+## 16. Incident - Tipos de Incidencia
+
+### IncidentTypeResponse
+
+```json
+{
+  "id": "uuid",
+  "name": "string",
+  "description": "string",
+  "createdAt": "timestamp",
+  "updatedAt": "timestamp"
+}
+```
+
+| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
+| --- | --- | --- | --- | --- |
+| POST | `/api/v1/incident-types` | Crea un tipo de incidencia. | `CreateIncidentTypeRequest` | `201 Created` + `IncidentTypeResponse` |
+| GET | `/api/v1/incident-types` | Lista tipos de incidencia. | No requiere body. | `200 OK` + `IncidentTypeResponse[]` |
+| GET | `/api/v1/incident-types/{id}` | Obtiene un tipo de incidencia por id. | Path: `id` UUID. | `200 OK` + `IncidentTypeResponse` |
+| PUT | `/api/v1/incident-types/{id}` | Actualiza un tipo de incidencia. | Path: `id` UUID + `UpdateIncidentTypeRequest` | `200 OK` + `IncidentTypeResponse` |
+| DELETE | `/api/v1/incident-types/{id}` | Elimina un tipo de incidencia sin incidencias asociadas. | Path: `id` UUID. | `200 OK` + `"Tipo de incidencia eliminado correctamente"` |
+
+### CreateIncidentTypeRequest / UpdateIncidentTypeRequest
+
+```json
+{
+  "name": "string",
+  "description": "string"
+}
+```
+
+## 17. Incident - Incidencias
+
+### IncidentResponse
+
+```json
+{
+  "id": "uuid",
+  "laboratoryId": "uuid",
+  "equipmentId": "uuid | null",
+  "workstationId": "uuid | null",
+  "typeId": "uuid",
+  "code": "string",
+  "date": "timestamp",
+  "description": "string",
+  "severity": "MINOR | MAJOR | CRITICAL",
+  "priority": "LOW | MEDIUM | HIGH | CRITICAL",
+  "status": "OPEN | IN_PROGRESS | RESOLVED | CLOSED",
+  "solution": "string | null",
+  "createdAt": "timestamp",
+  "updatedAt": "timestamp"
+}
+```
+
+| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
+| --- | --- | --- | --- | --- |
+| POST | `/api/v1/incidents` | Registra una incidencia. | `CreateIncidentRequest` | `201 Created` + `IncidentResponse` |
+| GET | `/api/v1/incidents` | Lista incidencias registradas. | No requiere body. | `200 OK` + `IncidentResponse[]` |
+| GET | `/api/v1/incidents/{id}` | Obtiene una incidencia por id. | Path: `id` UUID. | `200 OK` + `IncidentResponse` |
+| GET | `/api/v1/laboratories/{laboratoryId}/incidents` | Lista incidencias de un laboratorio. | Path: `laboratoryId` UUID. | `200 OK` + `IncidentResponse[]` |
+| PUT | `/api/v1/incidents/{id}` | Actualiza una incidencia. | Path: `id` UUID + `UpdateIncidentRequest` | `200 OK` + `IncidentResponse` |
+| PATCH | `/api/v1/incidents/{id}/status` | Cambia el estado de una incidencia. | Path: `id` UUID + `ChangeIncidentStatusRequest` | `200 OK` + `IncidentResponse` |
+
+### CreateIncidentRequest / UpdateIncidentRequest
+
+```json
+{
+  "laboratoryId": "uuid",
+  "equipmentId": "uuid | null",
+  "workstationId": "uuid | null",
+  "typeId": "uuid",
+  "code": "string",
+  "description": "string",
+  "severity": "MINOR | MAJOR | CRITICAL",
+  "priority": "LOW | MEDIUM | HIGH | CRITICAL"
+}
+```
+
+### ChangeIncidentStatusRequest
+
+```json
+{
+  "status": "OPEN | IN_PROGRESS | RESOLVED | CLOSED",
+  "solution": "string | null"
+}
+```

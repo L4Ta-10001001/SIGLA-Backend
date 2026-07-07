@@ -5,7 +5,7 @@ Este documento define los requerimientos no funcionales del Sistema Integral de 
 ## Arquitectura y Diseno
 
 - RNF-001. Arquitectura Modular: el sistema debera desarrollarse utilizando una arquitectura modular que permita la separacion de responsabilidades.
-- RNF-002. Escalabilidad Arquitectonica: la estructura del proyecto debera permitir la incorporacion futura de modulos adicionales como Inventario, Incidencias, Inteligencia Artificial y MCP sin requerir una reestructuracion significativa del sistema.
+- RNF-002. Escalabilidad Arquitectonica: la estructura del proyecto debera permitir la incorporacion de modulos adicionales sin requerir una reestructuracion significativa del sistema. Los modulos Inventario e Incidencias ya se incorporaron bajo esta premisa; Inteligencia Artificial y MCP quedan pendientes.
 - RNF-003. Separacion de Modulos mediante Arquitectura Hexagonal: el backend debera implementar los modulos correspondientes con estructura interna basada en arquitectura hexagonal.
 - RNF-004. Independencia del Frontend: el backend debera exponer una API REST independiente del frontend para permitir futuras integraciones con aplicaciones web, moviles o servicios externos.
 
@@ -82,7 +82,5 @@ modulo/
 
 Estos requerimientos no corresponden al MVP, pero deben ser considerados en la arquitectura base.
 
-- RNF-037. Compatibilidad con Inventario: la arquitectura debera permitir la incorporacion futura de modulos de inventario sin modificar modulos existentes.
-- RNF-038. Compatibilidad con Incidencias: la arquitectura debera permitir la incorporacion futura de gestion de incidencias.
 - RNF-039. Compatibilidad con Tiempo Real: la arquitectura debera permitir incorporar WebSockets en futuras versiones.
 - RNF-040. Compatibilidad con IA y MCP: la arquitectura debera permitir integrar servicios de Inteligencia Artificial y MCP mediante APIs o adaptadores sin afectar los modulos academicos existentes.

@@ -45,7 +45,7 @@ Para paquetes se usara minuscula en ingles. Para clases Java se usara `PascalCas
 | `dashboard` | Proporciona indicadores operativos y consultas de solo lectura para apoyar la toma de decisiones. |
 | `shared` | Contiene componentes transversales reutilizables por los demas modulos, sin incorporar logica de negocio. |
 | `inventory` | Gestiona puestos de trabajo, categorias de equipo, equipos, software instalado e inventario tecnologico. |
-| `incident` (Futuro) | Gestiona incidencias, solicitudes y seguimiento operativo. |
+| `incident` | Gestiona tipos de incidencia, incidencias y su seguimiento sobre laboratorios, equipos y puestos de trabajo. |
 | `ai` (Futuro) | Gestiona recomendaciones inteligentes, analisis y optimizacion de recursos. |
 | `mcp` (Futuro) | Gestiona la interaccion mediante lenguaje natural utilizando Model Context Protocol. |
 
@@ -307,7 +307,7 @@ Esta organizacion se aplica a los siguientes modulos:
 - `scheduling`.
 - `dashboard`.
 - `inventory`.
-- `incident` (Futuro).
+- `incident`.
 - `ai` (Futuro).
 - `mcp` (Futuro).
 

@@ -27,8 +27,10 @@ El dominio del sistema se encuentra organizado en los siguientes contextos:
 - Gestion de Laboratorios.
 - Gestion de Horarios.
 - Gestion de Sesiones.
+- Gestion de Inventario.
+- Gestion de Incidencias.
 
-Los modulos de Inventario, Incidencias, Inteligencia Artificial y MCP permanecen definidos para futuras fases.
+Los modulos de Inteligencia Artificial y MCP permanecen definidos para futuras fases.
 
 ## 4. Convencion de Traduccion Tecnica
 
@@ -53,6 +55,7 @@ Esta tabla sirve como referencia para mantener consistencia entre el modelo docu
 | Puesto | Workstation | workstations |
 | Equipo | Equipment | equipment |
 | Software Instalado | InstalledSoftware | installed_software |
+| Tipo de Incidencia | IncidentType | incident_types |
 | Incidencia | Incident | incidents |
 | Recomendacion Laboratorio | LaboratoryRecommendation | laboratory_recommendations |
 | Analisis Ocupacion | OccupancyAnalysis | occupancy_analyses |
@@ -255,18 +258,26 @@ erDiagram
         timestamp updated_at
     }
 
+    TIPO_INCIDENCIA {
+        UUID id PK
+        string nombre UK
+        string descripcion
+        timestamp created_at
+        timestamp updated_at
+    }
+
     INCIDENCIA {
         UUID id PK
         UUID laboratorio_id FK
         UUID equipo_id FK "nullable"
         UUID puesto_id FK "nullable"
+        UUID tipo_id FK
         string codigo UK
         timestamp fecha
         text descripcion
-        string tipo "HARDWARE | SOFTWARE | INFRAESTRUCTURA"
-        string categoria "MENOR | MAYOR | CRITICA"
-        string estado "ABIERTA | EN_PROCESO | RESUELTA | CERRADA"
-        string prioridad "BAJA | MEDIA | ALTA | CRITICA"
+        string categoria "MINOR | MAJOR | CRITICAL"
+        string estado "OPEN | IN_PROGRESS | RESOLVED | CLOSED"
+        string prioridad "LOW | MEDIUM | HIGH | CRITICAL"
         text solucion "nullable"
         timestamp created_at
         timestamp updated_at
@@ -323,6 +334,7 @@ erDiagram
     LABORATORIO ||--o{ INCIDENCIA : registra
     EQUIPO ||--o{ INCIDENCIA : reporta
     PUESTO ||--o{ INCIDENCIA : reporta
+    TIPO_INCIDENCIA ||--o{ INCIDENCIA : clasifica
     LABORATORIO ||--o{ RECOMENDACION_LABORATORIO : origen
     LABORATORIO ||--o{ RECOMENDACION_LABORATORIO : sugerido
     LABORATORIO ||--o{ ANALISIS_OCUPACION : analiza
@@ -572,26 +584,51 @@ Restricciones adicionales:
 | --- | --- |
 | RN-033 | Solo puede registrarse software instalado para equipos cuya categoria sea de tipo `COMPUTER`; se valida a nivel de aplicacion consultando `equipment_categories.type`. |
 
-## 12. Modelo de Incidencias Futuro
+## 12. Modelo de Incidencias
 
-### Entidad Incidencia
+El modulo de incidencias administra un catalogo abierto de tipos de incidencia y las incidencias asociadas a laboratorios, equipos o puestos de trabajo.
 
-| Campo | Tipo | Restriccion |
-| --- | --- | --- |
-| id | UUID | PK |
-| laboratorio_id | UUID | FK a Laboratorio |
-| equipo_id | UUID | FK a Equipo, NULLABLE |
-| puesto_id | UUID | FK a Puesto, NULLABLE |
-| codigo | VARCHAR | UNIQUE, NOT NULL |
-| fecha | TIMESTAMP | NOT NULL |
-| descripcion | TEXT | NOT NULL |
-| tipo | ENUM / VARCHAR | HARDWARE, SOFTWARE, INFRAESTRUCTURA |
-| categoria | ENUM / VARCHAR | MENOR, MAYOR, CRITICA |
-| estado | ENUM / VARCHAR | ABIERTA, EN_PROCESO, RESUELTA, CERRADA |
-| prioridad | ENUM / VARCHAR | BAJA, MEDIA, ALTA, CRITICA |
-| solucion | TEXT | NULLABLE |
-| created_at | TIMESTAMP | NOT NULL |
-| updated_at | TIMESTAMP | NOT NULL |
+### Entidad Tipo_Incidencia (`IncidentType`)
+
+Tabla fisica: `incident_types`.
+
+| Campo conceptual | Columna tecnica | Tipo | Restriccion |
+| --- | --- | --- | --- |
+| id | id | UUID | PK |
+| nombre | name | VARCHAR(100) | UNIQUE, NOT NULL |
+| descripcion | description | VARCHAR(255) | NOT NULL |
+| created_at | created_at | TIMESTAMP | NOT NULL |
+| updated_at | updated_at | TIMESTAMP | NOT NULL |
+
+### Entidad Incidencia (`Incident`)
+
+Tabla fisica: `incidents`.
+
+| Campo conceptual | Columna tecnica | Tipo | Restriccion |
+| --- | --- | --- | --- |
+| id | id | UUID | PK |
+| laboratorio_id | laboratory_id | UUID | FK a `laboratories`, NOT NULL, ON DELETE RESTRICT |
+| equipo_id | equipment_id | UUID | FK a `equipment`, NULLABLE, ON DELETE SET NULL |
+| puesto_id | workstation_id | UUID | FK a `workstations`, NULLABLE, ON DELETE SET NULL |
+| tipo_id | type_id | UUID | FK a `incident_types`, NOT NULL, ON DELETE RESTRICT |
+| codigo | code | VARCHAR(30) | UNIQUE, NOT NULL |
+| fecha | incident_date | TIMESTAMP | NOT NULL |
+| descripcion | description | VARCHAR(2000) | NOT NULL |
+| categoria | severity | VARCHAR(20) | NOT NULL, CHECK IN (MINOR, MAJOR, CRITICAL) |
+| prioridad | priority | VARCHAR(20) | NOT NULL, CHECK IN (LOW, MEDIUM, HIGH, CRITICAL) |
+| estado | status | VARCHAR(20) | NOT NULL, CHECK IN (OPEN, IN_PROGRESS, RESOLVED, CLOSED) |
+| solucion | solution | VARCHAR(2000) | NULLABLE |
+| created_at | created_at | TIMESTAMP | NOT NULL |
+| updated_at | updated_at | TIMESTAMP | NOT NULL |
+
+Restricciones adicionales:
+
+| Restriccion | Descripcion |
+| --- | --- |
+| RN-036 | El laboratorio es siempre obligatorio; equipo y puesto son opcionales y, si se indican, deben pertenecer al laboratorio de la incidencia. |
+| RN-037 / RN-038 | Prioridad y estado deben tomar uno de los valores controlados definidos arriba. |
+| Transicion de estado | `OPEN -> IN_PROGRESS -> RESOLVED -> CLOSED`, sin saltos ni retrocesos; `solution` es obligatorio para pasar a `RESOLVED`. Se valida a nivel de aplicacion. |
+| RN-039 (diferida) | El historial de cambios de una incidencia queda pendiente para una iteracion posterior; no existe tabla de auditoria todavia. |
 
 ## 13. Modelo de Inteligencia Artificial Futuro
 
@@ -655,7 +692,6 @@ La base de datos implementa las siguientes restricciones:
 
 Las siguientes entidades permanecen definidas para futuras fases del proyecto:
 
-- Incidencia.
 - Recomendacion_Laboratorio.
 - Analisis_Ocupacion.
 - Consulta_IA.

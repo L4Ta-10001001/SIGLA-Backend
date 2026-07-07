@@ -227,7 +227,7 @@ Relaciones:
 | Laboratorio 1:N Sesion | Un laboratorio puede estar asociado a varias sesiones. |
 | Laboratorio 1:N Puesto | Un laboratorio puede contener varios puestos de trabajo. |
 | Laboratorio 1:N Equipo | Un laboratorio puede poseer varios equipos. |
-| Laboratorio 1:N Incidencia | Relacion futura. |
+| Laboratorio 1:N Incidencia | Un laboratorio puede tener varias incidencias registradas. |
 
 ## 8. Gestion de Horarios
 
@@ -383,30 +383,57 @@ Relaciones:
 | --- | --- |
 | Software Instalado N:1 Equipo | Todo software instalado pertenece a un unico equipo, y solo puede registrarse si la categoria del equipo es de tipo COMPUTER. |
 
-## 11. Entidades Futuras
+## 11. Gestion de Incidencias
+
+### 11.1 Tipo de Incidencia (`IncidentType`)
+
+Catalogo abierto y administrable de tipos de incidencia, aplicable a cualquier tipo de laboratorio (no limitado al area de computo). El administrador puede registrar nuevos tipos segun la necesidad; el sistema no restringe a una lista cerrada.
+
+| Atributo | Traduccion tecnica | Descripcion |
+| --- | --- | --- |
+| id | id | Identificador unico. |
+| nombre | name | Nombre del tipo de incidencia. |
+| descripcion | description | Descripcion del tipo de incidencia. |
+| createdAt | createdAt | Fecha de creacion. |
+| updatedAt | updatedAt | Fecha de actualizacion. |
+
+### 11.2 Incidencia (`Incident`)
+
+Representa un problema o solicitud relacionada con un laboratorio y, opcionalmente, con un equipo o puesto de trabajo de ese mismo laboratorio.
+
+| Atributo | Traduccion tecnica | Descripcion |
+| --- | --- | --- |
+| id | id | Identificador unico. |
+| laboratorioId | laboratoryId | Referencia al laboratorio (obligatoria). |
+| equipoId | equipmentId | Referencia opcional al equipo, debe pertenecer al mismo laboratorio. |
+| puestoId | workstationId | Referencia opcional al puesto, debe pertenecer al mismo laboratorio. |
+| tipoId | typeId | Referencia al tipo de incidencia. |
+| codigo | code | Codigo unico de la incidencia. |
+| fecha | date | Fecha de registro. |
+| descripcion | description | Descripcion de la incidencia. |
+| categoria | severity | MINOR, MAJOR o CRITICAL. |
+| prioridad | priority | LOW, MEDIUM, HIGH o CRITICAL. |
+| estado | status | OPEN, IN_PROGRESS, RESOLVED o CLOSED. |
+| solucion | solution | Solucion registrada; obligatoria para pasar a RESOLVED. |
+| createdAt | createdAt | Fecha de creacion. |
+| updatedAt | updatedAt | Fecha de actualizacion. |
+
+Relaciones:
+
+| Relacion | Descripcion |
+| --- | --- |
+| Incidencia N:1 Laboratorio | Toda incidencia pertenece a un unico laboratorio (obligatorio). |
+| Incidencia N:1 Tipo de Incidencia | Toda incidencia pertenece a un tipo de incidencia registrado. |
+| Incidencia N:0..1 Equipo | El equipo, si se indica, debe pertenecer al laboratorio de la incidencia. |
+| Incidencia N:0..1 Puesto | El puesto, si se indica, debe pertenecer al laboratorio de la incidencia. |
+
+Transiciones de estado validas: `OPEN -> IN_PROGRESS -> RESOLVED -> CLOSED`, sin saltos ni retrocesos.
+
+## 12. Entidades Futuras
 
 Las siguientes entidades forman parte de la vision futura del sistema.
 
-### 11.1 Incidencia
-
-Representa un problema o solicitud relacionada con un laboratorio, equipo o puesto.
-
-| Atributo | Descripcion |
-| --- | --- |
-| id | Identificador unico. |
-| codigo | Codigo unico de la incidencia. |
-| fecha | Fecha de registro. |
-| descripcion | Descripcion de la incidencia. |
-| tipo | HARDWARE, SOFTWARE o INFRAESTRUCTURA. |
-| categoria | MENOR, MAYOR o CRITICA. |
-| estado | ABIERTA, EN_PROCESO, RESUELTA o CERRADA. |
-| prioridad | BAJA, MEDIA, ALTA o CRITICA. |
-| solucion | Solucion registrada. |
-| laboratorioId | Referencia al laboratorio. |
-| equipoId | Referencia opcional al equipo. |
-| puestoId | Referencia opcional al puesto. |
-
-### 11.2 RecomendacionLaboratorio
+### 12.1 RecomendacionLaboratorio
 
 Representa una recomendacion generada para optimizar el uso de laboratorios.
 
@@ -419,7 +446,7 @@ Representa una recomendacion generada para optimizar el uso de laboratorios.
 | motivo | Justificacion de la recomendacion. |
 | estado | PENDIENTE, ACEPTADA o RECHAZADA. |
 
-### 11.3 AnalisisOcupacion
+### 12.2 AnalisisOcupacion
 
 Representa un analisis calculado sobre el uso de los laboratorios.
 
@@ -430,7 +457,7 @@ Representa un analisis calculado sobre el uso de los laboratorios.
 | porcentajeOcupacion | Porcentaje de ocupacion. |
 | tipoAnalisis | DIARIO, SEMANAL o MENSUAL. |
 
-### 11.4 ConsultaIA
+### 12.3 ConsultaIA
 
 Representa una consulta realizada al asistente inteligente.
 
@@ -442,7 +469,7 @@ Representa una consulta realizada al asistente inteligente.
 | respuesta | Respuesta generada. |
 | usuarioId | Usuario que realizo la consulta. |
 
-## 12. Resumen de Entidades del MVP
+## 13. Resumen de Entidades del MVP
 
 | Area | Entidades |
 | --- | --- |
@@ -452,16 +479,16 @@ Representa una consulta realizada al asistente inteligente.
 | Gestion de Horarios | HorarioBase |
 | Gestion de Sesiones | Sesion |
 | Gestion de Inventario | Puesto, Categoria de Equipo, Equipo, SoftwareInstalado |
+| Gestion de Incidencias | TipoIncidencia, Incidencia |
 
-## 13. Resumen de Entidades Futuras
+## 14. Resumen de Entidades Futuras
 
 | Area | Entidades |
 | --- | --- |
-| Incidencias | Incidencia |
 | Inteligencia Artificial | RecomendacionLaboratorio, AnalisisOcupacion |
 | MCP | ConsultaIA |
 
-## 14. Consideraciones del Modelo
+## 15. Consideraciones del Modelo
 
 - El modelo de dominio del MVP se mantiene enfocado en la administracion academica y operativa de laboratorios.
 - El docente se representa como un usuario con rol DOCENTE.
