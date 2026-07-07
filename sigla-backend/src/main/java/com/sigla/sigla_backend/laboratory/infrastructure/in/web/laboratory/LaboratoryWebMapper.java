@@ -12,12 +12,12 @@ public class LaboratoryWebMapper {
 
     public CreateLaboratoryCommand toCommand(CreateLaboratoryRequest request) {
         return new CreateLaboratoryCommand(
-                request.facultyId(), request.code(), request.name(), request.type(), request.capacity());
+                request.facultyId(), request.categoryId(), request.code(), request.name(), request.capacity());
     }
 
     public UpdateLaboratoryCommand toCommand(UUID id, UpdateLaboratoryRequest request) {
         return new UpdateLaboratoryCommand(
-                id, request.facultyId(), request.code(), request.name(), request.type(), request.capacity());
+                id, request.facultyId(), request.categoryId(), request.code(), request.name(), request.capacity());
     }
 
     public UpdateLaboratoryStatusCommand toCommand(UUID id, UpdateLaboratoryStatusRequest request) {
