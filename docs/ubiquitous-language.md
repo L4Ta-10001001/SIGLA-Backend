@@ -230,7 +230,7 @@ El modulo Laboratory gestiona los espacios fisicos utilizados para el desarrollo
 | Laboratorio | Espacio fisico donde se desarrollan sesiones academicas. |
 | Facultad Responsable | Facultad que administra o tiene responsabilidad institucional sobre un laboratorio. |
 | Codigo de Laboratorio | Identificador unico asignado a cada laboratorio. |
-| Tipo de Laboratorio | Clasificacion del laboratorio segun su finalidad academica. |
+| Categoria de Laboratorio | Clasificacion extensible del laboratorio segun su finalidad academica o especialidad. |
 | Laboratorio de Computo | Laboratorio equipado con equipos informaticos. |
 | Laboratorio de Redes | Laboratorio destinado a practicas de redes y telecomunicaciones. |
 | Laboratorio Industrial | Espacio destinado a practicas tecnicas o industriales. |
@@ -352,16 +352,22 @@ Relaciones conceptuales:
 | El dominio no depende de la infraestructura | Principio fundamental de la Arquitectura Hexagonal. |
 | Los adaptadores implementan los puertos definidos por el dominio | Mantiene el desacoplamiento entre capas. |
 
-## 14. Lenguaje Ubicuo para Modulos Futuros
+## 14. Lenguaje Ubicuo para Inventory
 
-Aunque estos modulos no forman parte del Producto Minimo Viable, su terminologia queda definida para mantener la coherencia del dominio durante futuras etapas del proyecto.
+La administracion de puestos de trabajo y equipos inicia el modulo Inventory. Los conceptos restantes permanecen definidos para mantener la coherencia del dominio durante futuras etapas del proyecto.
 
 ### 14.1 Inventory
 
 | Termino | Definicion |
 | --- | --- |
-| Puesto | Espacio fisico destinado para un estudiante dentro de un laboratorio. |
-| Equipo | Recurso tecnologico asociado a un laboratorio o puesto. |
+| Puesto | Posicion fisica dentro de un laboratorio. Puede representar una mesa con computador, un sillon, una estacion de ensayo u otro espacio segun el laboratorio. En codigo se implementa como `Workstation`. |
+| Codigo de Puesto | Identificador unico asignado a cada puesto de trabajo. |
+| Posicion del Puesto | Ubicacion del puesto dentro de un laboratorio mediante fila y columna. |
+| Estado del Puesto | Condicion actual del puesto: activo, inactivo o en mantenimiento. |
+| Categoria de Equipo | Clasificacion flexible de equipos utilizada para soportar laboratorios de distintas facultades. En codigo se implementa como `EquipmentCategory`. |
+| Equipo | Recurso fisico o tecnologico asociado a un laboratorio, una categoria y opcionalmente a un puesto. En codigo se implementa como `Equipment`. |
+| Codigo de Equipo | Identificador unico asignado a cada equipo. |
+| Estado de Equipo | Condicion operativa del equipo: activo, inactivo, danado o en mantenimiento. |
 | Inventario | Conjunto de recursos fisicos registrados en el sistema. |
 | Software Instalado | Aplicacion instalada en un equipo de computo. |
 | Activo | Recurso disponible para uso academico. |

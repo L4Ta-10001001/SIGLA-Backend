@@ -100,7 +100,7 @@ Para columnas se utilizara `snake_case` en base de datos y `camelCase` en Java. 
 | horaInicio | startTime | start_time |
 | horaFin | endTime | end_time |
 | codigo | code | code |
-| tipo | type | type |
+| categoria | category | category |
 | capacidadMaxima | maxCapacity | max_capacity |
 | semestre | semester | semester |
 | fila | rowNumber | row_number |
@@ -414,15 +414,25 @@ Restriccion adicional:
 
 ## 8. Modelo de Laboratorios
 
+### Entidad Categoria_Laboratorio
+
+| Campo | Tipo | Restriccion |
+| --- | --- | --- |
+| id | UUID | PK |
+| nombre | VARCHAR | UNIQUE, NOT NULL |
+| descripcion | VARCHAR | NOT NULL |
+| created_at | TIMESTAMP | NOT NULL |
+| updated_at | TIMESTAMP | NOT NULL |
+
 ### Entidad Laboratorio
 
 | Campo | Tipo | Restriccion |
 | --- | --- | --- |
 | id | UUID | PK |
 | facultad_id | UUID | FK a Facultad, NOT NULL |
+| categoria_id | UUID | FK a Categoria_Laboratorio, NOT NULL |
 | codigo | VARCHAR | UNIQUE, NOT NULL |
 | nombre | VARCHAR | NOT NULL |
-| tipo | ENUM / VARCHAR | COMPUTO, REDES, INDUSTRIAL, TEORICO, OTRO |
 | capacidad_maxima | INTEGER | NOT NULL, mayor que 0 |
 | estado | ENUM / VARCHAR | ACTIVO, EN_MANTENIMIENTO, CERRADO |
 | created_at | TIMESTAMP | NOT NULL |
@@ -481,36 +491,66 @@ Restriccion adicional:
 | --- | --- |
 | UNIQUE(base_schedule_id, fecha) cuando base_schedule_id no es NULL | Evita duplicar sesiones generadas desde el mismo horario base para una misma fecha. |
 
-## 11. Modelo de Inventario Futuro
+## 11. Modelo de Inventario
 
-Estas entidades pertenecen a futuras fases del proyecto y no forman parte del MVP.
+El inventario administra puestos de trabajo, categorias de equipo y equipos asociados a laboratorios. La entidad de software instalado permanece definida para futuras fases.
 
-### Entidad Puesto
+### Entidad Puesto (`Workstation`)
 
-| Campo | Tipo | Restriccion |
-| --- | --- | --- |
-| id | UUID | PK |
-| laboratorio_id | UUID | FK a Laboratorio |
-| codigo | VARCHAR | UNIQUE, NOT NULL |
-| fila | INTEGER | NOT NULL |
-| columna | INTEGER | NOT NULL |
-| estado | ENUM / VARCHAR | ACTIVO, INACTIVO, MANTENIMIENTO |
-| created_at | TIMESTAMP | NOT NULL |
-| updated_at | TIMESTAMP | NOT NULL |
+Tabla fisica: `workstations`.
 
-### Entidad Equipo
+| Campo conceptual | Columna tecnica | Tipo | Restriccion |
+| --- | --- | --- | --- |
+| id | id | UUID | PK |
+| laboratorio_id | laboratory_id | UUID | FK a `laboratories`, NOT NULL |
+| codigo | code | VARCHAR(30) | UNIQUE, NOT NULL |
+| fila | row_number | INTEGER | NOT NULL, mayor que 0 |
+| columna | column_number | INTEGER | NOT NULL, mayor que 0 |
+| estado | status | ENUM / VARCHAR | ACTIVE, INACTIVE, UNDER_MAINTENANCE |
+| created_at | created_at | TIMESTAMP | NOT NULL |
+| updated_at | updated_at | TIMESTAMP | NOT NULL |
 
-| Campo | Tipo | Restriccion |
-| --- | --- | --- |
-| id | UUID | PK |
-| laboratorio_id | UUID | FK a Laboratorio |
-| puesto_id | UUID | FK a Puesto, NULLABLE |
-| codigo | VARCHAR | UNIQUE, NOT NULL |
-| nombre | VARCHAR | NOT NULL |
-| tipo | ENUM / VARCHAR | COMPUTO, REDES, IMPRESORA, OTRO |
-| estado | ENUM / VARCHAR | ACTIVO, INACTIVO, DANADO, EN_MANTENIMIENTO |
-| created_at | TIMESTAMP | NOT NULL |
-| updated_at | TIMESTAMP | NOT NULL |
+Restricciones adicionales:
+
+| Restriccion | Descripcion |
+| --- | --- |
+| UNIQUE(code) | Evita duplicar codigos de puestos de trabajo. |
+| UNIQUE(laboratory_id, row_number, column_number) | Evita duplicar la misma posicion fisica dentro de un laboratorio. |
+
+### Entidad Categoria_Equipo (`EquipmentCategory`)
+
+Tabla fisica: `equipment_categories`.
+
+| Campo conceptual | Columna tecnica | Tipo | Restriccion |
+| --- | --- | --- | --- |
+| id | id | UUID | PK |
+| nombre | name | VARCHAR(100) | UNIQUE, NOT NULL |
+| descripcion | description | VARCHAR(255) | NOT NULL |
+| created_at | created_at | TIMESTAMP | NOT NULL |
+| updated_at | updated_at | TIMESTAMP | NOT NULL |
+
+### Entidad Equipo (`Equipment`)
+
+Tabla fisica: `equipment`.
+
+| Campo conceptual | Columna tecnica | Tipo | Restriccion |
+| --- | --- | --- | --- |
+| id | id | UUID | PK |
+| laboratorio_id | laboratory_id | UUID | FK a `laboratories`, NOT NULL |
+| puesto_id | workstation_id | UUID | FK a `workstations`, NULLABLE |
+| categoria_id | category_id | UUID | FK a `equipment_categories`, NOT NULL |
+| codigo | code | VARCHAR(30) | UNIQUE, NOT NULL |
+| nombre | name | VARCHAR(100) | NOT NULL |
+| estado | status | ENUM / VARCHAR | ACTIVE, INACTIVE, DAMAGED, UNDER_MAINTENANCE |
+| created_at | created_at | TIMESTAMP | NOT NULL |
+| updated_at | updated_at | TIMESTAMP | NOT NULL |
+
+Restricciones adicionales:
+
+| Restriccion | Descripcion |
+| --- | --- |
+| UNIQUE(code) | Evita duplicar codigos de equipos. |
+| UNIQUE(workstation_id) cuando workstation_id no es NULL | Garantiza que un puesto tenga como maximo un equipo asociado. |
 
 ### Entidad Software_Instalado
 
@@ -600,18 +640,16 @@ La base de datos implementa las siguientes restricciones:
 - Validacion de horarios sin solapamientos.
 - Persistencia de auditoria mediante campos `created_at` y `updated_at`.
 - Uso de valores controlados para estados, roles y tipos.
-- Separacion entre entidades del MVP y entidades futuras.
+- Separacion entre entidades implementadas y entidades futuras.
 
 ## 16. Modelo de Datos Futuro
 
 Las siguientes entidades permanecen definidas para futuras fases del proyecto:
 
-- Puesto.
-- Equipo.
 - Software_Instalado.
 - Incidencia.
 - Recomendacion_Laboratorio.
 - Analisis_Ocupacion.
 - Consulta_IA.
 
-Estas entidades no forman parte del Producto Minimo Viable, pero el modelo ha sido disenado para incorporarlas sin afectar la estructura principal de la base de datos.
+Estas entidades aun no forman parte de la implementacion actual, pero el modelo ha sido disenado para incorporarlas sin afectar la estructura principal de la base de datos.

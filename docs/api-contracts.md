@@ -270,15 +270,44 @@ Los controladores devuelven una estructura de error equivalente a:
 
 ## 10. Laboratory - Laboratorios
 
+### LaboratoryCategoryResponse
+
+```json
+{
+  "id": "uuid",
+  "name": "string",
+  "description": "string",
+  "createdAt": "timestamp",
+  "updatedAt": "timestamp"
+}
+```
+
+| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
+| --- | --- | --- | --- | --- |
+| POST | `/api/v1/laboratory-categories` | Crea una categoria de laboratorio. | `CreateLaboratoryCategoryRequest` | `201 Created` + `LaboratoryCategoryResponse` |
+| GET | `/api/v1/laboratory-categories` | Lista categorias de laboratorio. | No requiere body. | `200 OK` + `LaboratoryCategoryResponse[]` |
+| GET | `/api/v1/laboratory-categories/{id}` | Obtiene una categoria por id. | Path: `id` UUID. | `200 OK` + `LaboratoryCategoryResponse` |
+| PUT | `/api/v1/laboratory-categories/{id}` | Actualiza una categoria. | Path: `id` UUID + `UpdateLaboratoryCategoryRequest` | `200 OK` + `LaboratoryCategoryResponse` |
+| DELETE | `/api/v1/laboratory-categories/{id}` | Elimina una categoria. | Path: `id` UUID. | `200 OK` + `"Categoria de laboratorio eliminada correctamente"` |
+
+### CreateLaboratoryCategoryRequest / UpdateLaboratoryCategoryRequest
+
+```json
+{
+  "name": "string",
+  "description": "string"
+}
+```
+
 ### LaboratoryResponse
 
 ```json
 {
   "id": "uuid",
   "facultyId": "uuid",
+  "categoryId": "uuid",
   "code": "string",
   "name": "string",
-  "type": "COMPUTING | NETWORKS | INDUSTRIAL | THEORETICAL | OTHER",
   "capacity": 30,
   "status": "ACTIVE | UNDER_MAINTENANCE | CLOSED",
   "createdAt": "timestamp",
@@ -289,7 +318,7 @@ Los controladores devuelven una estructura de error equivalente a:
 | Metodo | Endpoint | Descripcion | Entrada | Respuesta |
 | --- | --- | --- | --- | --- |
 | POST | `/api/v1/laboratories` | Crea un laboratorio. | `CreateLaboratoryRequest` | `201 Created` + `LaboratoryResponse` |
-| GET | `/api/v1/laboratories` | Lista laboratorios. | Query opcional: `status`, `type`, `facultyId`. | `200 OK` + `LaboratoryResponse[]` |
+| GET | `/api/v1/laboratories` | Lista laboratorios. | Query opcional: `status`, `categoryId`, `facultyId`. | `200 OK` + `LaboratoryResponse[]` |
 | GET | `/api/v1/laboratories/{id}` | Obtiene un laboratorio por id. | Path: `id` UUID. | `200 OK` + `LaboratoryResponse` |
 | PUT | `/api/v1/laboratories/{id}` | Actualiza un laboratorio. | Path: `id` UUID + `UpdateLaboratoryRequest` | `200 OK` + `LaboratoryResponse` |
 | PATCH | `/api/v1/laboratories/{id}/status` | Actualiza el estado del laboratorio. | Path: `id` UUID + `UpdateLaboratoryStatusRequest` | `200 OK` + `LaboratoryResponse` |
@@ -300,9 +329,9 @@ Los controladores devuelven una estructura de error equivalente a:
 ```json
 {
   "facultyId": "uuid",
+  "categoryId": "uuid",
   "code": "string",
   "name": "string",
-  "type": "COMPUTING | NETWORKS | INDUSTRIAL | THEORETICAL | OTHER",
   "capacity": 30
 }
 ```
@@ -438,5 +467,129 @@ Los controladores devuelven una estructura de error equivalente a:
 ```json
 {
   "teacherAttendance": "ARRIVED | LATE | ABSENT | NOT_RECORDED"
+}
+```
+
+## 13. Inventory - Puestos de Trabajo
+
+### WorkstationResponse
+
+```json
+{
+  "id": "uuid",
+  "laboratoryId": "uuid",
+  "code": "string",
+  "rowNumber": 1,
+  "columnNumber": 1,
+  "status": "ACTIVE | INACTIVE | UNDER_MAINTENANCE",
+  "createdAt": "timestamp",
+  "updatedAt": "timestamp"
+}
+```
+
+| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
+| --- | --- | --- | --- | --- |
+| POST | `/api/v1/workstations` | Crea un puesto de trabajo. | `CreateWorkstationRequest` | `201 Created` + `WorkstationResponse` |
+| GET | `/api/v1/workstations` | Lista puestos de trabajo. | No requiere body. | `200 OK` + `WorkstationResponse[]` |
+| GET | `/api/v1/workstations/{id}` | Obtiene un puesto de trabajo por id. | Path: `id` UUID. | `200 OK` + `WorkstationResponse` |
+| GET | `/api/v1/laboratories/{laboratoryId}/workstations` | Lista puestos por laboratorio. | Path: `laboratoryId` UUID. | `200 OK` + `WorkstationResponse[]` |
+| PUT | `/api/v1/workstations/{id}` | Actualiza un puesto de trabajo. | Path: `id` UUID + `UpdateWorkstationRequest` | `200 OK` + `WorkstationResponse` |
+| PATCH | `/api/v1/workstations/{id}/status` | Actualiza el estado del puesto de trabajo. | Path: `id` UUID + `UpdateWorkstationStatusRequest` | `200 OK` + `WorkstationResponse` |
+| DELETE | `/api/v1/workstations/{id}` | Elimina un puesto de trabajo. | Path: `id` UUID. | `200 OK` + `"Puesto de trabajo eliminado correctamente"` |
+
+### CreateWorkstationRequest / UpdateWorkstationRequest
+
+```json
+{
+  "laboratoryId": "uuid",
+  "code": "string",
+  "rowNumber": 1,
+  "columnNumber": 1
+}
+```
+
+### UpdateWorkstationStatusRequest
+
+```json
+{
+  "status": "ACTIVE | INACTIVE | UNDER_MAINTENANCE"
+}
+```
+
+## 14. Inventory - Equipos
+
+### EquipmentCategoryResponse
+
+```json
+{
+  "id": "uuid",
+  "name": "string",
+  "description": "string",
+  "createdAt": "timestamp",
+  "updatedAt": "timestamp"
+}
+```
+
+| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
+| --- | --- | --- | --- | --- |
+| POST | `/api/v1/equipment-categories` | Crea una categoria de equipo. | `CreateEquipmentCategoryRequest` | `201 Created` + `EquipmentCategoryResponse` |
+| GET | `/api/v1/equipment-categories` | Lista categorias de equipo. | No requiere body. | `200 OK` + `EquipmentCategoryResponse[]` |
+| GET | `/api/v1/equipment-categories/{id}` | Obtiene una categoria por id. | Path: `id` UUID. | `200 OK` + `EquipmentCategoryResponse` |
+| PUT | `/api/v1/equipment-categories/{id}` | Actualiza una categoria de equipo. | Path: `id` UUID + `UpdateEquipmentCategoryRequest` | `200 OK` + `EquipmentCategoryResponse` |
+| DELETE | `/api/v1/equipment-categories/{id}` | Elimina una categoria de equipo. | Path: `id` UUID. | `200 OK` + `"Categoria de equipo eliminada correctamente"` |
+
+### CreateEquipmentCategoryRequest / UpdateEquipmentCategoryRequest
+
+```json
+{
+  "name": "string",
+  "description": "string"
+}
+```
+
+### EquipmentResponse
+
+```json
+{
+  "id": "uuid",
+  "laboratoryId": "uuid",
+  "workstationId": "uuid | null",
+  "categoryId": "uuid",
+  "code": "string",
+  "name": "string",
+  "status": "ACTIVE | INACTIVE | DAMAGED | UNDER_MAINTENANCE",
+  "createdAt": "timestamp",
+  "updatedAt": "timestamp"
+}
+```
+
+| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
+| --- | --- | --- | --- | --- |
+| POST | `/api/v1/equipment` | Crea un equipo. | `CreateEquipmentRequest` | `201 Created` + `EquipmentResponse` |
+| GET | `/api/v1/equipment` | Lista equipos. | No requiere body. | `200 OK` + `EquipmentResponse[]` |
+| GET | `/api/v1/equipment/{id}` | Obtiene un equipo por id. | Path: `id` UUID. | `200 OK` + `EquipmentResponse` |
+| GET | `/api/v1/laboratories/{laboratoryId}/equipment` | Lista equipos por laboratorio. | Path: `laboratoryId` UUID. | `200 OK` + `EquipmentResponse[]` |
+| GET | `/api/v1/workstations/{workstationId}/equipment` | Lista equipos por puesto de trabajo. | Path: `workstationId` UUID. | `200 OK` + `EquipmentResponse[]` |
+| PUT | `/api/v1/equipment/{id}` | Actualiza un equipo. | Path: `id` UUID + `UpdateEquipmentRequest` | `200 OK` + `EquipmentResponse` |
+| PATCH | `/api/v1/equipment/{id}/status` | Actualiza el estado del equipo. | Path: `id` UUID + `UpdateEquipmentStatusRequest` | `200 OK` + `EquipmentResponse` |
+| DELETE | `/api/v1/equipment/{id}` | Elimina un equipo. | Path: `id` UUID. | `200 OK` + `"Equipo eliminado correctamente"` |
+
+### CreateEquipmentRequest / UpdateEquipmentRequest
+
+```json
+{
+  "laboratoryId": "uuid",
+  "workstationId": "uuid | null",
+  "categoryId": "uuid",
+  "code": "string",
+  "name": "string"
+}
+```
+
+### UpdateEquipmentStatusRequest
+
+```json
+{
+  "status": "ACTIVE | INACTIVE | DAMAGED | UNDER_MAINTENANCE"
 }
 ```

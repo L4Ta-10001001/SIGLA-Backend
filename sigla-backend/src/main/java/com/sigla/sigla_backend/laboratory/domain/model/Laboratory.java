@@ -2,6 +2,7 @@ package com.sigla.sigla_backend.laboratory.domain.model;
 
 import com.sigla.sigla_backend.laboratory.domain.valueobject.LaboratoryCode;
 import com.sigla.sigla_backend.laboratory.domain.valueobject.FacultyId;
+import com.sigla.sigla_backend.laboratory.domain.valueobject.LaboratoryCategoryId;
 import com.sigla.sigla_backend.laboratory.domain.valueobject.LaboratoryId;
 import com.sigla.sigla_backend.laboratory.domain.valueobject.LaboratoryName;
 import com.sigla.sigla_backend.shared.domain.valueobject.DomainTimestamp;
@@ -12,37 +13,38 @@ public class Laboratory {
 
     private final LaboratoryId id;
     private FacultyId facultyId;
+    private LaboratoryCategoryId categoryId;
     private LaboratoryCode code;
     private LaboratoryName name;
-    private LaboratoryType type;
     private int capacity;
     private LaboratoryStatus status;
     private final DomainTimestamp createdAt;
     private DomainTimestamp updatedAt;
 
-    private Laboratory(LaboratoryId id, FacultyId facultyId, LaboratoryCode code, LaboratoryName name,
-                       LaboratoryType type, int capacity, LaboratoryStatus status,
+    private Laboratory(LaboratoryId id, FacultyId facultyId, LaboratoryCategoryId categoryId,
+                       LaboratoryCode code, LaboratoryName name, int capacity, LaboratoryStatus status,
                        DomainTimestamp createdAt, DomainTimestamp updatedAt) {
         validateCapacity(capacity);
         this.id        = Objects.requireNonNull(id,        "El identificador del laboratorio es obligatorio");
         this.facultyId = Objects.requireNonNull(facultyId, "La facultad del laboratorio es obligatoria");
+        this.categoryId = Objects.requireNonNull(categoryId, "La categoria del laboratorio es obligatoria");
         this.code      = Objects.requireNonNull(code,      "El codigo del laboratorio es obligatorio");
         this.name      = Objects.requireNonNull(name,      "El nombre del laboratorio es obligatorio");
-        this.type      = Objects.requireNonNull(type,      "El tipo de laboratorio es obligatorio");
         this.capacity  = capacity;
         this.status    = Objects.requireNonNull(status,    "El estado del laboratorio es obligatorio");
         this.createdAt = Objects.requireNonNull(createdAt, "La fecha de creacion del laboratorio es obligatoria");
         this.updatedAt = Objects.requireNonNull(updatedAt, "La fecha de actualizacion del laboratorio es obligatoria");
     }
 
-    public static Laboratory create(FacultyId facultyId, String code, String name, LaboratoryType type, int capacity) {
+    public static Laboratory create(FacultyId facultyId, LaboratoryCategoryId categoryId,
+                                    String code, String name, int capacity) {
         var now = DomainTimestamp.now();
         return new Laboratory(
                 LaboratoryId.generate(),
                 facultyId,
+                categoryId,
                 new LaboratoryCode(code),
                 new LaboratoryName(name),
-                type,
                 capacity,
                 LaboratoryStatus.ACTIVE,
                 now,
@@ -50,20 +52,20 @@ public class Laboratory {
         );
     }
 
-    public static Laboratory restore(LaboratoryId id, FacultyId facultyId, String code, String name,
-                                     LaboratoryType type, int capacity,
+    public static Laboratory restore(LaboratoryId id, FacultyId facultyId, LaboratoryCategoryId categoryId,
+                                     String code, String name, int capacity,
                                      LaboratoryStatus status,
                                      DomainTimestamp createdAt, DomainTimestamp updatedAt) {
-        return new Laboratory(id, facultyId, new LaboratoryCode(code), new LaboratoryName(name),
-                type, capacity, status, createdAt, updatedAt);
+        return new Laboratory(id, facultyId, categoryId, new LaboratoryCode(code), new LaboratoryName(name),
+                capacity, status, createdAt, updatedAt);
     }
 
-    public void update(FacultyId facultyId, String code, String name, LaboratoryType type, int capacity) {
+    public void update(FacultyId facultyId, LaboratoryCategoryId categoryId, String code, String name, int capacity) {
         validateCapacity(capacity);
         this.facultyId = Objects.requireNonNull(facultyId, "La facultad del laboratorio es obligatoria");
+        this.categoryId = Objects.requireNonNull(categoryId, "La categoria del laboratorio es obligatoria");
         this.code      = new LaboratoryCode(code);
         this.name      = new LaboratoryName(name);
-        this.type      = type;
         this.capacity  = capacity;
         this.updatedAt = DomainTimestamp.now();
     }
@@ -81,9 +83,9 @@ public class Laboratory {
 
     public LaboratoryId id()           { return id; }
     public FacultyId facultyId()       { return facultyId; }
+    public LaboratoryCategoryId categoryId() { return categoryId; }
     public LaboratoryCode code()       { return code; }
     public LaboratoryName name()       { return name; }
-    public LaboratoryType type()       { return type; }
     public int capacity()              { return capacity; }
     public LaboratoryStatus status()   { return status; }
     public DomainTimestamp createdAt() { return createdAt; }
