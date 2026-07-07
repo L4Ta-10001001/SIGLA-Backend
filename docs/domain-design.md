@@ -47,7 +47,9 @@ La documentacion del dominio se mantiene en espanol. La implementacion tecnica s
 | CodigoLaboratorio | LaboratoryCode | Value Object. |
 | NombreLaboratorio | LaboratoryName | Value Object. |
 | CapacidadMaxima | MaxCapacity | Value Object. |
-| TipoLaboratorio | LaboratoryType | Enum. |
+| CategoriaLaboratorio | LaboratoryCategory | Aggregate Root en `laboratory`. |
+| NombreCategoriaLaboratorio | LaboratoryCategoryName | Value Object. |
+| DescripcionCategoriaLaboratorio | LaboratoryCategoryDescription | Value Object. |
 | EstadoLaboratorio | LaboratoryStatus | Enum. |
 | HorarioBase | BaseSchedule | Aggregate Root en `scheduling`. |
 | Sesion | Session | Aggregate Root en `scheduling`. |
@@ -208,7 +210,7 @@ Invariantes:
 | Aggregate Root | Laboratorio (`Laboratory`) |
 | Entidades internas | No aplica en MVP |
 | Value Objects | CodigoLaboratorio (`LaboratoryCode`), NombreLaboratorio (`LaboratoryName`), CapacidadMaxima (`MaxCapacity`) |
-| Enumeraciones | TipoLaboratorio (`LaboratoryType`), EstadoLaboratorio (`LaboratoryStatus`) |
+| Enumeraciones | EstadoLaboratorio (`LaboratoryStatus`) |
 | Repositorio | LaboratorioRepository (`LaboratoryRepository`) |
 
 Responsabilidad del agregado:
@@ -233,7 +235,7 @@ laboratory/
     |   +-- LaboratoryCode.java
     |   `-- MaxCapacity.java
     +-- enums/
-    |   +-- LaboratoryType.java
+    |   +-- LaboratoryCategory.java
     |   `-- LaboratoryStatus.java
     `-- repository/
         `-- LaboratoryRepository.java
@@ -345,7 +347,7 @@ Consideraciones:
 | EstadoPeriodoAcademico | AcademicPeriodStatus | ACTIVO, CERRADO |
 | EstadoAsignacionDocenteMateria | TeacherSubjectStatus | ACTIVO, INACTIVO |
 | Semestre | Semester | PRIMERO, SEGUNDO, TERCERO, CUARTO, QUINTO, SEXTO, SEPTIMO, OCTAVO, NOVENO, DECIMO |
-| TipoLaboratorio | LaboratoryType | COMPUTO, REDES, INDUSTRIAL, TEORICO, OTRO |
+| CategoriaLaboratorio | LaboratoryCategory | Clasificacion extensible del laboratorio |
 | EstadoLaboratorio | LaboratoryStatus | ACTIVO, EN_MANTENIMIENTO, CERRADO |
 | DiaSemana | DayOfWeek | LUNES, MARTES, MIERCOLES, JUEVES, VIERNES, SABADO |
 | EstadoSesion | SessionStatus | PROGRAMADA, EN_CURSO, FINALIZADA, CANCELADA |

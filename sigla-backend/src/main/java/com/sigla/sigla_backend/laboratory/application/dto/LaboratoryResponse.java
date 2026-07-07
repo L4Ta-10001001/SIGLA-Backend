@@ -2,7 +2,6 @@ package com.sigla.sigla_backend.laboratory.application.dto;
 
 import com.sigla.sigla_backend.laboratory.domain.model.Laboratory;
 import com.sigla.sigla_backend.laboratory.domain.model.LaboratoryStatus;
-import com.sigla.sigla_backend.laboratory.domain.model.LaboratoryType;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -10,9 +9,9 @@ import java.util.UUID;
 public record LaboratoryResponse(
         UUID id,
         UUID facultyId,
+        UUID categoryId,
         String code,
         String name,
-        LaboratoryType type,
         int capacity,
         LaboratoryStatus status,
         Instant createdAt,
@@ -22,9 +21,9 @@ public record LaboratoryResponse(
         return new LaboratoryResponse(
                 laboratory.id().value(),
                 laboratory.facultyId().value(),
+                laboratory.categoryId().value(),
                 laboratory.code().value(),
                 laboratory.name().value(),
-                laboratory.type(),
                 laboratory.capacity(),
                 laboratory.status(),
                 laboratory.createdAt().value(),

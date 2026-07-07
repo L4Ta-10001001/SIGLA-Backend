@@ -33,11 +33,11 @@ Este documento define los requerimientos funcionales del Sistema Integral de Ges
 
 ## Gestion de Laboratorios
 
-- RF-024. Registrar Laboratorio: el sistema debe permitir registrar laboratorios indicando facultad responsable, codigo, nombre, tipo, capacidad maxima y estado.
+- RF-024. Registrar Laboratorio: el sistema debe permitir registrar laboratorios indicando facultad responsable, categoria, codigo, nombre, capacidad maxima y estado.
 - RF-025. Consultar Laboratorios: el sistema debe permitir consultar laboratorios registrados.
 - RF-026. Actualizar Laboratorio: el sistema debe permitir modificar la informacion de laboratorios.
 - RF-027. Eliminar Laboratorio: el sistema debe impedir eliminar laboratorios que posean horarios o sesiones asociadas.
-- RF-028. Filtrar Laboratorios: el sistema debe permitir filtrar laboratorios por tipo, estado, facultad, nombre o codigo.
+- RF-028. Filtrar Laboratorios: el sistema debe permitir filtrar laboratorios por categoria, estado, facultad, nombre o codigo.
 - RF-029. Validar Disponibilidad de Laboratorio: el sistema debe impedir asignar laboratorios que no se encuentren en estado `ACTIVO`.
 
 ## Gestion de Horarios
