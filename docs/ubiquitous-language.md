@@ -126,6 +126,7 @@ La documentacion funcional y de negocio se mantendra en espanol. La implementaci
 | Puesto | Workstation | workstations |
 | Equipo | Equipment | equipment |
 | Software Instalado | InstalledSoftware | installed-software / installed_software |
+| Tipo de Incidencia | IncidentType | incident-types / incident_types |
 | Incidencia | Incident | incidents |
 | Recomendacion | Recommendation | recommendations |
 | Recomendacion Laboratorio | LaboratoryRecommendation | laboratory-recommendations / laboratory_recommendations |

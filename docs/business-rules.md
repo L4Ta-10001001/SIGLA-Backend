@@ -66,6 +66,14 @@ Este documento define las reglas de negocio principales del Sistema Integral de 
 - RN-034. Los equipos deberan mantener un estado operativo valido: `ACTIVE`, `INACTIVE`, `DAMAGED` o `UNDER_MAINTENANCE`.
 - RN-035. No podra eliminarse un laboratorio que posea puestos o equipos registrados.
 
+## Incidencias
+
+- RN-036. Toda incidencia debera estar asociada a un laboratorio (obligatorio); opcionalmente puede asociarse tambien a un equipo o a un puesto de trabajo, los cuales deberan pertenecer a ese mismo laboratorio.
+- RN-036A. Toda incidencia debera clasificarse mediante un tipo de incidencia registrado. El tipo de incidencia es un catalogo abierto y administrable, aplicable a cualquier tipo de laboratorio, no limitado a un conjunto cerrado de valores.
+- RN-037. Toda incidencia debera registrar prioridad: `LOW`, `MEDIUM`, `HIGH` o `CRITICAL`.
+- RN-038. Toda incidencia debera mantener estado: `OPEN`, `IN_PROGRESS`, `RESOLVED` o `CLOSED`.
+- RN-038A. Las transiciones de estado validas son `OPEN -> IN_PROGRESS`, `IN_PROGRESS -> RESOLVED` y `RESOLVED -> CLOSED`, sin saltos ni retrocesos. La transicion a `RESOLVED` requiere registrar una solucion.
+
 ## Integridad
 
 - RN-026. Las relaciones entre entidades deberan mantenerse mediante claves foraneas para evitar registros huerfanos.
@@ -79,10 +87,7 @@ Este documento define las reglas de negocio principales del Sistema Integral de 
 
 ## Reglas Futuras
 
-- RN-036. Toda incidencia debera estar asociada al menos a un laboratorio, equipo o puesto de trabajo.
-- RN-037. Toda incidencia debera registrar prioridad: `BAJA`, `MEDIA`, `ALTA` o `CRITICA`.
-- RN-038. Toda incidencia debera mantener estado: `ABIERTA`, `EN_PROCESO`, `RESUELTA` o `CERRADA`.
-- RN-039. Toda modificacion sobre una incidencia debera conservar historial de cambios.
+- RN-039. Toda modificacion sobre una incidencia debera conservar historial de cambios (diferida; el modulo de incidencias se implemento sin auditoria de cambios en esta iteracion).
 - RN-040. El dashboard avanzado debera permitir consultar indicadores historicos de ocupacion y utilizacion.
 - RN-041. Los indicadores deberan calcularse usando solo informacion persistida.
 - RN-042. El sistema podra incorporar WebSockets sin afectar modulos existentes.

@@ -1,0 +1,87 @@
+package com.sigla.sigla_backend.incident.infrastructure.in.web.incident;
+
+import com.sigla.sigla_backend.incident.application.incident.dto.IncidentResponse;
+import com.sigla.sigla_backend.incident.application.incident.usecase.ChangeIncidentStatusUseCase;
+import com.sigla.sigla_backend.incident.application.incident.usecase.CreateIncidentUseCase;
+import com.sigla.sigla_backend.incident.application.incident.usecase.GetIncidentUseCase;
+import com.sigla.sigla_backend.incident.application.incident.usecase.ListIncidentsByLaboratoryUseCase;
+import com.sigla.sigla_backend.incident.application.incident.usecase.ListIncidentsUseCase;
+import com.sigla.sigla_backend.incident.application.incident.usecase.UpdateIncidentUseCase;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/v1")
+public class IncidentController {
+
+    private final CreateIncidentUseCase createUseCase;
+    private final GetIncidentUseCase getUseCase;
+    private final ListIncidentsUseCase listUseCase;
+    private final ListIncidentsByLaboratoryUseCase listByLaboratoryUseCase;
+    private final UpdateIncidentUseCase updateUseCase;
+    private final ChangeIncidentStatusUseCase changeStatusUseCase;
+    private final IncidentWebMapper webMapper;
+
+    public IncidentController(CreateIncidentUseCase createUseCase,
+                              GetIncidentUseCase getUseCase,
+                              ListIncidentsUseCase listUseCase,
+                              ListIncidentsByLaboratoryUseCase listByLaboratoryUseCase,
+                              UpdateIncidentUseCase updateUseCase,
+                              ChangeIncidentStatusUseCase changeStatusUseCase,
+                              IncidentWebMapper webMapper) {
+        this.createUseCase = createUseCase;
+        this.getUseCase = getUseCase;
+        this.listUseCase = listUseCase;
+        this.listByLaboratoryUseCase = listByLaboratoryUseCase;
+        this.updateUseCase = updateUseCase;
+        this.changeStatusUseCase = changeStatusUseCase;
+        this.webMapper = webMapper;
+    }
+
+    @PostMapping("/incidents")
+    public ResponseEntity<IncidentResponse> create(@Valid @RequestBody CreateIncidentRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(createUseCase.execute(webMapper.toCommand(request)));
+    }
+
+    @GetMapping("/incidents")
+    public ResponseEntity<List<IncidentResponse>> list() {
+        return ResponseEntity.ok(listUseCase.execute());
+    }
+
+    @GetMapping("/incidents/{id}")
+    public ResponseEntity<IncidentResponse> getById(@PathVariable UUID id) {
+        return ResponseEntity.ok(getUseCase.execute(id));
+    }
+
+    @GetMapping("/laboratories/{laboratoryId}/incidents")
+    public ResponseEntity<List<IncidentResponse>> listByLaboratory(@PathVariable UUID laboratoryId) {
+        return ResponseEntity.ok(listByLaboratoryUseCase.execute(laboratoryId));
+    }
+
+    @PutMapping("/incidents/{id}")
+    public ResponseEntity<IncidentResponse> update(
+            @PathVariable UUID id,
+            @Valid @RequestBody UpdateIncidentRequest request) {
+        return ResponseEntity.ok(updateUseCase.execute(webMapper.toCommand(id, request)));
+    }
+
+    @PatchMapping("/incidents/{id}/status")
+    public ResponseEntity<IncidentResponse> changeStatus(
+            @PathVariable UUID id,
+            @Valid @RequestBody ChangeIncidentStatusRequest request) {
+        return ResponseEntity.ok(changeStatusUseCase.execute(webMapper.toCommand(id, request)));
+    }
+}

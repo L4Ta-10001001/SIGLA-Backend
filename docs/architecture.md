@@ -88,8 +88,8 @@ sigla-backend/
     +-- laboratory/
     +-- scheduling/
     +-- dashboard/
-    +-- inventory/      (Futuro)
-    +-- incident/       (Futuro)
+    +-- inventory/
+    +-- incident/
     +-- ai/             (Futuro)
     +-- mcp/            (Futuro)
     `-- shared/
@@ -104,8 +104,8 @@ sigla-backend/
 | laboratory | Administracion de laboratorios y su facultad responsable. |
 | scheduling | Gestion de horarios y sesiones. |
 | dashboard | Indicadores operativos. |
-| inventory | Gestion de inventario (Fase 2). |
-| incident | Gestion de incidencias (Fase 3). |
+| inventory | Gestion de inventario. |
+| incident | Gestion de incidencias. |
 | ai | Inteligencia Artificial (Fase 5). |
 | mcp | Asistente Inteligente (Fase 6). |
 | shared | Componentes transversales. |

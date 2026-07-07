@@ -1,6 +1,6 @@
 # Requerimientos Funcionales SIGLA
 
-Este documento define los requerimientos funcionales del Sistema Integral de Gestion de Laboratorios Academicos (SIGLA). Los requerimientos RF-001 a RF-065 corresponden a funcionalidades implementadas o priorizadas. Los requerimientos RF-F004 a RF-F007 quedan definidos para fases futuras.
+Este documento define los requerimientos funcionales del Sistema Integral de Gestion de Laboratorios Academicos (SIGLA). Los requerimientos RF-001 a RF-081 corresponden a funcionalidades implementadas o priorizadas. Los requerimientos RF-F005 a RF-F007 quedan definidos para fases futuras.
 
 ## Login y Logout
 
@@ -109,9 +109,21 @@ Este documento define los requerimientos funcionales del Sistema Integral de Ges
 - RF-070. Eliminar Software Instalado: el sistema debe permitir eliminar registros de software instalado.
 - RF-071. Validar Equipo de Computo: el sistema debe impedir registrar software instalado en equipos cuya categoria no sea de tipo `COMPUTER`.
 
+## Gestion de Incidencias
+
+- RF-072. Registrar Tipo de Incidencia: el sistema debe permitir registrar tipos de incidencia indicando nombre y descripcion, sin limitarse a un catalogo cerrado.
+- RF-073. Consultar Tipos de Incidencia: el sistema debe permitir consultar los tipos de incidencia registrados.
+- RF-074. Actualizar Tipo de Incidencia: el sistema debe permitir modificar tipos de incidencia registrados.
+- RF-075. Eliminar Tipo de Incidencia: el sistema debe permitir eliminar tipos de incidencia que no tengan incidencias asociadas.
+- RF-076. Registrar Incidencia: el sistema debe permitir registrar incidencias asociadas a un laboratorio y, opcionalmente, a un equipo o puesto de trabajo del mismo laboratorio.
+- RF-077. Consultar Incidencias: el sistema debe permitir consultar incidencias registradas.
+- RF-078. Consultar Incidencias por Laboratorio: el sistema debe permitir consultar las incidencias pertenecientes a un laboratorio.
+- RF-079. Actualizar Incidencia: el sistema debe permitir modificar la informacion de una incidencia.
+- RF-080. Cambiar Estado de Incidencia: el sistema debe permitir actualizar el estado de una incidencia siguiendo la secuencia `ABIERTA -> EN_PROCESO -> RESUELTA -> CERRADA`, exigiendo una solucion registrada para marcarla como resuelta.
+- RF-081. Validar Asociacion de Incidencia: el sistema debe impedir asociar a una incidencia un equipo o puesto de trabajo que no pertenezca al laboratorio indicado.
+
 ## Evolucion Futura
 
-- RF-F004. Gestion de Incidencias: registro y seguimiento de incidencias y solicitudes.
 - RF-F005. Dashboard Avanzado: visualizacion avanzada con indicadores historicos y monitoreo ampliado.
 - RF-F006. Inteligencia Artificial: optimizacion de ocupacion y recomendaciones automaticas.
 - RF-F007. MCP y Asistente Inteligente: consultas y acciones mediante lenguaje natural.
