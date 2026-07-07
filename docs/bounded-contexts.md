@@ -44,7 +44,7 @@ Para paquetes se usara minuscula en ingles. Para clases Java se usara `PascalCas
 | `scheduling` | Gestiona la planificacion academica mediante horarios base y sesiones, incluyendo generacion automatica, validaciones y asistencia docente. |
 | `dashboard` | Proporciona indicadores operativos y consultas de solo lectura para apoyar la toma de decisiones. |
 | `shared` | Contiene componentes transversales reutilizables por los demas modulos, sin incorporar logica de negocio. |
-| `inventory` (Futuro) | Gestiona puestos de trabajo, equipos, software instalado e inventario tecnologico. |
+| `inventory` | Gestiona puestos de trabajo, categorias de equipo, equipos, software instalado e inventario tecnologico. |
 | `incident` (Futuro) | Gestiona incidencias, solicitudes y seguimiento operativo. |
 | `ai` (Futuro) | Gestiona recomendaciones inteligentes, analisis y optimizacion de recursos. |
 | `mcp` (Futuro) | Gestiona la interaccion mediante lenguaje natural utilizando Model Context Protocol. |
@@ -306,7 +306,7 @@ Esta organizacion se aplica a los siguientes modulos:
 - `laboratory`.
 - `scheduling`.
 - `dashboard`.
-- `inventory` (Futuro).
+- `inventory`.
 - `incident` (Futuro).
 - `ai` (Futuro).
 - `mcp` (Futuro).

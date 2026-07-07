@@ -493,7 +493,7 @@ Restriccion adicional:
 
 ## 11. Modelo de Inventario
 
-El inventario administra puestos de trabajo, categorias de equipo y equipos asociados a laboratorios. La entidad de software instalado permanece definida para futuras fases.
+El inventario administra puestos de trabajo, categorias de equipo, equipos asociados a laboratorios y el software instalado en equipos de categoria `COMPUTER`.
 
 ### Entidad Puesto (`Workstation`)
 
@@ -526,6 +526,7 @@ Tabla fisica: `equipment_categories`.
 | id | id | UUID | PK |
 | nombre | name | VARCHAR(100) | UNIQUE, NOT NULL |
 | descripcion | description | VARCHAR(255) | NOT NULL |
+| tipo | type | VARCHAR(30) | NOT NULL, CHECK IN ('COMPUTER', 'NETWORK_DEVICE', 'PERIPHERAL', 'INDUSTRIAL_MACHINERY', 'MEDICAL_DEVICE', 'OTHER') |
 | created_at | created_at | TIMESTAMP | NOT NULL |
 | updated_at | updated_at | TIMESTAMP | NOT NULL |
 
@@ -552,16 +553,24 @@ Restricciones adicionales:
 | UNIQUE(code) | Evita duplicar codigos de equipos. |
 | UNIQUE(workstation_id) cuando workstation_id no es NULL | Garantiza que un puesto tenga como maximo un equipo asociado. |
 
-### Entidad Software_Instalado
+### Entidad Software_Instalado (`InstalledSoftware`)
 
-| Campo | Tipo | Restriccion |
-| --- | --- | --- |
-| id | UUID | PK |
-| equipo_id | UUID | FK a Equipo |
-| nombre | VARCHAR | NOT NULL |
-| version | VARCHAR | NOT NULL |
-| created_at | TIMESTAMP | NOT NULL |
-| updated_at | TIMESTAMP | NOT NULL |
+Tabla fisica: `installed_software`.
+
+| Campo conceptual | Columna tecnica | Tipo | Restriccion |
+| --- | --- | --- | --- |
+| id | id | UUID | PK |
+| equipo_id | equipment_id | UUID | FK a `equipment`, NOT NULL, ON DELETE CASCADE |
+| nombre | name | VARCHAR(100) | NOT NULL |
+| version | version | VARCHAR(50) | NOT NULL |
+| created_at | created_at | TIMESTAMP | NOT NULL |
+| updated_at | updated_at | TIMESTAMP | NOT NULL |
+
+Restricciones adicionales:
+
+| Restriccion | Descripcion |
+| --- | --- |
+| RN-033 | Solo puede registrarse software instalado para equipos cuya categoria sea de tipo `COMPUTER`; se valida a nivel de aplicacion consultando `equipment_categories.type`. |
 
 ## 12. Modelo de Incidencias Futuro
 
@@ -646,7 +655,6 @@ La base de datos implementa las siguientes restricciones:
 
 Las siguientes entidades permanecen definidas para futuras fases del proyecto:
 
-- Software_Instalado.
 - Incidencia.
 - Recomendacion_Laboratorio.
 - Analisis_Ocupacion.
