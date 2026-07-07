@@ -65,6 +65,13 @@ La documentacion del dominio se mantiene en espanol. La implementacion tecnica s
 | CodigoPuesto | WorkstationCode | Value Object. |
 | PosicionPuesto | WorkstationPosition | Value Object. |
 | EstadoPuesto | WorkstationStatus | Enum. |
+| CategoriaEquipo | EquipmentCategory | Aggregate Root en `inventory`. |
+| NombreCategoriaEquipo | EquipmentCategoryName | Value Object. |
+| DescripcionCategoriaEquipo | EquipmentCategoryDescription | Value Object. |
+| Equipo | Equipment | Aggregate Root en `inventory`. |
+| CodigoEquipo | EquipmentCode | Value Object. |
+| NombreEquipo | EquipmentName | Value Object. |
+| EstadoEquipo | EquipmentStatus | Enum. |
 
 Los nombres de repositorios deberan seguir el formato `NombreAggregateRepository`, por ejemplo `UserRepository`, `AcademicPeriodRepository` o `BaseScheduleRepository`.
 

@@ -94,6 +94,11 @@ public class LaboratoryPersistenceAdapter implements LaboratoryRepository {
         return hasRelatedRecord("workstations", "laboratory_id", id);
     }
 
+    @Override
+    public boolean hasEquipment(LaboratoryId id) {
+        return hasRelatedRecord("equipment", "laboratory_id", id);
+    }
+
     private boolean hasRelatedRecord(String tableName, String columnName, LaboratoryId id) {
         if (!tableExists(tableName)) {
             return false;

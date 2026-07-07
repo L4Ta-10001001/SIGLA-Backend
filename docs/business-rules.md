@@ -68,8 +68,11 @@ Este documento define las reglas de negocio principales del Sistema Integral de 
 - RN-031A. El codigo de cada puesto de trabajo debera ser unico dentro del sistema.
 - RN-031B. No podran existir dos puestos de trabajo con la misma fila y columna dentro de un mismo laboratorio.
 - RN-032. Un equipo podra estar asociado como maximo a un unico puesto de trabajo.
+- RN-032A. Un puesto de trabajo podra tener como maximo un equipo asociado.
+- RN-032B. Si un equipo se asocia a un puesto de trabajo, el puesto debera pertenecer al mismo laboratorio del equipo.
+- RN-032C. Todo equipo debera pertenecer a una categoria de equipo registrada.
 - RN-033. El software instalado solo podra registrarse para equipos de computo.
-- RN-034. Los equipos deberan mantener un estado operativo valido: `OPERATIVO`, `EN_MANTENIMIENTO` o `FUERA_DE_SERVICIO`.
+- RN-034. Los equipos deberan mantener un estado operativo valido: `ACTIVE`, `INACTIVE`, `DAMAGED` o `UNDER_MAINTENANCE`.
 - RN-035. No podra eliminarse un laboratorio que posea puestos o equipos registrados.
 - RN-036. Toda incidencia debera estar asociada al menos a un laboratorio, equipo o puesto de trabajo.
 - RN-037. Toda incidencia debera registrar prioridad: `BAJA`, `MEDIA`, `ALTA` o `CRITICA`.

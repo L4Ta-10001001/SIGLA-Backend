@@ -1,6 +1,6 @@
 # Requerimientos Funcionales SIGLA
 
-Este documento define los requerimientos funcionales del Sistema Integral de Gestion de Laboratorios Academicos (SIGLA). Los requerimientos RF-001 a RF-047 corresponden al MVP. Los requerimientos RF-F001 a RF-F007 quedan definidos para fases futuras.
+Este documento define los requerimientos funcionales del Sistema Integral de Gestion de Laboratorios Academicos (SIGLA). Los requerimientos RF-001 a RF-065 corresponden a funcionalidades implementadas o priorizadas. Los requerimientos RF-F003 a RF-F007 quedan definidos para fases futuras.
 
 ## Login y Logout
 
@@ -52,7 +52,7 @@ Este documento define los requerimientos funcionales del Sistema Integral de Ges
 ## Gestion de Sesiones
 
 - RF-036. Generar Sesiones Automaticamente: el sistema debe generar automaticamente sesiones academicas a partir de los horarios base definidos para un periodo academico, evitando duplicar sesiones ya generadas para el mismo horario base y fecha.
-- RF-050. Generar Sesiones desde Horarios Base Seleccionados: el sistema debe permitir generar sesiones automaticamente a partir de una lista de horarios base pertenecientes a un periodo academico.
+- RF-036A. Generar Sesiones desde Horarios Base Seleccionados: el sistema debe permitir generar sesiones automaticamente a partir de una lista de horarios base pertenecientes a un periodo academico.
 - RF-037. Registrar Sesion Manual: el sistema debe permitir registrar sesiones de forma manual.
 - RF-038. Consultar Sesiones: el sistema debe permitir consultar sesiones programadas.
 - RF-039. Actualizar Sesion: el sistema debe permitir modificar informacion de sesiones.
@@ -83,16 +83,28 @@ Este documento define los requerimientos funcionales del Sistema Integral de Ges
 - RF-047. Visualizar Ocupacion de Laboratorios: el sistema debe calcular y mostrar el porcentaje de ocupacion de cada laboratorio utilizando la capacidad maxima registrada y la cantidad de estudiantes asistentes de la sesion en curso.
 - RF-048. Gestionar Cantidad de Estudiantes en Horarios Base: el sistema debe permitir registrar la cantidad de estudiantes registrados en un horario base para replicarla en las sesiones generadas automaticamente.
 - RF-049. Gestionar Asistencia de Estudiantes por Sesion: el sistema debe permitir modificar la cantidad de estudiantes asistentes en cada sesion sin modificar la cantidad planificada de estudiantes registrados.
+
+## Gestion de Inventario
+
 - RF-050. Registrar Puesto de Trabajo: el sistema debe permitir registrar puestos de trabajo asociados a un laboratorio.
 - RF-051. Consultar Puestos de Trabajo: el sistema debe permitir consultar puestos de trabajo registrados.
 - RF-052. Actualizar Puesto de Trabajo: el sistema debe permitir modificar la informacion de puestos de trabajo.
 - RF-053. Cambiar Estado de Puesto de Trabajo: el sistema debe permitir actualizar el estado de un puesto de trabajo.
 - RF-054. Eliminar Puesto de Trabajo: el sistema debe permitir eliminar puestos de trabajo registrados.
 - RF-055. Consultar Puestos por Laboratorio: el sistema debe permitir consultar los puestos de trabajo pertenecientes a un laboratorio.
+- RF-056. Registrar Categoria de Equipo: el sistema debe permitir registrar categorias de equipo indicando nombre y descripcion.
+- RF-057. Consultar Categorias de Equipo: el sistema debe permitir consultar categorias de equipo registradas.
+- RF-058. Actualizar Categoria de Equipo: el sistema debe permitir modificar categorias de equipo.
+- RF-059. Eliminar Categoria de Equipo: el sistema debe permitir eliminar categorias que no tengan equipos asociados.
+- RF-060. Registrar Equipo: el sistema debe permitir registrar equipos asociados a un laboratorio, una categoria y opcionalmente a un puesto de trabajo.
+- RF-061. Consultar Equipos: el sistema debe permitir consultar equipos registrados.
+- RF-062. Actualizar Equipo: el sistema debe permitir modificar la informacion de equipos.
+- RF-063. Cambiar Estado de Equipo: el sistema debe permitir actualizar el estado operativo de un equipo.
+- RF-064. Eliminar Equipo: el sistema debe permitir eliminar equipos registrados.
+- RF-065. Consultar Equipos por Laboratorio o Puesto: el sistema debe permitir consultar equipos por laboratorio o por puesto de trabajo.
 
 ## Evolucion Futura
 
-- RF-F001. Gestion de Equipos: administracion de equipos asociados a laboratorios.
 - RF-F003. Gestion de Inventario: control de activos tecnologicos.
 - RF-F004. Gestion de Incidencias: registro y seguimiento de incidencias y solicitudes.
 - RF-F005. Dashboard Avanzado: visualizacion avanzada con indicadores historicos y monitoreo ampliado.

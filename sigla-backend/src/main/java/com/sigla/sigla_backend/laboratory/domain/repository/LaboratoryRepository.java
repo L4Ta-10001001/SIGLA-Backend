@@ -22,4 +22,5 @@ public interface LaboratoryRepository {
     boolean existsByCode(LaboratoryCode code);
     boolean hasSchedulesOrSessions(LaboratoryId id);
     boolean hasWorkstations(LaboratoryId id);
+    boolean hasEquipment(LaboratoryId id);
 }
