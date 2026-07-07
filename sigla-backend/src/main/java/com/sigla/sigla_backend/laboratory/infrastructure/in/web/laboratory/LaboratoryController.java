@@ -3,7 +3,6 @@ package com.sigla.sigla_backend.laboratory.infrastructure.in.web.laboratory;
 import com.sigla.sigla_backend.laboratory.application.dto.LaboratoryResponse;
 import com.sigla.sigla_backend.laboratory.application.usecase.*;
 import com.sigla.sigla_backend.laboratory.domain.model.LaboratoryStatus;
-import com.sigla.sigla_backend.laboratory.domain.model.LaboratoryType;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -55,9 +54,9 @@ public class LaboratoryController {
     @GetMapping
     public ResponseEntity<List<LaboratoryResponse>> list(
             @RequestParam(required = false) LaboratoryStatus status,
-            @RequestParam(required = false) LaboratoryType type,
+            @RequestParam(required = false) UUID categoryId,
             @RequestParam(required = false) UUID facultyId) {
-        return ResponseEntity.ok(listUseCase.execute(status, type, facultyId));
+        return ResponseEntity.ok(listUseCase.execute(status, categoryId, facultyId));
     }
 
     @PutMapping("/{id}")

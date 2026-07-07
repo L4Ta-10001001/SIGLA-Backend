@@ -2,10 +2,10 @@ package com.sigla.sigla_backend.laboratory.infrastructure.out.persistence.labora
 
 import com.sigla.sigla_backend.laboratory.domain.model.Laboratory;
 import com.sigla.sigla_backend.laboratory.domain.model.LaboratoryStatus;
-import com.sigla.sigla_backend.laboratory.domain.model.LaboratoryType;
 import com.sigla.sigla_backend.laboratory.domain.repository.LaboratoryRepository;
 import com.sigla.sigla_backend.laboratory.domain.valueobject.LaboratoryCode;
 import com.sigla.sigla_backend.laboratory.domain.valueobject.FacultyId;
+import com.sigla.sigla_backend.laboratory.domain.valueobject.LaboratoryCategoryId;
 import com.sigla.sigla_backend.laboratory.domain.valueobject.LaboratoryId;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
@@ -57,15 +57,15 @@ public class LaboratoryPersistenceAdapter implements LaboratoryRepository {
     }
 
     @Override
-    public List<Laboratory> findByStatus(LaboratoryStatus status) {
-        return jpaRepository.findByStatus(status).stream()
+    public List<Laboratory> findByCategoryId(LaboratoryCategoryId categoryId) {
+        return jpaRepository.findByCategoryId(categoryId.value()).stream()
                 .map(LaboratoryPersistenceMapper::toDomain)
                 .toList();
     }
 
     @Override
-    public List<Laboratory> findByType(LaboratoryType type) {
-        return jpaRepository.findByType(type).stream()
+    public List<Laboratory> findByStatus(LaboratoryStatus status) {
+        return jpaRepository.findByStatus(status).stream()
                 .map(LaboratoryPersistenceMapper::toDomain)
                 .toList();
     }

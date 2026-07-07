@@ -203,13 +203,15 @@ Relaciones:
 
 Representa un espacio fisico utilizado para actividades academicas.
 
+La clasificacion del laboratorio se modela mediante una categoria extensible para soportar laboratorios de distintas facultades y especialidades sin modificar el codigo fuente.
+
 | Atributo | Descripcion |
 | --- | --- |
 | id | Identificador unico del laboratorio. |
 | facultadId | Referencia a la facultad responsable del laboratorio. |
+| categoriaId | Referencia a la categoria del laboratorio. |
 | codigo | Codigo unico del laboratorio. |
 | nombre | Nombre del laboratorio. |
-| tipo | Tipo de laboratorio: COMPUTO, REDES, INDUSTRIAL, TEORICO u OTRO. |
 | capacidadMaxima | Numero maximo de estudiantes permitido. |
 | estado | Estado del laboratorio: ACTIVO, EN_MANTENIMIENTO o CERRADO. |
 | createdAt | Fecha de creacion. |
@@ -220,6 +222,7 @@ Relaciones:
 | Relacion | Descripcion |
 | --- | --- |
 | Laboratorio N:1 Facultad | Un laboratorio pertenece administrativamente a una facultad. |
+| Laboratorio N:1 Categoria de Laboratorio | Un laboratorio pertenece a una categoria extensible. |
 | Laboratorio 1:N HorarioBase | Un laboratorio puede estar asociado a varios horarios base. |
 | Laboratorio 1:N Sesion | Un laboratorio puede estar asociado a varias sesiones. |
 | Laboratorio 1:N Puesto | Un laboratorio puede contener varios puestos de trabajo. |

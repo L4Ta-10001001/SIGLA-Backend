@@ -230,7 +230,7 @@ El modulo Laboratory gestiona los espacios fisicos utilizados para el desarrollo
 | Laboratorio | Espacio fisico donde se desarrollan sesiones academicas. |
 | Facultad Responsable | Facultad que administra o tiene responsabilidad institucional sobre un laboratorio. |
 | Codigo de Laboratorio | Identificador unico asignado a cada laboratorio. |
-| Tipo de Laboratorio | Clasificacion del laboratorio segun su finalidad academica. |
+| Categoria de Laboratorio | Clasificacion extensible del laboratorio segun su finalidad academica o especialidad. |
 | Laboratorio de Computo | Laboratorio equipado con equipos informaticos. |
 | Laboratorio de Redes | Laboratorio destinado a practicas de redes y telecomunicaciones. |
 | Laboratorio Industrial | Espacio destinado a practicas tecnicas o industriales. |

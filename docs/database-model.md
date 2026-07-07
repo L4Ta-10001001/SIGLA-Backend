@@ -414,15 +414,25 @@ Restriccion adicional:
 
 ## 8. Modelo de Laboratorios
 
+### Entidad Categoria_Laboratorio
+
+| Campo | Tipo | Restriccion |
+| --- | --- | --- |
+| id | UUID | PK |
+| nombre | VARCHAR | UNIQUE, NOT NULL |
+| descripcion | VARCHAR | NOT NULL |
+| created_at | TIMESTAMP | NOT NULL |
+| updated_at | TIMESTAMP | NOT NULL |
+
 ### Entidad Laboratorio
 
 | Campo | Tipo | Restriccion |
 | --- | --- | --- |
 | id | UUID | PK |
 | facultad_id | UUID | FK a Facultad, NOT NULL |
+| categoria_id | UUID | FK a Categoria_Laboratorio, NOT NULL |
 | codigo | VARCHAR | UNIQUE, NOT NULL |
 | nombre | VARCHAR | NOT NULL |
-| tipo | ENUM / VARCHAR | COMPUTO, REDES, INDUSTRIAL, TEORICO, OTRO |
 | capacidad_maxima | INTEGER | NOT NULL, mayor que 0 |
 | estado | ENUM / VARCHAR | ACTIVO, EN_MANTENIMIENTO, CERRADO |
 | created_at | TIMESTAMP | NOT NULL |

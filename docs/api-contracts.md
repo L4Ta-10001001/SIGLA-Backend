@@ -270,15 +270,44 @@ Los controladores devuelven una estructura de error equivalente a:
 
 ## 10. Laboratory - Laboratorios
 
+### LaboratoryCategoryResponse
+
+```json
+{
+  "id": "uuid",
+  "name": "string",
+  "description": "string",
+  "createdAt": "timestamp",
+  "updatedAt": "timestamp"
+}
+```
+
+| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
+| --- | --- | --- | --- | --- |
+| POST | `/api/v1/laboratory-categories` | Crea una categoria de laboratorio. | `CreateLaboratoryCategoryRequest` | `201 Created` + `LaboratoryCategoryResponse` |
+| GET | `/api/v1/laboratory-categories` | Lista categorias de laboratorio. | No requiere body. | `200 OK` + `LaboratoryCategoryResponse[]` |
+| GET | `/api/v1/laboratory-categories/{id}` | Obtiene una categoria por id. | Path: `id` UUID. | `200 OK` + `LaboratoryCategoryResponse` |
+| PUT | `/api/v1/laboratory-categories/{id}` | Actualiza una categoria. | Path: `id` UUID + `UpdateLaboratoryCategoryRequest` | `200 OK` + `LaboratoryCategoryResponse` |
+| DELETE | `/api/v1/laboratory-categories/{id}` | Elimina una categoria. | Path: `id` UUID. | `200 OK` + `"Categoria de laboratorio eliminada correctamente"` |
+
+### CreateLaboratoryCategoryRequest / UpdateLaboratoryCategoryRequest
+
+```json
+{
+  "name": "string",
+  "description": "string"
+}
+```
+
 ### LaboratoryResponse
 
 ```json
 {
   "id": "uuid",
   "facultyId": "uuid",
+  "categoryId": "uuid",
   "code": "string",
   "name": "string",
-  "type": "COMPUTING | NETWORKS | INDUSTRIAL | THEORETICAL | OTHER",
   "capacity": 30,
   "status": "ACTIVE | UNDER_MAINTENANCE | CLOSED",
   "createdAt": "timestamp",
@@ -289,7 +318,7 @@ Los controladores devuelven una estructura de error equivalente a:
 | Metodo | Endpoint | Descripcion | Entrada | Respuesta |
 | --- | --- | --- | --- | --- |
 | POST | `/api/v1/laboratories` | Crea un laboratorio. | `CreateLaboratoryRequest` | `201 Created` + `LaboratoryResponse` |
-| GET | `/api/v1/laboratories` | Lista laboratorios. | Query opcional: `status`, `type`, `facultyId`. | `200 OK` + `LaboratoryResponse[]` |
+| GET | `/api/v1/laboratories` | Lista laboratorios. | Query opcional: `status`, `categoryId`, `facultyId`. | `200 OK` + `LaboratoryResponse[]` |
 | GET | `/api/v1/laboratories/{id}` | Obtiene un laboratorio por id. | Path: `id` UUID. | `200 OK` + `LaboratoryResponse` |
 | PUT | `/api/v1/laboratories/{id}` | Actualiza un laboratorio. | Path: `id` UUID + `UpdateLaboratoryRequest` | `200 OK` + `LaboratoryResponse` |
 | PATCH | `/api/v1/laboratories/{id}/status` | Actualiza el estado del laboratorio. | Path: `id` UUID + `UpdateLaboratoryStatusRequest` | `200 OK` + `LaboratoryResponse` |
@@ -300,9 +329,9 @@ Los controladores devuelven una estructura de error equivalente a:
 ```json
 {
   "facultyId": "uuid",
+  "categoryId": "uuid",
   "code": "string",
   "name": "string",
-  "type": "COMPUTING | NETWORKS | INDUSTRIAL | THEORETICAL | OTHER",
   "capacity": 30
 }
 ```

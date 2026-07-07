@@ -22,6 +22,7 @@ Este documento define las reglas de negocio principales del Sistema Integral de 
 ## Laboratorios
 
 - RN-011. El codigo de cada laboratorio debera ser unico dentro del sistema.
+- RN-011A. Todo laboratorio debera estar asociado a una categoria de laboratorio registrada.
 - RN-012. Solo los laboratorios con estado `ACTIVO` podran utilizarse para programar horarios o sesiones.
 - RN-013. La capacidad maxima del laboratorio debera ser mayor que cero.
 - RN-054. Todo laboratorio debera pertenecer administrativamente a una facultad existente.

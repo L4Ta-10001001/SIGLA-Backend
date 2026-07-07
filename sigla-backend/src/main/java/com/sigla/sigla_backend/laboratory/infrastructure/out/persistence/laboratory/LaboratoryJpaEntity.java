@@ -1,7 +1,6 @@
 package com.sigla.sigla_backend.laboratory.infrastructure.out.persistence.laboratory;
 
 import com.sigla.sigla_backend.laboratory.domain.model.LaboratoryStatus;
-import com.sigla.sigla_backend.laboratory.domain.model.LaboratoryType;
 import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.UUID;
@@ -17,15 +16,14 @@ public class LaboratoryJpaEntity {
     @Column(name = "faculty_id", nullable = false)
     private UUID facultyId;
 
+    @Column(name = "category_id", nullable = false)
+    private UUID categoryId;
+
     @Column(nullable = false, unique = true, length = 20)
     private String code;
 
     @Column(nullable = false, length = 100)
     private String name;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private LaboratoryType type;
 
     @Column(nullable = false)
     private int capacity;
@@ -42,15 +40,15 @@ public class LaboratoryJpaEntity {
 
     protected LaboratoryJpaEntity() {}
 
-    public LaboratoryJpaEntity(UUID id, UUID facultyId, String code, String name,
-                                LaboratoryType type, int capacity,
+    public LaboratoryJpaEntity(UUID id, UUID facultyId, UUID categoryId, String code, String name,
+                                int capacity,
                                 LaboratoryStatus status,
                                 Instant createdAt, Instant updatedAt) {
         this.id = id;
         this.facultyId = facultyId;
+        this.categoryId = categoryId;
         this.code = code;
         this.name = name;
-        this.type = type;
         this.capacity = capacity;
         this.status = status;
         this.createdAt = createdAt;
@@ -59,9 +57,9 @@ public class LaboratoryJpaEntity {
 
     public UUID getId()                 { return id; }
     public UUID getFacultyId()          { return facultyId; }
+    public UUID getCategoryId()         { return categoryId; }
     public String getCode()             { return code; }
     public String getName()             { return name; }
-    public LaboratoryType getType()     { return type; }
     public int getCapacity()            { return capacity; }
     public LaboratoryStatus getStatus() { return status; }
     public Instant getCreatedAt()       { return createdAt; }

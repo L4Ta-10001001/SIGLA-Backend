@@ -2,11 +2,14 @@ package com.sigla.sigla_backend.laboratory.application.usecase;
 
 import com.sigla.sigla_backend.laboratory.application.command.UpdateLaboratoryCommand;
 import com.sigla.sigla_backend.laboratory.domain.exception.FacultyNotValidException;
+import com.sigla.sigla_backend.laboratory.domain.exception.LaboratoryCategoryNotValidException;
 import com.sigla.sigla_backend.laboratory.domain.exception.LaboratoryCodeAlreadyExistsException;
 import com.sigla.sigla_backend.laboratory.domain.exception.LaboratoryNotFoundException;
+import com.sigla.sigla_backend.laboratory.domain.repository.LaboratoryCategoryRepository;
 import com.sigla.sigla_backend.laboratory.domain.repository.LaboratoryRepository;
 import com.sigla.sigla_backend.laboratory.domain.service.FacultyChecker;
 import com.sigla.sigla_backend.laboratory.domain.valueobject.FacultyId;
+import com.sigla.sigla_backend.laboratory.domain.valueobject.LaboratoryCategoryId;
 import com.sigla.sigla_backend.laboratory.domain.valueobject.LaboratoryCode;
 import com.sigla.sigla_backend.laboratory.domain.valueobject.LaboratoryId;
 import org.springframework.stereotype.Service;
@@ -17,10 +20,14 @@ import com.sigla.sigla_backend.laboratory.application.dto.LaboratoryResponse;
 public class UpdateLaboratoryUseCase {
 
     private final LaboratoryRepository repository;
+    private final LaboratoryCategoryRepository categoryRepository;
     private final FacultyChecker facultyChecker;
 
-    public UpdateLaboratoryUseCase(LaboratoryRepository repository, FacultyChecker facultyChecker) {
+    public UpdateLaboratoryUseCase(LaboratoryRepository repository,
+                                   LaboratoryCategoryRepository categoryRepository,
+                                   FacultyChecker facultyChecker) {
         this.repository = repository;
+        this.categoryRepository = categoryRepository;
         this.facultyChecker = facultyChecker;
     }
 
@@ -39,7 +46,12 @@ public class UpdateLaboratoryUseCase {
             throw new FacultyNotValidException(command.facultyId());
         }
 
-        laboratory.update(facultyId, command.code(), command.name(), command.type(), command.capacity());
+        var categoryId = LaboratoryCategoryId.of(command.categoryId());
+        if (categoryRepository.findById(categoryId).isEmpty()) {
+            throw new LaboratoryCategoryNotValidException(command.categoryId());
+        }
+
+        laboratory.update(facultyId, categoryId, command.code(), command.name(), command.capacity());
         return LaboratoryResponse.from(repository.save(laboratory));
     }
 }

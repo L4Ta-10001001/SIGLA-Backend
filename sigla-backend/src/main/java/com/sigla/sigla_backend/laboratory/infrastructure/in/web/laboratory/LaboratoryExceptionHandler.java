@@ -1,6 +1,7 @@
 package com.sigla.sigla_backend.laboratory.infrastructure.in.web.laboratory;
 
 import com.sigla.sigla_backend.laboratory.domain.exception.FacultyNotValidException;
+import com.sigla.sigla_backend.laboratory.domain.exception.LaboratoryCategoryNotValidException;
 import com.sigla.sigla_backend.laboratory.domain.exception.LaboratoryCodeAlreadyExistsException;
 import com.sigla.sigla_backend.laboratory.domain.exception.LaboratoryHasEquipmentException;
 import com.sigla.sigla_backend.laboratory.domain.exception.LaboratoryHasSchedulesException;
@@ -45,6 +46,11 @@ public class LaboratoryExceptionHandler {
 
     @ExceptionHandler(FacultyNotValidException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidFaculty(FacultyNotValidException exception) {
+        return build(HttpStatus.BAD_REQUEST, exception.getMessage(), List.of());
+    }
+
+    @ExceptionHandler(LaboratoryCategoryNotValidException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidCategory(LaboratoryCategoryNotValidException exception) {
         return build(HttpStatus.BAD_REQUEST, exception.getMessage(), List.of());
     }
 
