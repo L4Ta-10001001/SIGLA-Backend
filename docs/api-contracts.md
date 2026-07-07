@@ -525,6 +525,7 @@ Los controladores devuelven una estructura de error equivalente a:
   "id": "uuid",
   "name": "string",
   "description": "string",
+  "type": "COMPUTER | NETWORK_DEVICE | PERIPHERAL | INDUSTRIAL_MACHINERY | MEDICAL_DEVICE | OTHER",
   "createdAt": "timestamp",
   "updatedAt": "timestamp"
 }
@@ -543,7 +544,8 @@ Los controladores devuelven una estructura de error equivalente a:
 ```json
 {
   "name": "string",
-  "description": "string"
+  "description": "string",
+  "type": "COMPUTER | NETWORK_DEVICE | PERIPHERAL | INDUSTRIAL_MACHINERY | MEDICAL_DEVICE | OTHER"
 }
 ```
 
@@ -591,5 +593,39 @@ Los controladores devuelven una estructura de error equivalente a:
 ```json
 {
   "status": "ACTIVE | INACTIVE | DAMAGED | UNDER_MAINTENANCE"
+}
+```
+
+## 15. Inventory - Software Instalado
+
+### InstalledSoftwareResponse
+
+```json
+{
+  "id": "uuid",
+  "equipmentId": "uuid",
+  "name": "string",
+  "version": "string",
+  "createdAt": "timestamp",
+  "updatedAt": "timestamp"
+}
+```
+
+| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
+| --- | --- | --- | --- | --- |
+| POST | `/api/v1/installed-software` | Registra software instalado en un equipo de categoria `COMPUTER`. | `CreateInstalledSoftwareRequest` | `201 Created` + `InstalledSoftwareResponse` |
+| GET | `/api/v1/installed-software` | Lista el software instalado registrado. | No requiere body. | `200 OK` + `InstalledSoftwareResponse[]` |
+| GET | `/api/v1/installed-software/{id}` | Obtiene un registro de software instalado por id. | Path: `id` UUID. | `200 OK` + `InstalledSoftwareResponse` |
+| GET | `/api/v1/equipment/{equipmentId}/installed-software` | Lista el software instalado de un equipo especifico. | Path: `equipmentId` UUID. | `200 OK` + `InstalledSoftwareResponse[]` |
+| PUT | `/api/v1/installed-software/{id}` | Actualiza un registro de software instalado. | Path: `id` UUID + `UpdateInstalledSoftwareRequest` | `200 OK` + `InstalledSoftwareResponse` |
+| DELETE | `/api/v1/installed-software/{id}` | Elimina un registro de software instalado. | Path: `id` UUID. | `200 OK` + `"Software instalado eliminado correctamente"` |
+
+### CreateInstalledSoftwareRequest / UpdateInstalledSoftwareRequest
+
+```json
+{
+  "equipmentId": "uuid",
+  "name": "string",
+  "version": "string"
 }
 ```

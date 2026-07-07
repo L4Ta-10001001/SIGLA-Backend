@@ -334,6 +334,7 @@ Ejemplos: computadora, dispositivo de red, maquinaria pesada, equipo odontologic
 | id | id | Identificador unico. |
 | nombre | name | Nombre de la categoria. |
 | descripcion | description | Descripcion de la categoria. |
+| tipo | type | COMPUTER, NETWORK_DEVICE, PERIPHERAL, INDUSTRIAL_MACHINERY, MEDICAL_DEVICE u OTHER. |
 | createdAt | createdAt | Fecha de creacion. |
 | updatedAt | updatedAt | Fecha de actualizacion. |
 
@@ -363,22 +364,30 @@ Relaciones:
 | Equipo N:1 Categoria de Equipo | Todo equipo pertenece a una categoria. |
 | Equipo 0..1:1 Puesto | Un equipo puede estar asociado opcionalmente a un unico puesto de trabajo. |
 
+### 10.4 Software Instalado (`InstalledSoftware`)
+
+Representa el software disponible en un equipo cuya categoria sea de tipo `COMPUTER`.
+
+| Atributo | Traduccion tecnica | Descripcion |
+| --- | --- | --- |
+| id | id | Identificador unico. |
+| equipoId | equipmentId | Referencia al equipo. |
+| nombre | name | Nombre del software. |
+| version | version | Version instalada. |
+| createdAt | createdAt | Fecha de creacion. |
+| updatedAt | updatedAt | Fecha de actualizacion. |
+
+Relaciones:
+
+| Relacion | Descripcion |
+| --- | --- |
+| Software Instalado N:1 Equipo | Todo software instalado pertenece a un unico equipo, y solo puede registrarse si la categoria del equipo es de tipo COMPUTER. |
+
 ## 11. Entidades Futuras
 
 Las siguientes entidades forman parte de la vision futura del sistema.
 
-### 11.1 SoftwareInstalado
-
-Representa el software disponible en un equipo de computo.
-
-| Atributo | Descripcion |
-| --- | --- |
-| id | Identificador unico. |
-| nombre | Nombre del software. |
-| version | Version instalada. |
-| equipoId | Referencia al equipo. |
-
-### 11.2 Incidencia
+### 11.1 Incidencia
 
 Representa un problema o solicitud relacionada con un laboratorio, equipo o puesto.
 
@@ -397,7 +406,7 @@ Representa un problema o solicitud relacionada con un laboratorio, equipo o pues
 | equipoId | Referencia opcional al equipo. |
 | puestoId | Referencia opcional al puesto. |
 
-### 11.3 RecomendacionLaboratorio
+### 11.2 RecomendacionLaboratorio
 
 Representa una recomendacion generada para optimizar el uso de laboratorios.
 
@@ -410,7 +419,7 @@ Representa una recomendacion generada para optimizar el uso de laboratorios.
 | motivo | Justificacion de la recomendacion. |
 | estado | PENDIENTE, ACEPTADA o RECHAZADA. |
 
-### 11.4 AnalisisOcupacion
+### 11.3 AnalisisOcupacion
 
 Representa un analisis calculado sobre el uso de los laboratorios.
 
@@ -421,7 +430,7 @@ Representa un analisis calculado sobre el uso de los laboratorios.
 | porcentajeOcupacion | Porcentaje de ocupacion. |
 | tipoAnalisis | DIARIO, SEMANAL o MENSUAL. |
 
-### 11.5 ConsultaIA
+### 11.4 ConsultaIA
 
 Representa una consulta realizada al asistente inteligente.
 
@@ -442,13 +451,12 @@ Representa una consulta realizada al asistente inteligente.
 | Gestion de Laboratorios | Laboratorio |
 | Gestion de Horarios | HorarioBase |
 | Gestion de Sesiones | Sesion |
-| Gestion de Inventario | Puesto, Categoria de Equipo, Equipo |
+| Gestion de Inventario | Puesto, Categoria de Equipo, Equipo, SoftwareInstalado |
 
 ## 13. Resumen de Entidades Futuras
 
 | Area | Entidades |
 | --- | --- |
-| Inventario | SoftwareInstalado |
 | Incidencias | Incidencia |
 | Inteligencia Artificial | RecomendacionLaboratorio, AnalisisOcupacion |
 | MCP | ConsultaIA |

@@ -12,50 +12,57 @@ public class EquipmentCategory {
     private final EquipmentCategoryId id;
     private EquipmentCategoryName name;
     private EquipmentCategoryDescription description;
+    private EquipmentCategoryType type;
     private final DomainTimestamp createdAt;
     private DomainTimestamp updatedAt;
 
     private EquipmentCategory(EquipmentCategoryId id, EquipmentCategoryName name,
-                              EquipmentCategoryDescription description,
+                              EquipmentCategoryDescription description, EquipmentCategoryType type,
                               DomainTimestamp createdAt, DomainTimestamp updatedAt) {
         this.id = Objects.requireNonNull(id, "El identificador de la categoria de equipo es obligatorio");
         this.name = Objects.requireNonNull(name, "El nombre de la categoria de equipo es obligatorio");
         this.description = Objects.requireNonNull(description, "La descripcion de la categoria de equipo es obligatoria");
+        this.type = Objects.requireNonNull(type, "El tipo de la categoria de equipo es obligatorio");
         this.createdAt = Objects.requireNonNull(createdAt, "La fecha de creacion de la categoria de equipo es obligatoria");
         this.updatedAt = Objects.requireNonNull(updatedAt, "La fecha de actualizacion de la categoria de equipo es obligatoria");
     }
 
-    public static EquipmentCategory create(String name, String description) {
+    public static EquipmentCategory create(String name, String description, EquipmentCategoryType type) {
         var now = DomainTimestamp.now();
         return new EquipmentCategory(
                 EquipmentCategoryId.generate(),
                 new EquipmentCategoryName(name),
                 new EquipmentCategoryDescription(description),
+                type,
                 now,
                 now
         );
     }
 
     public static EquipmentCategory restore(EquipmentCategoryId id, String name, String description,
+                                            EquipmentCategoryType type,
                                             DomainTimestamp createdAt, DomainTimestamp updatedAt) {
         return new EquipmentCategory(
                 id,
                 new EquipmentCategoryName(name),
                 new EquipmentCategoryDescription(description),
+                type,
                 createdAt,
                 updatedAt
         );
     }
 
-    public void update(String name, String description) {
+    public void update(String name, String description, EquipmentCategoryType type) {
         this.name = new EquipmentCategoryName(name);
         this.description = new EquipmentCategoryDescription(description);
+        this.type = Objects.requireNonNull(type, "El tipo de la categoria de equipo es obligatorio");
         this.updatedAt = DomainTimestamp.now();
     }
 
     public EquipmentCategoryId id() { return id; }
     public EquipmentCategoryName name() { return name; }
     public EquipmentCategoryDescription description() { return description; }
+    public EquipmentCategoryType type() { return type; }
     public DomainTimestamp createdAt() { return createdAt; }
     public DomainTimestamp updatedAt() { return updatedAt; }
 }

@@ -52,6 +52,20 @@ Este documento define las reglas de negocio principales del Sistema Integral de 
 - RN-024. Cuando un laboratorio no tenga una sesion `EN_CURSO`, el dashboard debera mostrarlo como libre.
 - RN-025. Los indicadores del dashboard se calcularan bajo demanda durante el MVP.
 
+## Inventario
+
+- RN-031. Todo puesto de trabajo debera pertenecer a un unico laboratorio.
+- RN-031A. El codigo de cada puesto de trabajo debera ser unico dentro del sistema.
+- RN-031B. No podran existir dos puestos de trabajo con la misma fila y columna dentro de un mismo laboratorio.
+- RN-032. Un equipo podra estar asociado como maximo a un unico puesto de trabajo.
+- RN-032A. Un puesto de trabajo podra tener como maximo un equipo asociado.
+- RN-032B. Si un equipo se asocia a un puesto de trabajo, el puesto debera pertenecer al mismo laboratorio del equipo.
+- RN-032C. Todo equipo debera pertenecer a una categoria de equipo registrada.
+- RN-032D. Toda categoria de equipo debera clasificarse con un tipo valido: `COMPUTER`, `NETWORK_DEVICE`, `PERIPHERAL`, `INDUSTRIAL_MACHINERY`, `MEDICAL_DEVICE` u `OTHER`.
+- RN-033. El software instalado solo podra registrarse para equipos cuya categoria sea de tipo `COMPUTER`.
+- RN-034. Los equipos deberan mantener un estado operativo valido: `ACTIVE`, `INACTIVE`, `DAMAGED` o `UNDER_MAINTENANCE`.
+- RN-035. No podra eliminarse un laboratorio que posea puestos o equipos registrados.
+
 ## Integridad
 
 - RN-026. Las relaciones entre entidades deberan mantenerse mediante claves foraneas para evitar registros huerfanos.
@@ -65,16 +79,6 @@ Este documento define las reglas de negocio principales del Sistema Integral de 
 
 ## Reglas Futuras
 
-- RN-031. Todo puesto de trabajo debera pertenecer a un unico laboratorio.
-- RN-031A. El codigo de cada puesto de trabajo debera ser unico dentro del sistema.
-- RN-031B. No podran existir dos puestos de trabajo con la misma fila y columna dentro de un mismo laboratorio.
-- RN-032. Un equipo podra estar asociado como maximo a un unico puesto de trabajo.
-- RN-032A. Un puesto de trabajo podra tener como maximo un equipo asociado.
-- RN-032B. Si un equipo se asocia a un puesto de trabajo, el puesto debera pertenecer al mismo laboratorio del equipo.
-- RN-032C. Todo equipo debera pertenecer a una categoria de equipo registrada.
-- RN-033. El software instalado solo podra registrarse para equipos de computo.
-- RN-034. Los equipos deberan mantener un estado operativo valido: `ACTIVE`, `INACTIVE`, `DAMAGED` o `UNDER_MAINTENANCE`.
-- RN-035. No podra eliminarse un laboratorio que posea puestos o equipos registrados.
 - RN-036. Toda incidencia debera estar asociada al menos a un laboratorio, equipo o puesto de trabajo.
 - RN-037. Toda incidencia debera registrar prioridad: `BAJA`, `MEDIA`, `ALTA` o `CRITICA`.
 - RN-038. Toda incidencia debera mantener estado: `ABIERTA`, `EN_PROCESO`, `RESUELTA` o `CERRADA`.

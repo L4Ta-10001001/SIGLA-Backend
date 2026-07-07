@@ -13,6 +13,7 @@ public final class EquipmentCategoryPersistenceMapper {
                 category.id().value(),
                 category.name().value(),
                 category.description().value(),
+                category.type(),
                 category.createdAt().value(),
                 category.updatedAt().value()
         );
@@ -23,6 +24,7 @@ public final class EquipmentCategoryPersistenceMapper {
                 EquipmentCategoryId.of(entity.getId()),
                 entity.getName(),
                 entity.getDescription(),
+                entity.getType(),
                 DomainTimestamp.from(entity.getCreatedAt()),
                 DomainTimestamp.from(entity.getUpdatedAt())
         );
