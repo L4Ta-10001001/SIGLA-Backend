@@ -6,6 +6,7 @@ Este documento define los requerimientos funcionales del Sistema Integral de Ges
 
 - RF-001. Autenticacion de Usuarios: el sistema debe permitir que un usuario administrador inicie sesion mediante usuario y contrasena.
 - RF-002. Cierre de Sesion: el sistema debe permitir al usuario administrador cerrar su sesion de manera segura.
+- RF-002A. Gestionar Imagen de Usuario: el sistema debe permitir cargar, consultar y eliminar una imagen opcional por usuario.
 
 ## Gestion Academica
 
@@ -39,6 +40,7 @@ Este documento define los requerimientos funcionales del Sistema Integral de Ges
 - RF-027. Eliminar Laboratorio: el sistema debe impedir eliminar laboratorios que posean horarios o sesiones asociadas.
 - RF-028. Filtrar Laboratorios: el sistema debe permitir filtrar laboratorios por categoria, estado, facultad, nombre o codigo.
 - RF-029. Validar Disponibilidad de Laboratorio: el sistema debe impedir asignar laboratorios que no se encuentren en estado `ACTIVO`.
+- RF-029A. Gestionar Imagenes de Laboratorio: el sistema debe permitir cargar, consultar y eliminar hasta tres imagenes opcionales por laboratorio.
 
 ## Gestion de Horarios
 
@@ -121,6 +123,8 @@ Este documento define los requerimientos funcionales del Sistema Integral de Ges
 - RF-079. Actualizar Incidencia: el sistema debe permitir modificar la informacion de una incidencia.
 - RF-080. Cambiar Estado de Incidencia: el sistema debe permitir actualizar el estado de una incidencia siguiendo la secuencia `ABIERTA -> EN_PROCESO -> RESUELTA -> CERRADA`, exigiendo una solucion registrada para marcarla como resuelta.
 - RF-081. Validar Asociacion de Incidencia: el sistema debe impedir asociar a una incidencia un equipo o puesto de trabajo que no pertenezca al laboratorio indicado.
+- RF-082. Gestionar Imagenes de Incidencia: el sistema debe permitir cargar, consultar y eliminar hasta tres imagenes opcionales por incidencia.
+- RF-083. Validar Imagenes: el sistema debe permitir cargar imagenes en formato `jpg`, `jpeg`, `png` o `webp`, con un tamano maximo de 5 MB por imagen.
 
 ## Evolucion Futura
 

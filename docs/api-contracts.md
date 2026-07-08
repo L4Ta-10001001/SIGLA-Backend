@@ -64,6 +64,24 @@ Los controladores devuelven una estructura de error equivalente a:
 | PATCH  | `/api/v1/users/{id}/enable`  | Habilita un usuario.                | Path: `id` UUID.                          | `200 OK` + `UserResponse`                      |
 | PATCH  | `/api/v1/users/{id}/disable` | Deshabilita un usuario.             | Path: `id` UUID.                          | `200 OK` + `UserResponse`                      |
 | DELETE | `/api/v1/users/{id}`         | Elimina un usuario.                 | Path: `id` UUID.                          | `200 OK` + `"Usuario eliminado correctamente"` |
+| POST   | `/api/v1/users/{id}/image`   | Carga o reemplaza la imagen del usuario. | Path: `id` UUID + multipart `file`.   | `200 OK` + `UserImageResponse`                 |
+| GET    | `/api/v1/users/{id}/image`   | Obtiene la metadata de la imagen del usuario. | Path: `id` UUID.                  | `200 OK` + `UserImageResponse`                 |
+| DELETE | `/api/v1/users/{id}/image`   | Elimina la imagen del usuario.      | Path: `id` UUID.                          | `200 OK` + `"Imagen de usuario eliminada correctamente"` |
+
+### UserImageResponse
+
+```json
+{
+  "id": "uuid",
+  "userId": "uuid",
+  "fileName": "string",
+  "contentType": "image/jpeg | image/png | image/webp",
+  "sizeBytes": 0,
+  "storagePath": "string",
+  "publicUrl": "string",
+  "createdAt": "timestamp"
+}
+```
 
 ### CreateUserRequest
 
@@ -321,6 +339,24 @@ Los controladores devuelven una estructura de error equivalente a:
 | PUT    | `/api/v1/laboratories/{id}`        | Actualiza un laboratorio.            | Path: `id` UUID + `UpdateLaboratoryRequest`          | `200 OK` + `LaboratoryResponse`                    |
 | PATCH  | `/api/v1/laboratories/{id}/status` | Actualiza el estado del laboratorio. | Path: `id` UUID + `UpdateLaboratoryStatusRequest`    | `200 OK` + `LaboratoryResponse`                    |
 | DELETE | `/api/v1/laboratories/{id}`        | Elimina un laboratorio.              | Path: `id` UUID.                                     | `200 OK` + `"Laboratorio eliminado correctamente"` |
+| POST   | `/api/v1/laboratories/{id}/images` | Carga una imagen del laboratorio.    | Path: `id` UUID + multipart `file`.                  | `200 OK` + `LaboratoryImageResponse`               |
+| GET    | `/api/v1/laboratories/{id}/images` | Lista imagenes del laboratorio.      | Path: `id` UUID.                                     | `200 OK` + `LaboratoryImageResponse[]`             |
+| DELETE | `/api/v1/laboratories/{id}/images/{imageId}` | Elimina una imagen del laboratorio. | Path: `id` UUID + `imageId` UUID.             | `200 OK` + `"Imagen de laboratorio eliminada correctamente"` |
+
+### LaboratoryImageResponse
+
+```json
+{
+  "id": "uuid",
+  "laboratoryId": "uuid",
+  "fileName": "string",
+  "contentType": "image/jpeg | image/png | image/webp",
+  "sizeBytes": 0,
+  "storagePath": "string",
+  "publicUrl": "string",
+  "createdAt": "timestamp"
+}
+```
 
 ### CreateLaboratoryRequest / UpdateLaboratoryRequest
 
@@ -688,6 +724,24 @@ Los controladores devuelven una estructura de error equivalente a:
 | GET    | `/api/v1/laboratories/{laboratoryId}/incidents` | Lista incidencias de un laboratorio. | Path: `laboratoryId` UUID.                      | `200 OK` + `IncidentResponse[]`    |
 | PUT    | `/api/v1/incidents/{id}`                        | Actualiza una incidencia.            | Path: `id` UUID + `UpdateIncidentRequest`       | `200 OK` + `IncidentResponse`      |
 | PATCH  | `/api/v1/incidents/{id}/status`                 | Cambia el estado de una incidencia.  | Path: `id` UUID + `ChangeIncidentStatusRequest` | `200 OK` + `IncidentResponse`      |
+| POST   | `/api/v1/incidents/{id}/images`                 | Carga una imagen de evidencia de la incidencia. | Path: `id` UUID + multipart `file`.   | `200 OK` + `IncidentImageResponse` |
+| GET    | `/api/v1/incidents/{id}/images`                 | Lista imagenes de la incidencia.     | Path: `id` UUID.                                | `200 OK` + `IncidentImageResponse[]` |
+| DELETE | `/api/v1/incidents/{id}/images/{imageId}`       | Elimina una imagen de la incidencia. | Path: `id` UUID + `imageId` UUID.               | `200 OK` + `"Imagen de incidencia eliminada correctamente"` |
+
+### IncidentImageResponse
+
+```json
+{
+  "id": "uuid",
+  "incidentId": "uuid",
+  "fileName": "string",
+  "contentType": "image/jpeg | image/png | image/webp",
+  "sizeBytes": 0,
+  "storagePath": "string",
+  "publicUrl": "string",
+  "createdAt": "timestamp"
+}
+```
 
 ### CreateIncidentRequest / UpdateIncidentRequest
 

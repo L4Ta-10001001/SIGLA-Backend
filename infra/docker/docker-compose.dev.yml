@@ -31,6 +31,9 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       SIGLA_ADMIN_USERNAME: ${SIGLA_ADMIN_USERNAME}
       SIGLA_ADMIN_PASSWORD: ${SIGLA_ADMIN_PASSWORD}
+      SUPABASE_URL: ${SUPABASE_URL}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      SUPABASE_STORAGE_BUCKET: ${SUPABASE_STORAGE_BUCKET}
     ports:
       - "8080:8080"
     depends_on:
@@ -55,7 +58,7 @@ services:
       - -c
       - |
         echo "Esperando a que Flyway cree las tablas requeridas..."
-        until psql -h postgres -U ${DB_USERNAME} -d ${DB_NAME} -tAc "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('faculties', 'academic_programs', 'academic_periods', 'subjects', 'users', 'teacher_subject_assignments', 'laboratory_categories', 'laboratories', 'base_schedules', 'sessions', 'workstations', 'equipment_categories', 'equipment', 'installed_software', 'incident_types', 'incidents');" | grep -q 16; do
+        until psql -h postgres -U ${DB_USERNAME} -d ${DB_NAME} -tAc "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('faculties', 'academic_programs', 'academic_periods', 'subjects', 'users', 'teacher_subject_assignments', 'laboratory_categories', 'laboratories', 'base_schedules', 'sessions', 'workstations', 'equipment_categories', 'equipment', 'installed_software', 'incident_types', 'incidents', 'user_images', 'laboratory_images', 'incident_images');" | grep -q 19; do
           sleep 2
         done
 

@@ -630,7 +630,64 @@ Restricciones adicionales:
 | Transicion de estado | `OPEN -> IN_PROGRESS -> RESOLVED -> CLOSED`, sin saltos ni retrocesos; `solution` es obligatorio para pasar a `RESOLVED`. Se valida a nivel de aplicacion. |
 | RN-039 (diferida) | El historial de cambios de una incidencia queda pendiente para una iteracion posterior; no existe tabla de auditoria todavia. |
 
-## 13. Modelo de Inteligencia Artificial Futuro
+## 13. Modelo de Imagenes
+
+Las imagenes se almacenan en Supabase Storage. PostgreSQL conserva unicamente la metadata y la referencia publica o ruta de almacenamiento.
+
+### Entidad User_Image
+
+Tabla fisica: `user_images`.
+
+| Campo fisico | Nombre tecnico en ingles | Tipo | Restriccion |
+| --- | --- | --- | --- |
+| id | id | UUID | PK |
+| user_id | userId | UUID | FK a `users`, UNIQUE, NOT NULL |
+| file_name | fileName | VARCHAR(255) | NOT NULL |
+| content_type | contentType | VARCHAR(100) | `image/jpeg`, `image/png`, `image/webp` |
+| size_bytes | sizeBytes | BIGINT | Mayor que 0 y menor o igual a 5 MB |
+| storage_path | storagePath | VARCHAR(500) | Ruta en Supabase Storage |
+| public_url | publicUrl | VARCHAR(1000) | URL publica o firmada |
+| created_at | createdAt | TIMESTAMP | NOT NULL |
+
+### Entidad Laboratory_Image
+
+Tabla fisica: `laboratory_images`.
+
+| Campo fisico | Nombre tecnico en ingles | Tipo | Restriccion |
+| --- | --- | --- | --- |
+| id | id | UUID | PK |
+| laboratory_id | laboratoryId | UUID | FK a `laboratories`, NOT NULL |
+| file_name | fileName | VARCHAR(255) | NOT NULL |
+| content_type | contentType | VARCHAR(100) | `image/jpeg`, `image/png`, `image/webp` |
+| size_bytes | sizeBytes | BIGINT | Mayor que 0 y menor o igual a 5 MB |
+| storage_path | storagePath | VARCHAR(500) | Ruta en Supabase Storage |
+| public_url | publicUrl | VARCHAR(1000) | URL publica o firmada |
+| created_at | createdAt | TIMESTAMP | NOT NULL |
+
+### Entidad Incident_Image
+
+Tabla fisica: `incident_images`.
+
+| Campo fisico | Nombre tecnico en ingles | Tipo | Restriccion |
+| --- | --- | --- | --- |
+| id | id | UUID | PK |
+| incident_id | incidentId | UUID | FK a `incidents`, NOT NULL |
+| file_name | fileName | VARCHAR(255) | NOT NULL |
+| content_type | contentType | VARCHAR(100) | `image/jpeg`, `image/png`, `image/webp` |
+| size_bytes | sizeBytes | BIGINT | Mayor que 0 y menor o igual a 5 MB |
+| storage_path | storagePath | VARCHAR(500) | Ruta en Supabase Storage |
+| public_url | publicUrl | VARCHAR(1000) | URL publica o firmada |
+| created_at | createdAt | TIMESTAMP | NOT NULL |
+
+Restricciones adicionales:
+
+| Restriccion | Descripcion |
+| --- | --- |
+| Maximo 1 imagen de usuario | Se garantiza con `UNIQUE(user_id)`. |
+| Maximo 3 imagenes por laboratorio | Se valida en la capa de aplicacion. |
+| Maximo 3 imagenes por incidencia | Se valida en la capa de aplicacion. |
+
+## 14. Modelo de Inteligencia Artificial Futuro
 
 ### Entidad Recomendacion_Laboratorio
 
@@ -657,7 +714,7 @@ Restricciones adicionales:
 | created_at | TIMESTAMP | NOT NULL |
 | updated_at | TIMESTAMP | NOT NULL |
 
-## 14. Modelo MCP Futuro
+## 15. Modelo MCP Futuro
 
 ### Entidad Consulta_IA
 
@@ -671,7 +728,7 @@ Restricciones adicionales:
 | created_at | TIMESTAMP | NOT NULL |
 | updated_at | TIMESTAMP | NOT NULL |
 
-## 15. Restricciones de Integridad
+## 16. Restricciones de Integridad
 
 La base de datos implementa las siguientes restricciones:
 
@@ -686,9 +743,10 @@ La base de datos implementa las siguientes restricciones:
 - Validacion de horarios sin solapamientos.
 - Persistencia de auditoria mediante campos `created_at` y `updated_at`.
 - Uso de valores controlados para estados, roles y tipos.
+- Metadata de imagenes persistida en PostgreSQL y binarios almacenados externamente en Supabase Storage.
 - Separacion entre entidades implementadas y entidades futuras.
 
-## 16. Modelo de Datos Futuro
+## 17. Modelo de Datos Futuro
 
 Las siguientes entidades permanecen definidas para futuras fases del proyecto:
 
