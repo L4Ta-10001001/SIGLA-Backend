@@ -10,13 +10,16 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.sigla.sigla_backend.auth.domain.exception.UserAlreadyExistsException;
+import com.sigla.sigla_backend.auth.domain.exception.UserImageNotFoundException;
 import com.sigla.sigla_backend.auth.domain.exception.UserNotFoundException;
+import com.sigla.sigla_backend.shared.domain.media.ImageStorageException;
+import com.sigla.sigla_backend.shared.domain.media.ImageValidationException;
 
 @RestControllerAdvice(assignableTypes = UserController.class)
 public class UserExceptionHandler {
 
-    @ExceptionHandler(UserNotFoundException.class)
-    public ResponseEntity<ApiErrorResponse> handleNotFound(UserNotFoundException exception) {
+    @ExceptionHandler({UserNotFoundException.class, UserImageNotFoundException.class})
+    public ResponseEntity<ApiErrorResponse> handleNotFound(RuntimeException exception) {
         return build(HttpStatus.NOT_FOUND, exception.getMessage(), List.of());
     }
 
@@ -28,6 +31,16 @@ public class UserExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidDomainValue(IllegalArgumentException exception) {
         return build(HttpStatus.BAD_REQUEST, exception.getMessage(), List.of());
+    }
+
+    @ExceptionHandler(ImageValidationException.class)
+    public ResponseEntity<ApiErrorResponse> handleImageValidation(ImageValidationException exception) {
+        return build(HttpStatus.BAD_REQUEST, exception.getMessage(), List.of());
+    }
+
+    @ExceptionHandler(ImageStorageException.class)
+    public ResponseEntity<ApiErrorResponse> handleImageStorage(ImageStorageException exception) {
+        return build(HttpStatus.BAD_GATEWAY, exception.getMessage(), List.of());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

@@ -38,14 +38,14 @@ Para paquetes se usara minuscula en ingles. Para clases Java se usara `PascalCas
 
 | Bounded Context | Responsabilidad |
 | --- | --- |
-| `auth` | Gestiona la autenticacion, autorizacion, usuarios y roles del sistema. |
+| `auth` | Gestiona la autenticacion, autorizacion, usuarios, roles e imagen de perfil del sistema. |
 | `academic` | Gestiona la estructura academica institucional, incluyendo facultades, carreras, materias, periodos academicos y asignacion docente-materia. |
-| `laboratory` | Gestiona los laboratorios, su facultad responsable, capacidad, clasificacion, disponibilidad y estado operativo. |
+| `laboratory` | Gestiona los laboratorios, su facultad responsable, capacidad, clasificacion, imagenes, disponibilidad y estado operativo. |
 | `scheduling` | Gestiona la planificacion academica mediante horarios base y sesiones, incluyendo generacion automatica, validaciones y asistencia docente. |
 | `dashboard` | Proporciona indicadores operativos, ocupacion actual, sesiones del dia, metricas historicas y vistas de layout en modo solo lectura para apoyar la toma de decisiones. |
 | `shared` | Contiene componentes transversales reutilizables por los demas modulos, sin incorporar logica de negocio. |
 | `inventory` | Gestiona puestos de trabajo, categorias de equipo, equipos, software instalado e inventario tecnologico. |
-| `incident` | Gestiona tipos de incidencia, incidencias y su seguimiento sobre laboratorios, equipos y puestos de trabajo. |
+| `incident` | Gestiona tipos de incidencia, incidencias, imagenes de evidencia y su seguimiento sobre laboratorios, equipos y puestos de trabajo. |
 | `ai` (Futuro) | Gestiona recomendaciones inteligentes, analisis y optimizacion de recursos. |
 | `mcp` (Futuro) | Gestiona la interaccion mediante lenguaje natural utilizando Model Context Protocol. |
 
@@ -60,6 +60,7 @@ Gestionar la identidad de los usuarios y controlar el acceso al sistema.
 Modelo del dominio:
 
 - Usuario.
+- ImagenUsuario.
 
 Responsabilidades:
 
@@ -68,6 +69,7 @@ Responsabilidades:
 - Gestion de usuarios.
 - Gestion de roles.
 - Generacion y validacion de JWT.
+- Gestion de imagen de perfil.
 
 Dependencias:
 
@@ -108,6 +110,7 @@ Administrar los recursos fisicos utilizados para el desarrollo de las actividade
 Modelo del dominio:
 
 - Laboratorio.
+- ImagenLaboratorio.
 
 Responsabilidades:
 
@@ -116,6 +119,7 @@ Responsabilidades:
 - Gestion de capacidad.
 - Gestion de estados.
 - Validacion de disponibilidad.
+- Gestion de imagenes del laboratorio.
 
 Dependencias:
 
@@ -191,6 +195,8 @@ Contenido:
 - Seguridad.
 - Utilidades.
 - Objetos reutilizables.
+- Validacion comun de imagenes.
+- Adaptadores tecnicos de almacenamiento externo, como Supabase Storage.
 
 El modulo `shared` no implementa reglas de negocio.
 

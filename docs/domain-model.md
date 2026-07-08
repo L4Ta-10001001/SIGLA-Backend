@@ -63,6 +63,9 @@ Esta tabla sirve como referencia para evitar ambiguedades durante la implementac
 | Recomendacion Laboratorio | LaboratoryRecommendation | Recomendacion generada para optimizacion. |
 | Analisis Ocupacion | OccupancyAnalysis | Analisis historico o calculado de ocupacion. |
 | Consulta IA | AiQuery | Consulta realizada al asistente inteligente. |
+| Imagen de Usuario | UserImage | Metadata de la imagen de perfil de un usuario. |
+| Imagen de Laboratorio | LaboratoryImage | Metadata de una imagen asociada a un laboratorio. |
+| Imagen de Incidencia | IncidentImage | Metadata de una imagen de evidencia asociada a una incidencia. |
 
 Los valores de enumeraciones podran mantenerse en ingles o espanol tecnico segun se defina antes de la implementacion, pero deberan ser consistentes en todo el backend.
 
@@ -95,6 +98,22 @@ Relaciones:
 | Usuario DOCENTE N:M Materia | Un docente puede estar asignado a varias materias y una materia puede ser impartida por varios docentes. |
 | Usuario DOCENTE 1:N HorarioBase | Un docente puede tener varios horarios base asignados. |
 | Usuario DOCENTE 1:N Sesion | Un docente puede estar asociado a varias sesiones academicas. |
+| Usuario 1:0..1 ImagenUsuario | Un usuario puede tener opcionalmente una unica imagen de perfil. |
+
+### ImagenUsuario (`UserImage`)
+
+Representa la metadata de la imagen de perfil almacenada externamente en Supabase Storage.
+
+| Atributo | Nombre tecnico en ingles | Descripcion |
+| --- | --- | --- |
+| id | id | Identificador unico de la metadata. |
+| usuarioId | userId | Usuario al que pertenece la imagen. |
+| nombreArchivo | fileName | Nombre del archivo en almacenamiento. |
+| tipoContenido | contentType | Tipo MIME permitido. |
+| tamanoBytes | sizeBytes | Tamano del archivo en bytes. |
+| rutaAlmacenamiento | storagePath | Ruta interna en Supabase Storage. |
+| urlPublica | publicUrl | URL publica o firmada de consulta. |
+| createdAt | createdAt | Fecha de registro de la metadata. |
 
 ## 6. Gestion Academica
 
@@ -228,6 +247,22 @@ Relaciones:
 | Laboratorio 1:N Puesto | Un laboratorio puede contener varios puestos de trabajo. |
 | Laboratorio 1:N Equipo | Un laboratorio puede poseer varios equipos. |
 | Laboratorio 1:N Incidencia | Un laboratorio puede tener varias incidencias registradas. |
+| Laboratorio 1:0..3 ImagenLaboratorio | Un laboratorio puede tener hasta tres imagenes asociadas. |
+
+### 7.2 ImagenLaboratorio (`LaboratoryImage`)
+
+Representa la metadata de una imagen del laboratorio almacenada externamente en Supabase Storage.
+
+| Atributo | Nombre tecnico en ingles | Descripcion |
+| --- | --- | --- |
+| id | id | Identificador unico de la metadata. |
+| laboratorioId | laboratoryId | Laboratorio al que pertenece la imagen. |
+| nombreArchivo | fileName | Nombre del archivo en almacenamiento. |
+| tipoContenido | contentType | Tipo MIME permitido. |
+| tamanoBytes | sizeBytes | Tamano del archivo en bytes. |
+| rutaAlmacenamiento | storagePath | Ruta interna en Supabase Storage. |
+| urlPublica | publicUrl | URL publica o firmada de consulta. |
+| createdAt | createdAt | Fecha de registro de la metadata. |
 
 ## 8. Gestion de Horarios
 
@@ -426,6 +461,22 @@ Relaciones:
 | Incidencia N:1 Tipo de Incidencia | Toda incidencia pertenece a un tipo de incidencia registrado. |
 | Incidencia N:0..1 Equipo | El equipo, si se indica, debe pertenecer al laboratorio de la incidencia. |
 | Incidencia N:0..1 Puesto | El puesto, si se indica, debe pertenecer al laboratorio de la incidencia. |
+| Incidencia 1:0..3 ImagenIncidencia | Una incidencia puede tener hasta tres imagenes de evidencia. |
+
+### 11.3 ImagenIncidencia (`IncidentImage`)
+
+Representa la metadata de una imagen de evidencia asociada a una incidencia.
+
+| Atributo | Nombre tecnico en ingles | Descripcion |
+| --- | --- | --- |
+| id | id | Identificador unico de la metadata. |
+| incidenciaId | incidentId | Incidencia a la que pertenece la imagen. |
+| nombreArchivo | fileName | Nombre del archivo en almacenamiento. |
+| tipoContenido | contentType | Tipo MIME permitido. |
+| tamanoBytes | sizeBytes | Tamano del archivo en bytes. |
+| rutaAlmacenamiento | storagePath | Ruta interna en Supabase Storage. |
+| urlPublica | publicUrl | URL publica o firmada de consulta. |
+| createdAt | createdAt | Fecha de registro de la metadata. |
 
 Transiciones de estado validas: `OPEN -> IN_PROGRESS -> RESOLVED -> CLOSED`, sin saltos ni retrocesos.
 
@@ -473,13 +524,13 @@ Representa una consulta realizada al asistente inteligente.
 
 | Area | Entidades |
 | --- | --- |
-| Autenticacion | Usuario |
+| Autenticacion | Usuario, ImagenUsuario |
 | Gestion Academica | Facultad, Carrera, Materia, Docente_Materia, PeriodoAcademico |
-| Gestion de Laboratorios | Laboratorio |
+| Gestion de Laboratorios | Laboratorio, ImagenLaboratorio |
 | Gestion de Horarios | HorarioBase |
 | Gestion de Sesiones | Sesion |
 | Gestion de Inventario | Puesto, Categoria de Equipo, Equipo, SoftwareInstalado |
-| Gestion de Incidencias | TipoIncidencia, Incidencia |
+| Gestion de Incidencias | TipoIncidencia, Incidencia, ImagenIncidencia |
 
 ## 14. Resumen de Entidades Futuras
 

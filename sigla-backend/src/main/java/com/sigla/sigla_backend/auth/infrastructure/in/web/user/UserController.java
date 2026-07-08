@@ -13,8 +13,14 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
+import com.sigla.sigla_backend.auth.application.userimage.dto.UserImageResponse;
+import com.sigla.sigla_backend.auth.application.userimage.usecase.DeleteUserImageUseCase;
+import com.sigla.sigla_backend.auth.application.userimage.usecase.GetUserImageUseCase;
+import com.sigla.sigla_backend.auth.application.userimage.usecase.UploadUserImageUseCase;
 import com.sigla.sigla_backend.auth.application.user.dto.UserResponse;
 import com.sigla.sigla_backend.auth.application.user.usecase.ChangeUserRoleUseCase;
 import com.sigla.sigla_backend.auth.application.user.usecase.CreateUserUseCase;
@@ -24,6 +30,7 @@ import com.sigla.sigla_backend.auth.application.user.usecase.EnableUserUseCase;
 import com.sigla.sigla_backend.auth.application.user.usecase.GetUserUseCase;
 import com.sigla.sigla_backend.auth.application.user.usecase.ListUsersUseCase;
 import com.sigla.sigla_backend.auth.application.user.usecase.UpdateUserUseCase;
+import com.sigla.sigla_backend.shared.infrastructure.in.web.MultipartImageMapper;
 
 import jakarta.validation.Valid;
 
@@ -39,6 +46,9 @@ public class UserController {
     private final EnableUserUseCase enableUserUseCase;
     private final DisableUserUseCase disableUserUseCase;
     private final DeleteUserUseCase deleteUserUseCase;
+    private final UploadUserImageUseCase uploadUserImageUseCase;
+    private final GetUserImageUseCase getUserImageUseCase;
+    private final DeleteUserImageUseCase deleteUserImageUseCase;
 
     public UserController(
             CreateUserUseCase createUserUseCase,
@@ -48,7 +58,10 @@ public class UserController {
             ChangeUserRoleUseCase changeUserRoleUseCase,
             EnableUserUseCase enableUserUseCase,
             DisableUserUseCase disableUserUseCase,
-            DeleteUserUseCase deleteUserUseCase) {
+            DeleteUserUseCase deleteUserUseCase,
+            UploadUserImageUseCase uploadUserImageUseCase,
+            GetUserImageUseCase getUserImageUseCase,
+            DeleteUserImageUseCase deleteUserImageUseCase) {
         this.createUserUseCase = createUserUseCase;
         this.getUserUseCase = getUserUseCase;
         this.listUsersUseCase = listUsersUseCase;
@@ -57,6 +70,9 @@ public class UserController {
         this.enableUserUseCase = enableUserUseCase;
         this.disableUserUseCase = disableUserUseCase;
         this.deleteUserUseCase = deleteUserUseCase;
+        this.uploadUserImageUseCase = uploadUserImageUseCase;
+        this.getUserImageUseCase = getUserImageUseCase;
+        this.deleteUserImageUseCase = deleteUserImageUseCase;
     }
 
     @PostMapping
@@ -105,5 +121,23 @@ public class UserController {
     public ResponseEntity<String> delete(@PathVariable UUID id) {
         deleteUserUseCase.execute(id);
         return ResponseEntity.ok("Usuario eliminado correctamente");
+    }
+
+    @PostMapping("/{id}/image")
+    public ResponseEntity<UserImageResponse> uploadImage(
+            @PathVariable UUID id,
+            @RequestPart("file") MultipartFile file) {
+        return ResponseEntity.ok(uploadUserImageUseCase.execute(id, MultipartImageMapper.toImageUpload(file)));
+    }
+
+    @GetMapping("/{id}/image")
+    public ResponseEntity<UserImageResponse> getImage(@PathVariable UUID id) {
+        return ResponseEntity.ok(getUserImageUseCase.execute(id));
+    }
+
+    @DeleteMapping("/{id}/image")
+    public ResponseEntity<String> deleteImage(@PathVariable UUID id) {
+        deleteUserImageUseCase.execute(id);
+        return ResponseEntity.ok("Imagen de usuario eliminada correctamente");
     }
 }

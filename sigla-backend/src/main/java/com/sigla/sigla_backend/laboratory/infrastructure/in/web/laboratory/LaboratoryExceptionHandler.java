@@ -6,7 +6,11 @@ import com.sigla.sigla_backend.laboratory.domain.exception.LaboratoryCodeAlready
 import com.sigla.sigla_backend.laboratory.domain.exception.LaboratoryHasEquipmentException;
 import com.sigla.sigla_backend.laboratory.domain.exception.LaboratoryHasSchedulesException;
 import com.sigla.sigla_backend.laboratory.domain.exception.LaboratoryHasWorkstationsException;
+import com.sigla.sigla_backend.laboratory.domain.exception.LaboratoryImageLimitExceededException;
+import com.sigla.sigla_backend.laboratory.domain.exception.LaboratoryImageNotFoundException;
 import com.sigla.sigla_backend.laboratory.domain.exception.LaboratoryNotFoundException;
+import com.sigla.sigla_backend.shared.domain.media.ImageStorageException;
+import com.sigla.sigla_backend.shared.domain.media.ImageValidationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -44,6 +48,16 @@ public class LaboratoryExceptionHandler {
         return build(HttpStatus.UNPROCESSABLE_ENTITY, exception.getMessage(), List.of());
     }
 
+    @ExceptionHandler(LaboratoryImageLimitExceededException.class)
+    public ResponseEntity<ApiErrorResponse> handleImageLimit(LaboratoryImageLimitExceededException exception) {
+        return build(HttpStatus.UNPROCESSABLE_ENTITY, exception.getMessage(), List.of());
+    }
+
+    @ExceptionHandler(LaboratoryImageNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleImageNotFound(LaboratoryImageNotFoundException exception) {
+        return build(HttpStatus.NOT_FOUND, exception.getMessage(), List.of());
+    }
+
     @ExceptionHandler(FacultyNotValidException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidFaculty(FacultyNotValidException exception) {
         return build(HttpStatus.BAD_REQUEST, exception.getMessage(), List.of());
@@ -57,6 +71,16 @@ public class LaboratoryExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidDomainValue(IllegalArgumentException exception) {
         return build(HttpStatus.BAD_REQUEST, exception.getMessage(), List.of());
+    }
+
+    @ExceptionHandler(ImageValidationException.class)
+    public ResponseEntity<ApiErrorResponse> handleImageValidation(ImageValidationException exception) {
+        return build(HttpStatus.BAD_REQUEST, exception.getMessage(), List.of());
+    }
+
+    @ExceptionHandler(ImageStorageException.class)
+    public ResponseEntity<ApiErrorResponse> handleImageStorage(ImageStorageException exception) {
+        return build(HttpStatus.BAD_GATEWAY, exception.getMessage(), List.of());
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

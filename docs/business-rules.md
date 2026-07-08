@@ -74,6 +74,15 @@ Este documento define las reglas de negocio principales del Sistema Integral de 
 - RN-038. Toda incidencia debera mantener estado: `OPEN`, `IN_PROGRESS`, `RESOLVED` o `CLOSED`.
 - RN-038A. Las transiciones de estado validas son `OPEN -> IN_PROGRESS`, `IN_PROGRESS -> RESOLVED` y `RESOLVED -> CLOSED`, sin saltos ni retrocesos. La transicion a `RESOLVED` requiere registrar una solucion.
 
+## Imagenes
+
+- RN-059. Las imagenes deberan almacenarse en Supabase Storage; PostgreSQL almacenara unicamente metadata, ruta de almacenamiento y URL de consulta.
+- RN-060. Un usuario podra tener como maximo una imagen de perfil.
+- RN-061. Un laboratorio podra tener como maximo tres imagenes asociadas.
+- RN-062. Una incidencia podra tener como maximo tres imagenes de evidencia.
+- RN-063. Cada imagen debera pesar como maximo 5 MB.
+- RN-064. Los formatos permitidos para imagenes seran `jpg`, `jpeg`, `png` y `webp`.
+
 ## Integridad
 
 - RN-026. Las relaciones entre entidades deberan mantenerse mediante claves foraneas para evitar registros huerfanos.
