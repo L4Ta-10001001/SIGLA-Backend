@@ -305,7 +305,7 @@ Transiciones de estado recomendadas:
 | --- | --- |
 | Aggregate Root | No aplica |
 | Entidades internas | No aplica |
-| Value Objects | OcupacionLaboratorio (`LaboratoryOccupancy`), IndicadorDashboard (`DashboardIndicator`) |
+| Value Objects | OcupacionLaboratorio (`LaboratoryOccupancy`), IndicadorDashboard (`DashboardIndicator`), LayoutLaboratorio (`LaboratoryLayout`) |
 | Enumeraciones | No aplica inicialmente |
 | Repositorio | DashboardQueryRepository |
 
@@ -316,7 +316,7 @@ Dashboard no representa un agregado transaccional, sino un modelo de lectura ori
 Consideraciones:
 
 - No debe modificar entidades de otros contextos.
-- Debe consumir DTOs, proyecciones o modelos de lectura.
+- Debe consumir DTOs, proyecciones o modelos de lectura de `academic`, `laboratory`, `scheduling` e `inventory`.
 - Puede utilizar consultas especializadas para construir indicadores.
 - No debe contener reglas transaccionales del dominio.
 

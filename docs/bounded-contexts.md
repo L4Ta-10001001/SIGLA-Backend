@@ -42,7 +42,7 @@ Para paquetes se usara minuscula en ingles. Para clases Java se usara `PascalCas
 | `academic` | Gestiona la estructura academica institucional, incluyendo facultades, carreras, materias, periodos academicos y asignacion docente-materia. |
 | `laboratory` | Gestiona los laboratorios, su facultad responsable, capacidad, clasificacion, disponibilidad y estado operativo. |
 | `scheduling` | Gestiona la planificacion academica mediante horarios base y sesiones, incluyendo generacion automatica, validaciones y asistencia docente. |
-| `dashboard` | Proporciona indicadores operativos y consultas de solo lectura para apoyar la toma de decisiones. |
+| `dashboard` | Proporciona indicadores operativos, ocupacion actual, sesiones del dia, metricas historicas y vistas de layout en modo solo lectura para apoyar la toma de decisiones. |
 | `shared` | Contiene componentes transversales reutilizables por los demas modulos, sin incorporar logica de negocio. |
 | `inventory` | Gestiona puestos de trabajo, categorias de equipo, equipos, software instalado e inventario tecnologico. |
 | `incident` | Gestiona tipos de incidencia, incidencias y su seguimiento sobre laboratorios, equipos y puestos de trabajo. |
@@ -152,18 +152,29 @@ Objetivo:
 
 Consolidar informacion operativa mediante consultas de solo lectura.
 
+Modelo del dominio:
+
+- DashboardSummary.
+- DashboardOccupancyItem.
+- DashboardMetrics.
+- DashboardLayout.
+
 Responsabilidades:
 
 - Indicadores generales.
 - Sesiones del dia.
 - Ocupacion de laboratorios.
 - Estado operativo de laboratorios.
+- Metricas por laboratorio y por carrera.
+- Vista 2D de laboratorios mediante puestos de trabajo.
+- Filtros avanzados de consulta.
 
 Dependencias:
 
 - Consume informacion de `academic`.
 - Consume informacion de `laboratory`.
 - Consume informacion de `scheduling`.
+- Consume informacion de `inventory`.
 - No modifica informacion perteneciente a otros contextos.
 
 ### 4.6 shared
@@ -191,6 +202,7 @@ flowchart LR
     ACADEMIC[academic]
     LAB[laboratory]
     SCHED[scheduling]
+    INVENTORY[inventory]
     DASH[dashboard]
     SHARED[shared]
 
@@ -198,6 +210,7 @@ flowchart LR
     ACADEMIC --> LAB
     ACADEMIC --> SCHED
     LAB --> SCHED
+    INVENTORY --> DASH
     ACADEMIC --> DASH
     LAB --> DASH
     SCHED --> DASH
@@ -283,6 +296,7 @@ El patron Anti-Corruption Layer (ACL) se aplica entre el contexto `dashboard` y 
 - DTOs.
 - Proyecciones.
 - Modelos de lectura.
+- Respuestas agregadas de `academic`, `laboratory`, `scheduling` e `inventory`.
 
 De esta manera se evita depender directamente de las entidades del dominio.
 

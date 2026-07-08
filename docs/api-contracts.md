@@ -33,9 +33,7 @@ Los controladores devuelven una estructura de error equivalente a:
   "status": 400,
   "error": "Bad Request",
   "message": "La validacion de la solicitud fallo",
-  "details": [
-    "name: El nombre es obligatorio"
-  ]
+  "details": ["name: El nombre es obligatorio"]
 }
 ```
 
@@ -56,16 +54,16 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
-| --- | --- | --- | --- | --- |
-| POST | `/api/v1/users` | Crea un usuario. | `CreateUserRequest` | `201 Created` + `UserResponse` |
-| GET | `/api/v1/users` | Lista usuarios. | No requiere body. | `200 OK` + `UserResponse[]` |
-| GET | `/api/v1/users/{id}` | Obtiene un usuario por id. | Path: `id` UUID. | `200 OK` + `UserResponse` |
-| PUT | `/api/v1/users/{id}` | Actualiza datos basicos de usuario. | Path: `id` UUID + `UpdateUserRequest` | `200 OK` + `UserResponse` |
-| PATCH | `/api/v1/users/{id}/role` | Cambia el rol de usuario. | Path: `id` UUID + `ChangeUserRoleRequest` | `200 OK` + `UserResponse` |
-| PATCH | `/api/v1/users/{id}/enable` | Habilita un usuario. | Path: `id` UUID. | `200 OK` + `UserResponse` |
-| PATCH | `/api/v1/users/{id}/disable` | Deshabilita un usuario. | Path: `id` UUID. | `200 OK` + `UserResponse` |
-| DELETE | `/api/v1/users/{id}` | Elimina un usuario. | Path: `id` UUID. | `200 OK` + `"Usuario eliminado correctamente"` |
+| Metodo | Endpoint                     | Descripcion                         | Entrada                                   | Respuesta                                      |
+| ------ | ---------------------------- | ----------------------------------- | ----------------------------------------- | ---------------------------------------------- |
+| POST   | `/api/v1/users`              | Crea un usuario.                    | `CreateUserRequest`                       | `201 Created` + `UserResponse`                 |
+| GET    | `/api/v1/users`              | Lista usuarios.                     | No requiere body.                         | `200 OK` + `UserResponse[]`                    |
+| GET    | `/api/v1/users/{id}`         | Obtiene un usuario por id.          | Path: `id` UUID.                          | `200 OK` + `UserResponse`                      |
+| PUT    | `/api/v1/users/{id}`         | Actualiza datos basicos de usuario. | Path: `id` UUID + `UpdateUserRequest`     | `200 OK` + `UserResponse`                      |
+| PATCH  | `/api/v1/users/{id}/role`    | Cambia el rol de usuario.           | Path: `id` UUID + `ChangeUserRoleRequest` | `200 OK` + `UserResponse`                      |
+| PATCH  | `/api/v1/users/{id}/enable`  | Habilita un usuario.                | Path: `id` UUID.                          | `200 OK` + `UserResponse`                      |
+| PATCH  | `/api/v1/users/{id}/disable` | Deshabilita un usuario.             | Path: `id` UUID.                          | `200 OK` + `UserResponse`                      |
+| DELETE | `/api/v1/users/{id}`         | Elimina un usuario.                 | Path: `id` UUID.                          | `200 OK` + `"Usuario eliminado correctamente"` |
 
 ### CreateUserRequest
 
@@ -111,13 +109,13 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
-| --- | --- | --- | --- | --- |
-| POST | `/api/v1/faculties` | Crea una facultad. | `CreateFacultyRequest` | `201 Created` + `FacultyResponse` |
-| GET | `/api/v1/faculties` | Lista facultades. | No requiere body. | `200 OK` + `FacultyResponse[]` |
-| GET | `/api/v1/faculties/{id}` | Obtiene una facultad por id. | Path: `id` UUID. | `200 OK` + `FacultyResponse` |
-| PUT | `/api/v1/faculties/{id}` | Actualiza una facultad. | Path: `id` UUID + `UpdateFacultyRequest` | `200 OK` + `FacultyResponse` |
-| DELETE | `/api/v1/faculties/{id}` | Elimina una facultad. | Path: `id` UUID. | `200 OK` + `"Facultad eliminada correctamente"` |
+| Metodo | Endpoint                 | Descripcion                  | Entrada                                  | Respuesta                                       |
+| ------ | ------------------------ | ---------------------------- | ---------------------------------------- | ----------------------------------------------- |
+| POST   | `/api/v1/faculties`      | Crea una facultad.           | `CreateFacultyRequest`                   | `201 Created` + `FacultyResponse`               |
+| GET    | `/api/v1/faculties`      | Lista facultades.            | No requiere body.                        | `200 OK` + `FacultyResponse[]`                  |
+| GET    | `/api/v1/faculties/{id}` | Obtiene una facultad por id. | Path: `id` UUID.                         | `200 OK` + `FacultyResponse`                    |
+| PUT    | `/api/v1/faculties/{id}` | Actualiza una facultad.      | Path: `id` UUID + `UpdateFacultyRequest` | `200 OK` + `FacultyResponse`                    |
+| DELETE | `/api/v1/faculties/{id}` | Elimina una facultad.        | Path: `id` UUID.                         | `200 OK` + `"Facultad eliminada correctamente"` |
 
 ### CreateFacultyRequest / UpdateFacultyRequest
 
@@ -141,14 +139,14 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
-| --- | --- | --- | --- | --- |
-| POST | `/api/v1/academic-programs` | Crea una carrera. | `CreateAcademicProgramRequest` | `201 Created` + `AcademicProgramResponse` |
-| GET | `/api/v1/academic-programs` | Lista carreras. | No requiere body. | `200 OK` + `AcademicProgramResponse[]` |
-| GET | `/api/v1/academic-programs/{id}` | Obtiene una carrera por id. | Path: `id` UUID. | `200 OK` + `AcademicProgramResponse` |
-| GET | `/api/v1/faculties/{facultyId}/academic-programs` | Lista carreras por facultad. | Path: `facultyId` UUID. | `200 OK` + `AcademicProgramResponse[]` |
-| PUT | `/api/v1/academic-programs/{id}` | Actualiza una carrera. | Path: `id` UUID + `UpdateAcademicProgramRequest` | `200 OK` + `AcademicProgramResponse` |
-| DELETE | `/api/v1/academic-programs/{id}` | Elimina una carrera. | Path: `id` UUID. | `200 OK` + `"Carrera eliminada correctamente"` |
+| Metodo | Endpoint                                          | Descripcion                  | Entrada                                          | Respuesta                                      |
+| ------ | ------------------------------------------------- | ---------------------------- | ------------------------------------------------ | ---------------------------------------------- |
+| POST   | `/api/v1/academic-programs`                       | Crea una carrera.            | `CreateAcademicProgramRequest`                   | `201 Created` + `AcademicProgramResponse`      |
+| GET    | `/api/v1/academic-programs`                       | Lista carreras.              | No requiere body.                                | `200 OK` + `AcademicProgramResponse[]`         |
+| GET    | `/api/v1/academic-programs/{id}`                  | Obtiene una carrera por id.  | Path: `id` UUID.                                 | `200 OK` + `AcademicProgramResponse`           |
+| GET    | `/api/v1/faculties/{facultyId}/academic-programs` | Lista carreras por facultad. | Path: `facultyId` UUID.                          | `200 OK` + `AcademicProgramResponse[]`         |
+| PUT    | `/api/v1/academic-programs/{id}`                  | Actualiza una carrera.       | Path: `id` UUID + `UpdateAcademicProgramRequest` | `200 OK` + `AcademicProgramResponse`           |
+| DELETE | `/api/v1/academic-programs/{id}`                  | Elimina una carrera.         | Path: `id` UUID.                                 | `200 OK` + `"Carrera eliminada correctamente"` |
 
 ### CreateAcademicProgramRequest / UpdateAcademicProgramRequest
 
@@ -175,16 +173,16 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
-| --- | --- | --- | --- | --- |
-| POST | `/api/v1/academic-periods` | Crea un periodo academico. | `CreateAcademicPeriodRequest` | `201 Created` + `AcademicPeriodResponse` |
-| GET | `/api/v1/academic-periods` | Lista periodos academicos. | No requiere body. | `200 OK` + `AcademicPeriodResponse[]` |
-| GET | `/api/v1/academic-periods/active` | Obtiene el periodo activo. | No requiere body. | `200 OK` + `AcademicPeriodResponse` o `204 No Content` |
-| GET | `/api/v1/academic-periods/{id}` | Obtiene un periodo por id. | Path: `id` UUID. | `200 OK` + `AcademicPeriodResponse` |
-| PUT | `/api/v1/academic-periods/{id}` | Actualiza un periodo academico. | Path: `id` UUID + `UpdateAcademicPeriodRequest` | `200 OK` + `AcademicPeriodResponse` |
-| PATCH | `/api/v1/academic-periods/{id}/activate` | Activa un periodo academico. | Path: `id` UUID. | `200 OK` + `AcademicPeriodResponse` |
-| PATCH | `/api/v1/academic-periods/{id}/close` | Cierra un periodo academico. | Path: `id` UUID. | `200 OK` + `AcademicPeriodResponse` |
-| DELETE | `/api/v1/academic-periods/{id}` | Elimina un periodo academico. | Path: `id` UUID. | `200 OK` + `"Periodo academico eliminado correctamente"` |
+| Metodo | Endpoint                                 | Descripcion                     | Entrada                                         | Respuesta                                                |
+| ------ | ---------------------------------------- | ------------------------------- | ----------------------------------------------- | -------------------------------------------------------- |
+| POST   | `/api/v1/academic-periods`               | Crea un periodo academico.      | `CreateAcademicPeriodRequest`                   | `201 Created` + `AcademicPeriodResponse`                 |
+| GET    | `/api/v1/academic-periods`               | Lista periodos academicos.      | No requiere body.                               | `200 OK` + `AcademicPeriodResponse[]`                    |
+| GET    | `/api/v1/academic-periods/active`        | Obtiene el periodo activo.      | No requiere body.                               | `200 OK` + `AcademicPeriodResponse` o `204 No Content`   |
+| GET    | `/api/v1/academic-periods/{id}`          | Obtiene un periodo por id.      | Path: `id` UUID.                                | `200 OK` + `AcademicPeriodResponse`                      |
+| PUT    | `/api/v1/academic-periods/{id}`          | Actualiza un periodo academico. | Path: `id` UUID + `UpdateAcademicPeriodRequest` | `200 OK` + `AcademicPeriodResponse`                      |
+| PATCH  | `/api/v1/academic-periods/{id}/activate` | Activa un periodo academico.    | Path: `id` UUID.                                | `200 OK` + `AcademicPeriodResponse`                      |
+| PATCH  | `/api/v1/academic-periods/{id}/close`    | Cierra un periodo academico.    | Path: `id` UUID.                                | `200 OK` + `AcademicPeriodResponse`                      |
+| DELETE | `/api/v1/academic-periods/{id}`          | Elimina un periodo academico.   | Path: `id` UUID.                                | `200 OK` + `"Periodo academico eliminado correctamente"` |
 
 ### CreateAcademicPeriodRequest / UpdateAcademicPeriodRequest
 
@@ -212,14 +210,14 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
-| --- | --- | --- | --- | --- |
-| POST | `/api/v1/subjects` | Crea una materia. | `CreateSubjectRequest` | `201 Created` + `SubjectResponse` |
-| GET | `/api/v1/subjects` | Lista materias. | No requiere body. | `200 OK` + `SubjectResponse[]` |
-| GET | `/api/v1/subjects/{id}` | Obtiene una materia por id. | Path: `id` UUID. | `200 OK` + `SubjectResponse` |
-| GET | `/api/v1/academic-programs/{academicProgramId}/subjects` | Lista materias por carrera. | Path: `academicProgramId` UUID. | `200 OK` + `SubjectResponse[]` |
-| PUT | `/api/v1/subjects/{id}` | Actualiza una materia. | Path: `id` UUID + `UpdateSubjectRequest` | `200 OK` + `SubjectResponse` |
-| DELETE | `/api/v1/subjects/{id}` | Elimina una materia. | Path: `id` UUID. | `200 OK` + `"Materia eliminada correctamente"` |
+| Metodo | Endpoint                                                 | Descripcion                 | Entrada                                  | Respuesta                                      |
+| ------ | -------------------------------------------------------- | --------------------------- | ---------------------------------------- | ---------------------------------------------- |
+| POST   | `/api/v1/subjects`                                       | Crea una materia.           | `CreateSubjectRequest`                   | `201 Created` + `SubjectResponse`              |
+| GET    | `/api/v1/subjects`                                       | Lista materias.             | No requiere body.                        | `200 OK` + `SubjectResponse[]`                 |
+| GET    | `/api/v1/subjects/{id}`                                  | Obtiene una materia por id. | Path: `id` UUID.                         | `200 OK` + `SubjectResponse`                   |
+| GET    | `/api/v1/academic-programs/{academicProgramId}/subjects` | Lista materias por carrera. | Path: `academicProgramId` UUID.          | `200 OK` + `SubjectResponse[]`                 |
+| PUT    | `/api/v1/subjects/{id}`                                  | Actualiza una materia.      | Path: `id` UUID + `UpdateSubjectRequest` | `200 OK` + `SubjectResponse`                   |
+| DELETE | `/api/v1/subjects/{id}`                                  | Elimina una materia.        | Path: `id` UUID.                         | `200 OK` + `"Materia eliminada correctamente"` |
 
 ### CreateSubjectRequest / UpdateSubjectRequest
 
@@ -246,17 +244,17 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
-| --- | --- | --- | --- | --- |
-| POST | `/api/v1/teacher-subject-assignments` | Crea una asignacion docente-materia. | `CreateTeacherSubjectAssignmentRequest` | `201 Created` + `TeacherSubjectAssignmentResponse` |
-| GET | `/api/v1/teacher-subject-assignments` | Lista asignaciones. | No requiere body. | `200 OK` + `TeacherSubjectAssignmentResponse[]` |
-| GET | `/api/v1/teacher-subject-assignments/{id}` | Obtiene una asignacion por id. | Path: `id` UUID. | `200 OK` + `TeacherSubjectAssignmentResponse` |
-| GET | `/api/v1/users/{teacherId}/subject-assignments` | Lista asignaciones por docente. | Path: `teacherId` UUID. | `200 OK` + `TeacherSubjectAssignmentResponse[]` |
-| GET | `/api/v1/subjects/{subjectId}/teacher-assignments` | Lista asignaciones por materia. | Path: `subjectId` UUID. | `200 OK` + `TeacherSubjectAssignmentResponse[]` |
-| PUT | `/api/v1/teacher-subject-assignments/{id}` | Actualiza una asignacion. | Path: `id` UUID + `UpdateTeacherSubjectAssignmentRequest` | `200 OK` + `TeacherSubjectAssignmentResponse` |
-| PATCH | `/api/v1/teacher-subject-assignments/{id}/activate` | Activa una asignacion. | Path: `id` UUID. | `200 OK` + `TeacherSubjectAssignmentResponse` |
-| PATCH | `/api/v1/teacher-subject-assignments/{id}/deactivate` | Desactiva una asignacion. | Path: `id` UUID. | `200 OK` + `TeacherSubjectAssignmentResponse` |
-| DELETE | `/api/v1/teacher-subject-assignments/{id}` | Elimina una asignacion. | Path: `id` UUID. | `200 OK` + `"Asignacion docente-materia eliminada correctamente"` |
+| Metodo | Endpoint                                              | Descripcion                          | Entrada                                                   | Respuesta                                                         |
+| ------ | ----------------------------------------------------- | ------------------------------------ | --------------------------------------------------------- | ----------------------------------------------------------------- |
+| POST   | `/api/v1/teacher-subject-assignments`                 | Crea una asignacion docente-materia. | `CreateTeacherSubjectAssignmentRequest`                   | `201 Created` + `TeacherSubjectAssignmentResponse`                |
+| GET    | `/api/v1/teacher-subject-assignments`                 | Lista asignaciones.                  | No requiere body.                                         | `200 OK` + `TeacherSubjectAssignmentResponse[]`                   |
+| GET    | `/api/v1/teacher-subject-assignments/{id}`            | Obtiene una asignacion por id.       | Path: `id` UUID.                                          | `200 OK` + `TeacherSubjectAssignmentResponse`                     |
+| GET    | `/api/v1/users/{teacherId}/subject-assignments`       | Lista asignaciones por docente.      | Path: `teacherId` UUID.                                   | `200 OK` + `TeacherSubjectAssignmentResponse[]`                   |
+| GET    | `/api/v1/subjects/{subjectId}/teacher-assignments`    | Lista asignaciones por materia.      | Path: `subjectId` UUID.                                   | `200 OK` + `TeacherSubjectAssignmentResponse[]`                   |
+| PUT    | `/api/v1/teacher-subject-assignments/{id}`            | Actualiza una asignacion.            | Path: `id` UUID + `UpdateTeacherSubjectAssignmentRequest` | `200 OK` + `TeacherSubjectAssignmentResponse`                     |
+| PATCH  | `/api/v1/teacher-subject-assignments/{id}/activate`   | Activa una asignacion.               | Path: `id` UUID.                                          | `200 OK` + `TeacherSubjectAssignmentResponse`                     |
+| PATCH  | `/api/v1/teacher-subject-assignments/{id}/deactivate` | Desactiva una asignacion.            | Path: `id` UUID.                                          | `200 OK` + `TeacherSubjectAssignmentResponse`                     |
+| DELETE | `/api/v1/teacher-subject-assignments/{id}`            | Elimina una asignacion.              | Path: `id` UUID.                                          | `200 OK` + `"Asignacion docente-materia eliminada correctamente"` |
 
 ### CreateTeacherSubjectAssignmentRequest / UpdateTeacherSubjectAssignmentRequest
 
@@ -282,13 +280,13 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
-| --- | --- | --- | --- | --- |
-| POST | `/api/v1/laboratory-categories` | Crea una categoria de laboratorio. | `CreateLaboratoryCategoryRequest` | `201 Created` + `LaboratoryCategoryResponse` |
-| GET | `/api/v1/laboratory-categories` | Lista categorias de laboratorio. | No requiere body. | `200 OK` + `LaboratoryCategoryResponse[]` |
-| GET | `/api/v1/laboratory-categories/{id}` | Obtiene una categoria por id. | Path: `id` UUID. | `200 OK` + `LaboratoryCategoryResponse` |
-| PUT | `/api/v1/laboratory-categories/{id}` | Actualiza una categoria. | Path: `id` UUID + `UpdateLaboratoryCategoryRequest` | `200 OK` + `LaboratoryCategoryResponse` |
-| DELETE | `/api/v1/laboratory-categories/{id}` | Elimina una categoria. | Path: `id` UUID. | `200 OK` + `"Categoria de laboratorio eliminada correctamente"` |
+| Metodo | Endpoint                             | Descripcion                        | Entrada                                             | Respuesta                                                       |
+| ------ | ------------------------------------ | ---------------------------------- | --------------------------------------------------- | --------------------------------------------------------------- |
+| POST   | `/api/v1/laboratory-categories`      | Crea una categoria de laboratorio. | `CreateLaboratoryCategoryRequest`                   | `201 Created` + `LaboratoryCategoryResponse`                    |
+| GET    | `/api/v1/laboratory-categories`      | Lista categorias de laboratorio.   | No requiere body.                                   | `200 OK` + `LaboratoryCategoryResponse[]`                       |
+| GET    | `/api/v1/laboratory-categories/{id}` | Obtiene una categoria por id.      | Path: `id` UUID.                                    | `200 OK` + `LaboratoryCategoryResponse`                         |
+| PUT    | `/api/v1/laboratory-categories/{id}` | Actualiza una categoria.           | Path: `id` UUID + `UpdateLaboratoryCategoryRequest` | `200 OK` + `LaboratoryCategoryResponse`                         |
+| DELETE | `/api/v1/laboratory-categories/{id}` | Elimina una categoria.             | Path: `id` UUID.                                    | `200 OK` + `"Categoria de laboratorio eliminada correctamente"` |
 
 ### CreateLaboratoryCategoryRequest / UpdateLaboratoryCategoryRequest
 
@@ -315,14 +313,14 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
-| --- | --- | --- | --- | --- |
-| POST | `/api/v1/laboratories` | Crea un laboratorio. | `CreateLaboratoryRequest` | `201 Created` + `LaboratoryResponse` |
-| GET | `/api/v1/laboratories` | Lista laboratorios. | Query opcional: `status`, `categoryId`, `facultyId`. | `200 OK` + `LaboratoryResponse[]` |
-| GET | `/api/v1/laboratories/{id}` | Obtiene un laboratorio por id. | Path: `id` UUID. | `200 OK` + `LaboratoryResponse` |
-| PUT | `/api/v1/laboratories/{id}` | Actualiza un laboratorio. | Path: `id` UUID + `UpdateLaboratoryRequest` | `200 OK` + `LaboratoryResponse` |
-| PATCH | `/api/v1/laboratories/{id}/status` | Actualiza el estado del laboratorio. | Path: `id` UUID + `UpdateLaboratoryStatusRequest` | `200 OK` + `LaboratoryResponse` |
-| DELETE | `/api/v1/laboratories/{id}` | Elimina un laboratorio. | Path: `id` UUID. | `200 OK` + `"Laboratorio eliminado correctamente"` |
+| Metodo | Endpoint                           | Descripcion                          | Entrada                                              | Respuesta                                          |
+| ------ | ---------------------------------- | ------------------------------------ | ---------------------------------------------------- | -------------------------------------------------- |
+| POST   | `/api/v1/laboratories`             | Crea un laboratorio.                 | `CreateLaboratoryRequest`                            | `201 Created` + `LaboratoryResponse`               |
+| GET    | `/api/v1/laboratories`             | Lista laboratorios.                  | Query opcional: `status`, `categoryId`, `facultyId`. | `200 OK` + `LaboratoryResponse[]`                  |
+| GET    | `/api/v1/laboratories/{id}`        | Obtiene un laboratorio por id.       | Path: `id` UUID.                                     | `200 OK` + `LaboratoryResponse`                    |
+| PUT    | `/api/v1/laboratories/{id}`        | Actualiza un laboratorio.            | Path: `id` UUID + `UpdateLaboratoryRequest`          | `200 OK` + `LaboratoryResponse`                    |
+| PATCH  | `/api/v1/laboratories/{id}/status` | Actualiza el estado del laboratorio. | Path: `id` UUID + `UpdateLaboratoryStatusRequest`    | `200 OK` + `LaboratoryResponse`                    |
+| DELETE | `/api/v1/laboratories/{id}`        | Elimina un laboratorio.              | Path: `id` UUID.                                     | `200 OK` + `"Laboratorio eliminado correctamente"` |
 
 ### CreateLaboratoryRequest / UpdateLaboratoryRequest
 
@@ -364,16 +362,16 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
-| --- | --- | --- | --- | --- |
-| POST | `/api/v1/base-schedules` | Crea un horario base. | `CreateBaseScheduleRequest` | `201 Created` + `BaseScheduleResponse` |
-| GET | `/api/v1/base-schedules` | Lista horarios base. | No requiere body. | `200 OK` + `BaseScheduleResponse[]` |
-| GET | `/api/v1/base-schedules/{id}` | Obtiene un horario base por id. | Path: `id` UUID. | `200 OK` + `BaseScheduleResponse` |
-| GET | `/api/v1/academic-periods/{academicPeriodId}/base-schedules` | Lista horarios por periodo. | Path: `academicPeriodId` UUID. | `200 OK` + `BaseScheduleResponse[]` |
-| GET | `/api/v1/users/{teacherId}/base-schedules` | Lista horarios por docente. | Path: `teacherId` UUID. | `200 OK` + `BaseScheduleResponse[]` |
-| GET | `/api/v1/laboratories/{laboratoryId}/base-schedules` | Lista horarios por laboratorio. | Path: `laboratoryId` UUID. | `200 OK` + `BaseScheduleResponse[]` |
-| PUT | `/api/v1/base-schedules/{id}` | Actualiza un horario base. | Path: `id` UUID + `UpdateBaseScheduleRequest` | `200 OK` + `BaseScheduleResponse` |
-| DELETE | `/api/v1/base-schedules/{id}` | Elimina un horario base. | Path: `id` UUID. | `200 OK` + `"Horario base eliminado correctamente"` |
+| Metodo | Endpoint                                                     | Descripcion                     | Entrada                                       | Respuesta                                           |
+| ------ | ------------------------------------------------------------ | ------------------------------- | --------------------------------------------- | --------------------------------------------------- |
+| POST   | `/api/v1/base-schedules`                                     | Crea un horario base.           | `CreateBaseScheduleRequest`                   | `201 Created` + `BaseScheduleResponse`              |
+| GET    | `/api/v1/base-schedules`                                     | Lista horarios base.            | No requiere body.                             | `200 OK` + `BaseScheduleResponse[]`                 |
+| GET    | `/api/v1/base-schedules/{id}`                                | Obtiene un horario base por id. | Path: `id` UUID.                              | `200 OK` + `BaseScheduleResponse`                   |
+| GET    | `/api/v1/academic-periods/{academicPeriodId}/base-schedules` | Lista horarios por periodo.     | Path: `academicPeriodId` UUID.                | `200 OK` + `BaseScheduleResponse[]`                 |
+| GET    | `/api/v1/users/{teacherId}/base-schedules`                   | Lista horarios por docente.     | Path: `teacherId` UUID.                       | `200 OK` + `BaseScheduleResponse[]`                 |
+| GET    | `/api/v1/laboratories/{laboratoryId}/base-schedules`         | Lista horarios por laboratorio. | Path: `laboratoryId` UUID.                    | `200 OK` + `BaseScheduleResponse[]`                 |
+| PUT    | `/api/v1/base-schedules/{id}`                                | Actualiza un horario base.      | Path: `id` UUID + `UpdateBaseScheduleRequest` | `200 OK` + `BaseScheduleResponse`                   |
+| DELETE | `/api/v1/base-schedules/{id}`                                | Elimina un horario base.        | Path: `id` UUID.                              | `200 OK` + `"Horario base eliminado correctamente"` |
 
 ### CreateBaseScheduleRequest / UpdateBaseScheduleRequest
 
@@ -414,19 +412,19 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
-| --- | --- | --- | --- | --- |
-| POST | `/api/v1/sessions` | Crea una sesion manual. | `CreateManualSessionRequest` | `201 Created` + `SessionResponse` |
-| POST | `/api/v1/academic-periods/{academicPeriodId}/sessions/generate` | Genera sesiones desde todos los horarios base del periodo. | Path: `academicPeriodId` UUID. | `200 OK` + `SessionResponse[]` |
-| POST | `/api/v1/academic-periods/{academicPeriodId}/sessions/generate-from-base-schedules` | Genera sesiones desde una lista de horarios base. | Path: `academicPeriodId` UUID + `GenerateSessionsFromBaseSchedulesRequest` | `200 OK` + `SessionResponse[]` |
-| GET | `/api/v1/sessions` | Lista sesiones. | Query opcional: `date=YYYY-MM-DD`. | `200 OK` + `SessionResponse[]` |
-| GET | `/api/v1/sessions/{id}` | Obtiene una sesion por id. | Path: `id` UUID. | `200 OK` + `SessionResponse` |
-| GET | `/api/v1/laboratories/{laboratoryId}/sessions` | Lista sesiones por laboratorio. | Path: `laboratoryId` UUID. | `200 OK` + `SessionResponse[]` |
-| PUT | `/api/v1/sessions/{id}` | Actualiza una sesion. | Path: `id` UUID + `UpdateSessionRequest` | `200 OK` + `SessionResponse` |
-| PATCH | `/api/v1/sessions/{id}/status` | Cambia el estado de una sesion. | Path: `id` UUID + `ChangeSessionStatusRequest` | `200 OK` + `SessionResponse` |
-| PATCH | `/api/v1/sessions/{id}/cancel` | Cancela una sesion. | Path: `id` UUID. | `200 OK` + `SessionResponse` |
-| PATCH | `/api/v1/sessions/{id}/teacher-attendance` | Registra asistencia docente. | Path: `id` UUID + `RegisterTeacherAttendanceRequest` | `200 OK` + `SessionResponse` |
-| DELETE | `/api/v1/sessions/{id}` | Elimina una sesion. | Path: `id` UUID. | `200 OK` + `"Sesion eliminada correctamente"` |
+| Metodo | Endpoint                                                                            | Descripcion                                                | Entrada                                                                    | Respuesta                                     |
+| ------ | ----------------------------------------------------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------- |
+| POST   | `/api/v1/sessions`                                                                  | Crea una sesion manual.                                    | `CreateManualSessionRequest`                                               | `201 Created` + `SessionResponse`             |
+| POST   | `/api/v1/academic-periods/{academicPeriodId}/sessions/generate`                     | Genera sesiones desde todos los horarios base del periodo. | Path: `academicPeriodId` UUID.                                             | `200 OK` + `SessionResponse[]`                |
+| POST   | `/api/v1/academic-periods/{academicPeriodId}/sessions/generate-from-base-schedules` | Genera sesiones desde una lista de horarios base.          | Path: `academicPeriodId` UUID + `GenerateSessionsFromBaseSchedulesRequest` | `200 OK` + `SessionResponse[]`                |
+| GET    | `/api/v1/sessions`                                                                  | Lista sesiones.                                            | Query opcional: `date=YYYY-MM-DD`.                                         | `200 OK` + `SessionResponse[]`                |
+| GET    | `/api/v1/sessions/{id}`                                                             | Obtiene una sesion por id.                                 | Path: `id` UUID.                                                           | `200 OK` + `SessionResponse`                  |
+| GET    | `/api/v1/laboratories/{laboratoryId}/sessions`                                      | Lista sesiones por laboratorio.                            | Path: `laboratoryId` UUID.                                                 | `200 OK` + `SessionResponse[]`                |
+| PUT    | `/api/v1/sessions/{id}`                                                             | Actualiza una sesion.                                      | Path: `id` UUID + `UpdateSessionRequest`                                   | `200 OK` + `SessionResponse`                  |
+| PATCH  | `/api/v1/sessions/{id}/status`                                                      | Cambia el estado de una sesion.                            | Path: `id` UUID + `ChangeSessionStatusRequest`                             | `200 OK` + `SessionResponse`                  |
+| PATCH  | `/api/v1/sessions/{id}/cancel`                                                      | Cancela una sesion.                                        | Path: `id` UUID.                                                           | `200 OK` + `SessionResponse`                  |
+| PATCH  | `/api/v1/sessions/{id}/teacher-attendance`                                          | Registra asistencia docente.                               | Path: `id` UUID + `RegisterTeacherAttendanceRequest`                       | `200 OK` + `SessionResponse`                  |
+| DELETE | `/api/v1/sessions/{id}`                                                             | Elimina una sesion.                                        | Path: `id` UUID.                                                           | `200 OK` + `"Sesion eliminada correctamente"` |
 
 ### CreateManualSessionRequest / UpdateSessionRequest
 
@@ -448,9 +446,7 @@ Los controladores devuelven una estructura de error equivalente a:
 
 ```json
 {
-  "baseScheduleIds": [
-    "uuid"
-  ]
+  "baseScheduleIds": ["uuid"]
 }
 ```
 
@@ -487,15 +483,15 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
-| --- | --- | --- | --- | --- |
-| POST | `/api/v1/workstations` | Crea un puesto de trabajo. | `CreateWorkstationRequest` | `201 Created` + `WorkstationResponse` |
-| GET | `/api/v1/workstations` | Lista puestos de trabajo. | No requiere body. | `200 OK` + `WorkstationResponse[]` |
-| GET | `/api/v1/workstations/{id}` | Obtiene un puesto de trabajo por id. | Path: `id` UUID. | `200 OK` + `WorkstationResponse` |
-| GET | `/api/v1/laboratories/{laboratoryId}/workstations` | Lista puestos por laboratorio. | Path: `laboratoryId` UUID. | `200 OK` + `WorkstationResponse[]` |
-| PUT | `/api/v1/workstations/{id}` | Actualiza un puesto de trabajo. | Path: `id` UUID + `UpdateWorkstationRequest` | `200 OK` + `WorkstationResponse` |
-| PATCH | `/api/v1/workstations/{id}/status` | Actualiza el estado del puesto de trabajo. | Path: `id` UUID + `UpdateWorkstationStatusRequest` | `200 OK` + `WorkstationResponse` |
-| DELETE | `/api/v1/workstations/{id}` | Elimina un puesto de trabajo. | Path: `id` UUID. | `200 OK` + `"Puesto de trabajo eliminado correctamente"` |
+| Metodo | Endpoint                                           | Descripcion                                | Entrada                                            | Respuesta                                                |
+| ------ | -------------------------------------------------- | ------------------------------------------ | -------------------------------------------------- | -------------------------------------------------------- |
+| POST   | `/api/v1/workstations`                             | Crea un puesto de trabajo.                 | `CreateWorkstationRequest`                         | `201 Created` + `WorkstationResponse`                    |
+| GET    | `/api/v1/workstations`                             | Lista puestos de trabajo.                  | No requiere body.                                  | `200 OK` + `WorkstationResponse[]`                       |
+| GET    | `/api/v1/workstations/{id}`                        | Obtiene un puesto de trabajo por id.       | Path: `id` UUID.                                   | `200 OK` + `WorkstationResponse`                         |
+| GET    | `/api/v1/laboratories/{laboratoryId}/workstations` | Lista puestos por laboratorio.             | Path: `laboratoryId` UUID.                         | `200 OK` + `WorkstationResponse[]`                       |
+| PUT    | `/api/v1/workstations/{id}`                        | Actualiza un puesto de trabajo.            | Path: `id` UUID + `UpdateWorkstationRequest`       | `200 OK` + `WorkstationResponse`                         |
+| PATCH  | `/api/v1/workstations/{id}/status`                 | Actualiza el estado del puesto de trabajo. | Path: `id` UUID + `UpdateWorkstationStatusRequest` | `200 OK` + `WorkstationResponse`                         |
+| DELETE | `/api/v1/workstations/{id}`                        | Elimina un puesto de trabajo.              | Path: `id` UUID.                                   | `200 OK` + `"Puesto de trabajo eliminado correctamente"` |
 
 ### CreateWorkstationRequest / UpdateWorkstationRequest
 
@@ -531,13 +527,13 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
-| --- | --- | --- | --- | --- |
-| POST | `/api/v1/equipment-categories` | Crea una categoria de equipo. | `CreateEquipmentCategoryRequest` | `201 Created` + `EquipmentCategoryResponse` |
-| GET | `/api/v1/equipment-categories` | Lista categorias de equipo. | No requiere body. | `200 OK` + `EquipmentCategoryResponse[]` |
-| GET | `/api/v1/equipment-categories/{id}` | Obtiene una categoria por id. | Path: `id` UUID. | `200 OK` + `EquipmentCategoryResponse` |
-| PUT | `/api/v1/equipment-categories/{id}` | Actualiza una categoria de equipo. | Path: `id` UUID + `UpdateEquipmentCategoryRequest` | `200 OK` + `EquipmentCategoryResponse` |
-| DELETE | `/api/v1/equipment-categories/{id}` | Elimina una categoria de equipo. | Path: `id` UUID. | `200 OK` + `"Categoria de equipo eliminada correctamente"` |
+| Metodo | Endpoint                            | Descripcion                        | Entrada                                            | Respuesta                                                  |
+| ------ | ----------------------------------- | ---------------------------------- | -------------------------------------------------- | ---------------------------------------------------------- |
+| POST   | `/api/v1/equipment-categories`      | Crea una categoria de equipo.      | `CreateEquipmentCategoryRequest`                   | `201 Created` + `EquipmentCategoryResponse`                |
+| GET    | `/api/v1/equipment-categories`      | Lista categorias de equipo.        | No requiere body.                                  | `200 OK` + `EquipmentCategoryResponse[]`                   |
+| GET    | `/api/v1/equipment-categories/{id}` | Obtiene una categoria por id.      | Path: `id` UUID.                                   | `200 OK` + `EquipmentCategoryResponse`                     |
+| PUT    | `/api/v1/equipment-categories/{id}` | Actualiza una categoria de equipo. | Path: `id` UUID + `UpdateEquipmentCategoryRequest` | `200 OK` + `EquipmentCategoryResponse`                     |
+| DELETE | `/api/v1/equipment-categories/{id}` | Elimina una categoria de equipo.   | Path: `id` UUID.                                   | `200 OK` + `"Categoria de equipo eliminada correctamente"` |
 
 ### CreateEquipmentCategoryRequest / UpdateEquipmentCategoryRequest
 
@@ -565,16 +561,16 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
-| --- | --- | --- | --- | --- |
-| POST | `/api/v1/equipment` | Crea un equipo. | `CreateEquipmentRequest` | `201 Created` + `EquipmentResponse` |
-| GET | `/api/v1/equipment` | Lista equipos. | No requiere body. | `200 OK` + `EquipmentResponse[]` |
-| GET | `/api/v1/equipment/{id}` | Obtiene un equipo por id. | Path: `id` UUID. | `200 OK` + `EquipmentResponse` |
-| GET | `/api/v1/laboratories/{laboratoryId}/equipment` | Lista equipos por laboratorio. | Path: `laboratoryId` UUID. | `200 OK` + `EquipmentResponse[]` |
-| GET | `/api/v1/workstations/{workstationId}/equipment` | Lista equipos por puesto de trabajo. | Path: `workstationId` UUID. | `200 OK` + `EquipmentResponse[]` |
-| PUT | `/api/v1/equipment/{id}` | Actualiza un equipo. | Path: `id` UUID + `UpdateEquipmentRequest` | `200 OK` + `EquipmentResponse` |
-| PATCH | `/api/v1/equipment/{id}/status` | Actualiza el estado del equipo. | Path: `id` UUID + `UpdateEquipmentStatusRequest` | `200 OK` + `EquipmentResponse` |
-| DELETE | `/api/v1/equipment/{id}` | Elimina un equipo. | Path: `id` UUID. | `200 OK` + `"Equipo eliminado correctamente"` |
+| Metodo | Endpoint                                         | Descripcion                          | Entrada                                          | Respuesta                                     |
+| ------ | ------------------------------------------------ | ------------------------------------ | ------------------------------------------------ | --------------------------------------------- |
+| POST   | `/api/v1/equipment`                              | Crea un equipo.                      | `CreateEquipmentRequest`                         | `201 Created` + `EquipmentResponse`           |
+| GET    | `/api/v1/equipment`                              | Lista equipos.                       | No requiere body.                                | `200 OK` + `EquipmentResponse[]`              |
+| GET    | `/api/v1/equipment/{id}`                         | Obtiene un equipo por id.            | Path: `id` UUID.                                 | `200 OK` + `EquipmentResponse`                |
+| GET    | `/api/v1/laboratories/{laboratoryId}/equipment`  | Lista equipos por laboratorio.       | Path: `laboratoryId` UUID.                       | `200 OK` + `EquipmentResponse[]`              |
+| GET    | `/api/v1/workstations/{workstationId}/equipment` | Lista equipos por puesto de trabajo. | Path: `workstationId` UUID.                      | `200 OK` + `EquipmentResponse[]`              |
+| PUT    | `/api/v1/equipment/{id}`                         | Actualiza un equipo.                 | Path: `id` UUID + `UpdateEquipmentRequest`       | `200 OK` + `EquipmentResponse`                |
+| PATCH  | `/api/v1/equipment/{id}/status`                  | Actualiza el estado del equipo.      | Path: `id` UUID + `UpdateEquipmentStatusRequest` | `200 OK` + `EquipmentResponse`                |
+| DELETE | `/api/v1/equipment/{id}`                         | Elimina un equipo.                   | Path: `id` UUID.                                 | `200 OK` + `"Equipo eliminado correctamente"` |
 
 ### CreateEquipmentRequest / UpdateEquipmentRequest
 
@@ -611,14 +607,14 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
-| --- | --- | --- | --- | --- |
-| POST | `/api/v1/installed-software` | Registra software instalado en un equipo de categoria `COMPUTER`. | `CreateInstalledSoftwareRequest` | `201 Created` + `InstalledSoftwareResponse` |
-| GET | `/api/v1/installed-software` | Lista el software instalado registrado. | No requiere body. | `200 OK` + `InstalledSoftwareResponse[]` |
-| GET | `/api/v1/installed-software/{id}` | Obtiene un registro de software instalado por id. | Path: `id` UUID. | `200 OK` + `InstalledSoftwareResponse` |
-| GET | `/api/v1/equipment/{equipmentId}/installed-software` | Lista el software instalado de un equipo especifico. | Path: `equipmentId` UUID. | `200 OK` + `InstalledSoftwareResponse[]` |
-| PUT | `/api/v1/installed-software/{id}` | Actualiza un registro de software instalado. | Path: `id` UUID + `UpdateInstalledSoftwareRequest` | `200 OK` + `InstalledSoftwareResponse` |
-| DELETE | `/api/v1/installed-software/{id}` | Elimina un registro de software instalado. | Path: `id` UUID. | `200 OK` + `"Software instalado eliminado correctamente"` |
+| Metodo | Endpoint                                             | Descripcion                                                       | Entrada                                            | Respuesta                                                 |
+| ------ | ---------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------- | --------------------------------------------------------- |
+| POST   | `/api/v1/installed-software`                         | Registra software instalado en un equipo de categoria `COMPUTER`. | `CreateInstalledSoftwareRequest`                   | `201 Created` + `InstalledSoftwareResponse`               |
+| GET    | `/api/v1/installed-software`                         | Lista el software instalado registrado.                           | No requiere body.                                  | `200 OK` + `InstalledSoftwareResponse[]`                  |
+| GET    | `/api/v1/installed-software/{id}`                    | Obtiene un registro de software instalado por id.                 | Path: `id` UUID.                                   | `200 OK` + `InstalledSoftwareResponse`                    |
+| GET    | `/api/v1/equipment/{equipmentId}/installed-software` | Lista el software instalado de un equipo especifico.              | Path: `equipmentId` UUID.                          | `200 OK` + `InstalledSoftwareResponse[]`                  |
+| PUT    | `/api/v1/installed-software/{id}`                    | Actualiza un registro de software instalado.                      | Path: `id` UUID + `UpdateInstalledSoftwareRequest` | `200 OK` + `InstalledSoftwareResponse`                    |
+| DELETE | `/api/v1/installed-software/{id}`                    | Elimina un registro de software instalado.                        | Path: `id` UUID.                                   | `200 OK` + `"Software instalado eliminado correctamente"` |
 
 ### CreateInstalledSoftwareRequest / UpdateInstalledSoftwareRequest
 
@@ -644,13 +640,13 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
-| --- | --- | --- | --- | --- |
-| POST | `/api/v1/incident-types` | Crea un tipo de incidencia. | `CreateIncidentTypeRequest` | `201 Created` + `IncidentTypeResponse` |
-| GET | `/api/v1/incident-types` | Lista tipos de incidencia. | No requiere body. | `200 OK` + `IncidentTypeResponse[]` |
-| GET | `/api/v1/incident-types/{id}` | Obtiene un tipo de incidencia por id. | Path: `id` UUID. | `200 OK` + `IncidentTypeResponse` |
-| PUT | `/api/v1/incident-types/{id}` | Actualiza un tipo de incidencia. | Path: `id` UUID + `UpdateIncidentTypeRequest` | `200 OK` + `IncidentTypeResponse` |
-| DELETE | `/api/v1/incident-types/{id}` | Elimina un tipo de incidencia sin incidencias asociadas. | Path: `id` UUID. | `200 OK` + `"Tipo de incidencia eliminado correctamente"` |
+| Metodo | Endpoint                      | Descripcion                                              | Entrada                                       | Respuesta                                                 |
+| ------ | ----------------------------- | -------------------------------------------------------- | --------------------------------------------- | --------------------------------------------------------- |
+| POST   | `/api/v1/incident-types`      | Crea un tipo de incidencia.                              | `CreateIncidentTypeRequest`                   | `201 Created` + `IncidentTypeResponse`                    |
+| GET    | `/api/v1/incident-types`      | Lista tipos de incidencia.                               | No requiere body.                             | `200 OK` + `IncidentTypeResponse[]`                       |
+| GET    | `/api/v1/incident-types/{id}` | Obtiene un tipo de incidencia por id.                    | Path: `id` UUID.                              | `200 OK` + `IncidentTypeResponse`                         |
+| PUT    | `/api/v1/incident-types/{id}` | Actualiza un tipo de incidencia.                         | Path: `id` UUID + `UpdateIncidentTypeRequest` | `200 OK` + `IncidentTypeResponse`                         |
+| DELETE | `/api/v1/incident-types/{id}` | Elimina un tipo de incidencia sin incidencias asociadas. | Path: `id` UUID.                              | `200 OK` + `"Tipo de incidencia eliminado correctamente"` |
 
 ### CreateIncidentTypeRequest / UpdateIncidentTypeRequest
 
@@ -684,14 +680,14 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
-| --- | --- | --- | --- | --- |
-| POST | `/api/v1/incidents` | Registra una incidencia. | `CreateIncidentRequest` | `201 Created` + `IncidentResponse` |
-| GET | `/api/v1/incidents` | Lista incidencias registradas. | No requiere body. | `200 OK` + `IncidentResponse[]` |
-| GET | `/api/v1/incidents/{id}` | Obtiene una incidencia por id. | Path: `id` UUID. | `200 OK` + `IncidentResponse` |
-| GET | `/api/v1/laboratories/{laboratoryId}/incidents` | Lista incidencias de un laboratorio. | Path: `laboratoryId` UUID. | `200 OK` + `IncidentResponse[]` |
-| PUT | `/api/v1/incidents/{id}` | Actualiza una incidencia. | Path: `id` UUID + `UpdateIncidentRequest` | `200 OK` + `IncidentResponse` |
-| PATCH | `/api/v1/incidents/{id}/status` | Cambia el estado de una incidencia. | Path: `id` UUID + `ChangeIncidentStatusRequest` | `200 OK` + `IncidentResponse` |
+| Metodo | Endpoint                                        | Descripcion                          | Entrada                                         | Respuesta                          |
+| ------ | ----------------------------------------------- | ------------------------------------ | ----------------------------------------------- | ---------------------------------- |
+| POST   | `/api/v1/incidents`                             | Registra una incidencia.             | `CreateIncidentRequest`                         | `201 Created` + `IncidentResponse` |
+| GET    | `/api/v1/incidents`                             | Lista incidencias registradas.       | No requiere body.                               | `200 OK` + `IncidentResponse[]`    |
+| GET    | `/api/v1/incidents/{id}`                        | Obtiene una incidencia por id.       | Path: `id` UUID.                                | `200 OK` + `IncidentResponse`      |
+| GET    | `/api/v1/laboratories/{laboratoryId}/incidents` | Lista incidencias de un laboratorio. | Path: `laboratoryId` UUID.                      | `200 OK` + `IncidentResponse[]`    |
+| PUT    | `/api/v1/incidents/{id}`                        | Actualiza una incidencia.            | Path: `id` UUID + `UpdateIncidentRequest`       | `200 OK` + `IncidentResponse`      |
+| PATCH  | `/api/v1/incidents/{id}/status`                 | Cambia el estado de una incidencia.  | Path: `id` UUID + `ChangeIncidentStatusRequest` | `200 OK` + `IncidentResponse`      |
 
 ### CreateIncidentRequest / UpdateIncidentRequest
 
@@ -716,3 +712,108 @@ Los controladores devuelven una estructura de error equivalente a:
   "solution": "string | null"
 }
 ```
+
+## 18. Dashboard
+
+El dashboard expone vistas agregadas para la operación diaria y para el análisis de ocupación.
+
+### DashboardSummaryResponse
+
+```json
+{
+  "generatedAt": "timestamp",
+  "laboratoryStatusCounts": {
+    "active": 0,
+    "underMaintenance": 0,
+    "closed": 0
+  },
+  "sessionsTodayCount": 0,
+  "freeLaboratoriesCount": 0,
+  "occupiedLaboratoriesCount": 0
+}
+```
+
+### DashboardOccupancyItemResponse
+
+```json
+{
+  "laboratoryId": "uuid",
+  "laboratoryName": "string",
+  "laboratoryCode": "string",
+  "currentSessionId": "uuid | null",
+  "occupancyPercent": 0,
+  "registeredStudentCount": 0,
+  "attendedStudentCount": 0
+}
+```
+
+### DashboardMetricsResponse
+
+```json
+{
+  "scope": "string",
+  "generatedAt": "timestamp",
+  "from": "YYYY-MM-DD",
+  "to": "YYYY-MM-DD",
+  "totalSessions": 0,
+  "completedSessions": 0,
+  "cancelledSessions": 0,
+  "averageOccupancyPercent": 0,
+  "averageRegisteredStudentCount": 0,
+  "averageAttendedStudentCount": 0
+}
+```
+
+### DashboardLayoutResponse
+
+```json
+{
+  "laboratoryId": "uuid",
+  "laboratoryName": "string",
+  "laboratoryCode": "string",
+  "rows": 0,
+  "columns": 0,
+  "workstations": [
+    {
+      "id": "uuid",
+      "code": "string",
+      "row": 1,
+      "column": 1,
+      "status": "ACTIVE | INACTIVE | UNDER_MAINTENANCE",
+      "equipmentCount": 0
+    }
+  ]
+}
+```
+
+### DashboardSessionTodayResponse
+
+```json
+{
+  "id": "uuid",
+  "baseScheduleId": "uuid | null",
+  "academicPeriodId": "uuid",
+  "teacherId": "uuid",
+  "subjectId": "uuid",
+  "laboratoryId": "uuid",
+  "date": "YYYY-MM-DD",
+  "startTime": "HH:mm:ss",
+  "endTime": "HH:mm:ss",
+  "registeredStudentCount": 30,
+  "attendedStudentCount": 0,
+  "status": "SCHEDULED | IN_PROGRESS | FINISHED | CANCELLED",
+  "teacherAttendance": "ARRIVED | LATE | ABSENT | NOT_RECORDED",
+  "createdAt": "timestamp",
+  "updatedAt": "timestamp"
+}
+```
+
+| Metodo | Endpoint                                                          | Descripcion                                          | Entrada                                                        | Respuesta                                     |
+| ------ | ----------------------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------- |
+| GET    | `/api/v1/dashboard/summary`                                       | Obtiene el resumen general del dashboard.            | No requiere body.                                              | `200 OK` + `DashboardSummaryResponse`         |
+| GET    | `/api/v1/dashboard/laboratories/occupancy`                        | Obtiene la ocupacion actual de los laboratorios.     | No requiere body.                                              | `200 OK` + `DashboardOccupancyItemResponse[]` |
+| GET    | `/api/v1/dashboard/sessions/today`                                | Obtiene las sesiones programadas para el dia actual. | No requiere body.                                              | `200 OK` + `DashboardSessionTodayResponse[]`  |
+| GET    | `/api/v1/dashboard/metrics/occupancy`                             | Obtiene metricas generales de ocupacion.             | Query opcional: `from`, `to`.                                  | `200 OK` + `DashboardMetricsResponse`         |
+| GET    | `/api/v1/dashboard/laboratories/{laboratoryId}/metrics`           | Obtiene metricas de ocupacion por laboratorio.       | Path: `laboratoryId` UUID + query opcional: `from`, `to`.      | `200 OK` + `DashboardMetricsResponse`         |
+| GET    | `/api/v1/dashboard/academic-programs/{academicProgramId}/metrics` | Obtiene metricas de ocupacion por carrera.           | Path: `academicProgramId` UUID + query opcional: `from`, `to`. | `200 OK` + `DashboardMetricsResponse`         |
+| GET    | `/api/v1/dashboard/laboratories/{laboratoryId}/layout`            | Obtiene la distribucion 2D del laboratorio.          | Path: `laboratoryId` UUID.                                     | `200 OK` + `DashboardLayoutResponse`          |
