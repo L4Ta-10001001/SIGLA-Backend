@@ -7,6 +7,9 @@ Este documento define los requerimientos funcionales del Sistema Integral de Ges
 - RF-001. Autenticacion de Usuarios: el sistema debe permitir que un usuario administrador inicie sesion mediante usuario y contrasena.
 - RF-002. Cierre de Sesion: el sistema debe permitir al usuario administrador cerrar su sesion de manera segura.
 - RF-002A. Gestionar Imagen de Usuario: el sistema debe permitir cargar, consultar y eliminar una imagen opcional por usuario.
+- RF-002B. Registro de Usuario: el sistema debe permitir registrar usuarios publicos con rol `TEACHER`.
+- RF-002C. Token JWT: el sistema debe generar un token JWT al iniciar sesion o registrar un usuario.
+- RF-002D. Usuario Autenticado: el sistema debe permitir consultar el usuario autenticado a partir del token JWT.
 
 ## Gestion Academica
 

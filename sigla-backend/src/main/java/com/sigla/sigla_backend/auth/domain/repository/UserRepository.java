@@ -13,6 +13,8 @@ public interface UserRepository {
 
     Optional<User> findById(UserId id);
 
+    Optional<User> findByEmail(Email email);
+
     List<User> findAll();
 
     boolean existsByEmail(Email email);

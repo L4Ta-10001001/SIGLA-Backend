@@ -37,7 +37,55 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-## 4. Auth - Usuarios
+## 4. Auth - Autenticacion
+
+### AuthResponse
+
+```json
+{
+  "tokenType": "Bearer",
+  "accessToken": "jwt",
+  "user": {
+    "id": "uuid",
+    "firstName": "string",
+    "lastName": "string",
+    "email": "string",
+    "role": "ADMIN | TEACHER",
+    "enabled": true,
+    "createdAt": "timestamp",
+    "updatedAt": "timestamp"
+  }
+}
+```
+
+| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
+| --- | --- | --- | --- | --- |
+| POST | `/api/v1/auth/login` | Autentica un usuario y devuelve un JWT. | `LoginRequest` | `200 OK` + `AuthResponse` |
+| POST | `/api/v1/auth/register` | Registra un usuario publico con rol `TEACHER` y devuelve un JWT. | `RegisterRequest` | `201 Created` + `AuthResponse` |
+| GET | `/api/v1/auth/me` | Obtiene el usuario autenticado desde el JWT. | Header `Authorization: Bearer <token>`. | `200 OK` + `UserResponse` |
+| POST | `/api/v1/auth/logout` | Cierra la sesion en cliente eliminando el JWT local. | Header `Authorization: Bearer <token>`. | `200 OK` + `"Sesion cerrada correctamente"` |
+
+### LoginRequest
+
+```json
+{
+  "email": "string",
+  "password": "string"
+}
+```
+
+### RegisterRequest
+
+```json
+{
+  "firstName": "string",
+  "lastName": "string",
+  "email": "string",
+  "password": "string"
+}
+```
+
+## 5. Auth - Usuarios
 
 ### UserResponse
 
@@ -114,7 +162,7 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-## 5. Academic - Facultades
+## 6. Academic - Facultades
 
 ### FacultyResponse
 
@@ -143,7 +191,7 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-## 6. Academic - Carreras
+## 7. Academic - Carreras
 
 ### AcademicProgramResponse
 
@@ -175,7 +223,7 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-## 7. Academic - Periodos Academicos
+## 8. Academic - Periodos Academicos
 
 ### AcademicPeriodResponse
 
@@ -213,7 +261,7 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-## 8. Academic - Materias
+## 9. Academic - Materias
 
 ### SubjectResponse
 
@@ -247,7 +295,7 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-## 9. Academic - Asignacion Docente-Materia
+## 10. Academic - Asignacion Docente-Materia
 
 ### TeacherSubjectAssignmentResponse
 
@@ -284,7 +332,7 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-## 10. Laboratory - Laboratorios
+## 11. Laboratory - Laboratorios
 
 ### LaboratoryCategoryResponse
 
@@ -378,7 +426,7 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-## 11. Scheduling - Horarios Base
+## 12. Scheduling - Horarios Base
 
 ### BaseScheduleResponse
 
@@ -424,7 +472,7 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-## 12. Scheduling - Sesiones
+## 13. Scheduling - Sesiones
 
 ### SessionResponse
 
@@ -502,7 +550,7 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-## 13. Inventory - Puestos de Trabajo
+## 14. Inventory - Puestos de Trabajo
 
 ### WorkstationResponse
 
@@ -548,7 +596,7 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-## 14. Inventory - Equipos
+## 15. Inventory - Equipos
 
 ### EquipmentCategoryResponse
 
@@ -628,7 +676,7 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-## 15. Inventory - Software Instalado
+## 16. Inventory - Software Instalado
 
 ### InstalledSoftwareResponse
 
@@ -662,7 +710,7 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-## 16. Incident - Tipos de Incidencia
+## 17. Incident - Tipos de Incidencia
 
 ### IncidentTypeResponse
 
@@ -693,7 +741,7 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-## 17. Incident - Incidencias
+## 18. Incident - Incidencias
 
 ### IncidentResponse
 
@@ -767,7 +815,7 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-## 18. Dashboard
+## 19. Dashboard
 
 El dashboard expone vistas agregadas para la operación diaria y para el análisis de ocupación.
 

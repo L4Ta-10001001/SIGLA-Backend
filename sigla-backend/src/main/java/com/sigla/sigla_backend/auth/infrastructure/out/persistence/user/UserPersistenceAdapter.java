@@ -33,6 +33,12 @@ public class UserPersistenceAdapter implements UserRepository {
     }
 
     @Override
+    public Optional<User> findByEmail(Email email) {
+        return userJpaRepository.findByEmailIgnoreCase(email.value())
+            .map(UserPersistenceMapper::toDomain);
+    }
+
+    @Override
     public List<User> findAll() {
         return userJpaRepository.findAll()
             .stream()

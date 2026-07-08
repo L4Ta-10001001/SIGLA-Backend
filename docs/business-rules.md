@@ -5,8 +5,10 @@ Este documento define las reglas de negocio principales del Sistema Integral de 
 ## Autenticacion
 
 - RN-001. Solo los usuarios autenticados podran acceder a las funcionalidades protegidas del sistema.
-- RN-002. Durante el MVP unicamente el rol `ADMINISTRADOR` podra acceder a la plataforma. El rol `DOCENTE` queda reservado para fases futuras.
-- RN-003. Los usuarios administradores seran creados mediante datos semilla o configuracion inicial, no mediante registro publico.
+- RN-002. La autenticacion se realizara mediante JWT enviado en el encabezado `Authorization: Bearer <token>`.
+- RN-003. Las contrasenas deberan almacenarse usando hash seguro con BCrypt.
+- RN-003A. El registro publico creara usuarios con rol `TEACHER`; los usuarios `ADMIN` seran creados mediante datos semilla o gestion administrativa protegida.
+- RN-003B. Los usuarios deshabilitados no podran iniciar sesion.
 
 ## Academicas
 
