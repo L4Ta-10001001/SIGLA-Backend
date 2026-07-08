@@ -20,6 +20,7 @@ import com.sigla.sigla_backend.scheduling.domain.exception.SessionNotFoundExcept
 import com.sigla.sigla_backend.scheduling.domain.exception.SessionTeacherConflictException;
 import com.sigla.sigla_backend.scheduling.domain.exception.SubjectNotValidException;
 import com.sigla.sigla_backend.scheduling.domain.exception.TeacherScheduleConflictException;
+import com.sigla.sigla_backend.scheduling.domain.exception.TeacherAttendanceNotAllowedForSessionStatusException;
 import com.sigla.sigla_backend.scheduling.domain.exception.TeacherSubjectAssignmentRequiredException;
 
 @RestControllerAdvice(assignableTypes = SessionController.class)
@@ -49,7 +50,8 @@ public class SessionExceptionHandler {
         LaboratoryNotActiveException.class,
         TeacherSubjectAssignmentRequiredException.class,
         BaseScheduleDoesNotBelongToAcademicPeriodException.class,
-        InvalidSessionStatusTransitionException.class
+        InvalidSessionStatusTransitionException.class,
+        TeacherAttendanceNotAllowedForSessionStatusException.class
     })
     public ResponseEntity<ApiErrorResponse> handleUnprocessable(RuntimeException exception) {
         return build(HttpStatus.UNPROCESSABLE_ENTITY, exception.getMessage(), List.of());
