@@ -6,6 +6,7 @@ import com.sigla.sigla_backend.academic.domain.valueobject.AcademicPeriodId;
 import com.sigla.sigla_backend.academic.domain.valueobject.SubjectId;
 import com.sigla.sigla_backend.academic.domain.valueobject.TeacherId;
 import com.sigla.sigla_backend.scheduling.domain.exception.InvalidSessionStatusTransitionException;
+import com.sigla.sigla_backend.scheduling.domain.exception.TeacherAttendanceNotAllowedForSessionStatusException;
 import com.sigla.sigla_backend.scheduling.domain.valueobject.BaseScheduleId;
 import com.sigla.sigla_backend.scheduling.domain.valueobject.LaboratoryId;
 import com.sigla.sigla_backend.scheduling.domain.valueobject.SessionDate;
@@ -190,6 +191,10 @@ public class Session {
     }
 
     public void registerTeacherAttendance(TeacherAttendance newTeacherAttendance) {
+        if (status != SessionStatus.SCHEDULED && status != SessionStatus.IN_PROGRESS) {
+            throw new TeacherAttendanceNotAllowedForSessionStatusException(status);
+        }
+
         this.teacherAttendance = Objects.requireNonNull(newTeacherAttendance, "La asistencia docente de la sesion es obligatoria");
         this.updatedAt = DomainTimestamp.now();
     }
