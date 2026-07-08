@@ -69,6 +69,8 @@ Responsabilidades:
 - Gestion de usuarios.
 - Gestion de roles.
 - Generacion y validacion de JWT.
+- Registro publico de usuarios con rol docente.
+- Inicio de sesion contra usuarios persistidos.
 - Gestion de imagen de perfil.
 
 Dependencias:
