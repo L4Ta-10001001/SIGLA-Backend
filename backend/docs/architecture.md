@@ -81,7 +81,7 @@ Cada capa posee responsabilidades claramente definidas.
 ## 6. Organizacion de Dominios
 
 ```text
-sigla-backend/
+backend/
 `-- src/main/java/com/sigla/
     +-- auth/
     +-- academic/
@@ -281,8 +281,8 @@ sigla/
 +-- infra/
 |   +-- docker/
 |   `-- scripts/
-+-- sigla-backend/
-+-- sigla-frontend/
++-- backend/
++-- frontend/
 +-- .gitignore
 `-- README.md
 ```

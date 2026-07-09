@@ -14,7 +14,7 @@ El sistema busca optimizar la utilización de recursos académicos mediante una 
 
 Este repositorio es un **monorepo** que contiene tanto el backend como el frontend de la solución:
 
-- **`./sigla-backend/`** — Backend en Java + Spring Boot (arquitectura hexagonal, monolito modular)
+- **`./backend/`** — Backend en Java + Spring Boot (arquitectura hexagonal, monolito modular)
 - **`./frontend/`** — Frontend en React 18 + Vite 6 + Tailwind CSS v4
 
 ## Objetivos
@@ -53,7 +53,7 @@ La arquitectura busca garantizar:
 
 # Tecnologías
 
-## Backend (`./sigla-backend/`)
+## Backend (`./backend/`)
 
 - Java 21
 - Spring Boot 3
@@ -285,7 +285,7 @@ Visualización operativa de laboratorios.
 ```text
 SIGLA-Backend/
 │
-├── sigla-backend/              # Backend Spring Boot
+├── backend/                    # Backend Spring Boot
 │   ├── Dockerfile
 │   ├── pom.xml
 │   └── src/
