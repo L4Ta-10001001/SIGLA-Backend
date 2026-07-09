@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom"
 import { ProtectedRoute } from "./ProtectedRoute"
+import { ErrorBoundary } from "../components/ErrorBoundary"
 import { AppLayout } from "../components/AppLayout"
 import { LoginPage } from "../pages/auth/LoginPage"
 import { DashboardPage } from "../pages/dashboard/DashboardPage"
@@ -15,22 +16,22 @@ export function AppRouter() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<PublicStatusPage />} />
-        <Route path="/login" element={<LoginPage />} />
+        <Route path="/" element={<ErrorBoundary><PublicStatusPage /></ErrorBoundary>} />
+        <Route path="/login" element={<ErrorBoundary><LoginPage /></ErrorBoundary>} />
         <Route
           element={
             <ProtectedRoute>
-              <AppLayout />
+              <ErrorBoundary><AppLayout /></ErrorBoundary>
             </ProtectedRoute>
           }
         >
-          <Route path="/dashboard" element={<DashboardPage />} />
-          <Route path="/academic" element={<AcademicPage />} />
-          <Route path="/laboratories" element={<LaboratoriesPage />} />
-          <Route path="/admin/inventory" element={<InventoryPage />} />
-          <Route path="/admin/incidents" element={<IncidentsPage />} />
-          <Route path="/scheduling/base-schedules" element={<BaseSchedulesPage />} />
-          <Route path="/sessions" element={<SessionsPage />} />
+          <Route path="/dashboard" element={<ErrorBoundary><DashboardPage /></ErrorBoundary>} />
+          <Route path="/academic" element={<ErrorBoundary><AcademicPage /></ErrorBoundary>} />
+          <Route path="/laboratories" element={<ErrorBoundary><LaboratoriesPage /></ErrorBoundary>} />
+          <Route path="/admin/inventory" element={<ErrorBoundary><InventoryPage /></ErrorBoundary>} />
+          <Route path="/admin/incidents" element={<ErrorBoundary><IncidentsPage /></ErrorBoundary>} />
+          <Route path="/scheduling/base-schedules" element={<ErrorBoundary><BaseSchedulesPage /></ErrorBoundary>} />
+          <Route path="/sessions" element={<ErrorBoundary><SessionsPage /></ErrorBoundary>} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
