@@ -13,10 +13,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.sigla.sigla_backend.auth.domain.valueobject.UserRole;
 import com.sigla.sigla_backend.auth.application.userimage.dto.UserImageResponse;
 import com.sigla.sigla_backend.auth.application.userimage.usecase.DeleteUserImageUseCase;
 import com.sigla.sigla_backend.auth.application.userimage.usecase.GetUserImageUseCase;
@@ -84,8 +86,8 @@ public class UserController {
     }
 
     @GetMapping
-    public ResponseEntity<List<UserResponse>> findAll() {
-        return ResponseEntity.ok(listUsersUseCase.execute());
+    public ResponseEntity<List<UserResponse>> findAll(@RequestParam(required = false) UserRole role) {
+        return ResponseEntity.ok(listUsersUseCase.execute(role));
     }
 
     @GetMapping("/{id}")

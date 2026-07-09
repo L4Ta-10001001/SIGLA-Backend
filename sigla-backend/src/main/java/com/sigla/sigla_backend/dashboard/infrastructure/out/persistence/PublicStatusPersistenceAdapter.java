@@ -1,0 +1,313 @@
+package com.sigla.sigla_backend.dashboard.infrastructure.out.persistence;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import org.springframework.stereotype.Component;
+
+import com.sigla.sigla_backend.academic.infrastructure.out.persistence.subject.SubjectJpaEntity;
+import com.sigla.sigla_backend.academic.infrastructure.out.persistence.subject.SubjectJpaRepository;
+import com.sigla.sigla_backend.auth.infrastructure.out.persistence.user.UserJpaEntity;
+import com.sigla.sigla_backend.auth.infrastructure.out.persistence.user.UserJpaRepository;
+import com.sigla.sigla_backend.auth.infrastructure.out.persistence.userimage.UserImageJpaEntity;
+import com.sigla.sigla_backend.auth.infrastructure.out.persistence.userimage.UserImageJpaRepository;
+import com.sigla.sigla_backend.dashboard.application.dto.PublicCurrentSessionResponse;
+import com.sigla.sigla_backend.dashboard.application.dto.PublicEquipmentItemResponse;
+import com.sigla.sigla_backend.dashboard.application.dto.PublicIncidentSummaryResponse;
+import com.sigla.sigla_backend.dashboard.application.dto.PublicInventorySummaryResponse;
+import com.sigla.sigla_backend.dashboard.application.dto.PublicLaboratoryInventoryResponse;
+import com.sigla.sigla_backend.dashboard.application.dto.PublicLaboratoryStatusResponse;
+import com.sigla.sigla_backend.dashboard.application.dto.PublicNextSessionResponse;
+import com.sigla.sigla_backend.dashboard.application.dto.PublicSessionTodayResponse;
+import com.sigla.sigla_backend.dashboard.application.dto.PublicWorkstationItemResponse;
+import com.sigla.sigla_backend.dashboard.application.query.PublicStatusQueryRepository;
+import com.sigla.sigla_backend.dashboard.domain.exception.DashboardResourceNotFoundException;
+import com.sigla.sigla_backend.incident.domain.model.Incident;
+import com.sigla.sigla_backend.incident.domain.model.IncidentSeverity;
+import com.sigla.sigla_backend.incident.domain.model.IncidentStatus;
+import com.sigla.sigla_backend.incident.domain.repository.IncidentRepository;
+import com.sigla.sigla_backend.inventory.domain.model.EquipmentStatus;
+import com.sigla.sigla_backend.inventory.domain.model.WorkstationStatus;
+import com.sigla.sigla_backend.inventory.infrastructure.out.persistence.equipment.EquipmentJpaEntity;
+import com.sigla.sigla_backend.inventory.infrastructure.out.persistence.equipment.EquipmentJpaRepository;
+import com.sigla.sigla_backend.inventory.infrastructure.out.persistence.workstation.WorkstationJpaEntity;
+import com.sigla.sigla_backend.inventory.infrastructure.out.persistence.workstation.WorkstationJpaRepository;
+import com.sigla.sigla_backend.laboratory.domain.model.LaboratoryStatus;
+import com.sigla.sigla_backend.laboratory.infrastructure.out.persistence.laboratory.LaboratoryJpaEntity;
+import com.sigla.sigla_backend.laboratory.infrastructure.out.persistence.laboratory.LaboratoryJpaRepository;
+import com.sigla.sigla_backend.scheduling.domain.model.SessionStatus;
+import com.sigla.sigla_backend.scheduling.infrastructure.out.persistence.session.SessionJpaEntity;
+import com.sigla.sigla_backend.scheduling.infrastructure.out.persistence.session.SessionJpaRepository;
+
+@Component
+public class PublicStatusPersistenceAdapter implements PublicStatusQueryRepository {
+
+    private final LaboratoryJpaRepository laboratoryRepository;
+    private final SessionJpaRepository sessionRepository;
+    private final WorkstationJpaRepository workstationRepository;
+    private final EquipmentJpaRepository equipmentRepository;
+    private final IncidentRepository incidentRepository;
+    private final SubjectJpaRepository subjectRepository;
+    private final UserJpaRepository userRepository;
+    private final UserImageJpaRepository userImageRepository;
+
+    public PublicStatusPersistenceAdapter(
+            LaboratoryJpaRepository laboratoryRepository,
+            SessionJpaRepository sessionRepository,
+            WorkstationJpaRepository workstationRepository,
+            EquipmentJpaRepository equipmentRepository,
+            IncidentRepository incidentRepository,
+            SubjectJpaRepository subjectRepository,
+            UserJpaRepository userRepository,
+            UserImageJpaRepository userImageRepository) {
+        this.laboratoryRepository = laboratoryRepository;
+        this.sessionRepository = sessionRepository;
+        this.workstationRepository = workstationRepository;
+        this.equipmentRepository = equipmentRepository;
+        this.incidentRepository = incidentRepository;
+        this.subjectRepository = subjectRepository;
+        this.userRepository = userRepository;
+        this.userImageRepository = userImageRepository;
+    }
+
+    @Override
+    public List<PublicLaboratoryStatusResponse> getLaboratoriesStatus(LocalDate today, LocalTime now) {
+        var sessionsByLaboratoryId = sessionRepository.findAllByDate(today).stream()
+                .collect(Collectors.groupingBy(SessionJpaEntity::getLaboratoryId));
+        var workstationsByLaboratoryId = workstationRepository.findAll().stream()
+                .collect(Collectors.groupingBy(WorkstationJpaEntity::getLaboratoryId));
+        var incidentsByLaboratoryId = incidentRepository.findAll().stream()
+                .collect(Collectors.groupingBy(incident -> incident.laboratoryId().value()));
+        var subjectNameById = subjectNameById();
+        var teacherNameById = teacherNameById();
+        var teacherImageUrlById = teacherImageUrlById();
+
+        return laboratoryRepository.findAll().stream()
+                .sorted(Comparator.comparing(LaboratoryJpaEntity::getCode))
+                .map(laboratory -> toLaboratoryStatus(
+                        laboratory,
+                        sessionsByLaboratoryId.getOrDefault(laboratory.getId(), List.of()),
+                        workstationsByLaboratoryId.getOrDefault(laboratory.getId(), List.of()),
+                        incidentsByLaboratoryId.getOrDefault(laboratory.getId(), List.of()),
+                        subjectNameById,
+                        teacherNameById,
+                        teacherImageUrlById,
+                        now))
+                .toList();
+    }
+
+    @Override
+    public List<PublicSessionTodayResponse> getSessionsToday(LocalDate today) {
+        var laboratoryById = laboratoryRepository.findAll().stream()
+                .collect(Collectors.toMap(LaboratoryJpaEntity::getId, Function.identity()));
+        var subjectNameById = subjectNameById();
+        var teacherNameById = teacherNameById();
+        var teacherImageUrlById = teacherImageUrlById();
+
+        return sessionRepository.findAllByDate(today).stream()
+                .sorted(Comparator.comparing(SessionJpaEntity::getStartTime))
+                .map(session -> {
+                    var laboratory = laboratoryById.get(session.getLaboratoryId());
+                    return new PublicSessionTodayResponse(
+                            session.getId(),
+                            session.getSubjectId(),
+                            session.getLaboratoryId(),
+                            session.getTeacherId(),
+                            subjectNameById.get(session.getSubjectId()),
+                            teacherNameById.get(session.getTeacherId()),
+                            teacherImageUrlById.get(session.getTeacherId()),
+                            laboratory == null ? null : laboratory.getName(),
+                            laboratory == null ? null : laboratory.getCode(),
+                            session.getStartTime(),
+                            session.getEndTime(),
+                            session.getRegisteredStudentCount(),
+                            session.getStatus());
+                })
+                .toList();
+    }
+
+    @Override
+    public PublicLaboratoryInventoryResponse getLaboratoryInventory(UUID laboratoryId) {
+        if (!laboratoryRepository.existsById(laboratoryId)) {
+            throw new DashboardResourceNotFoundException("El laboratorio solicitado no existe");
+        }
+
+        var allEquipment = equipmentRepository.findByLaboratoryId(laboratoryId);
+        var equipmentByWorkstationId = allEquipment.stream()
+                .filter(equipment -> equipment.getWorkstationId() != null)
+                .collect(Collectors.toMap(EquipmentJpaEntity::getWorkstationId, Function.identity()));
+
+        var workstations = workstationRepository.findByLaboratoryId(laboratoryId).stream()
+                .sorted(Comparator.comparingInt(WorkstationJpaEntity::getRowNumber)
+                        .thenComparingInt(WorkstationJpaEntity::getColumnNumber))
+                .toList();
+
+        var devices = allEquipment.stream()
+                .filter(equipment -> equipment.getWorkstationId() == null)
+                .toList();
+
+        return new PublicLaboratoryInventoryResponse(
+                laboratoryId,
+                workstations.size(),
+                countByStatus(workstations, WorkstationJpaEntity::getStatus, WorkstationStatus.ACTIVE),
+                countByStatus(workstations, WorkstationJpaEntity::getStatus, WorkstationStatus.UNDER_MAINTENANCE),
+                countByStatus(workstations, WorkstationJpaEntity::getStatus, WorkstationStatus.INACTIVE),
+                allEquipment.size(),
+                countByStatus(allEquipment, EquipmentJpaEntity::getStatus, EquipmentStatus.ACTIVE),
+                countByStatus(allEquipment, EquipmentJpaEntity::getStatus, EquipmentStatus.UNDER_MAINTENANCE),
+                workstations.stream()
+                        .map(workstation -> toWorkstationItem(workstation, equipmentByWorkstationId.get(workstation.getId())))
+                        .toList(),
+                devices.stream().map(this::toEquipmentItem).toList());
+    }
+
+    private PublicLaboratoryStatusResponse toLaboratoryStatus(
+            LaboratoryJpaEntity laboratory,
+            List<SessionJpaEntity> todaySessions,
+            List<WorkstationJpaEntity> workstations,
+            List<Incident> incidents,
+            Map<UUID, String> subjectNameById,
+            Map<UUID, String> teacherNameById,
+            Map<UUID, String> teacherImageUrlById,
+            LocalTime now) {
+
+        var currentSession = resolveCurrentSession(laboratory, todaySessions, now);
+        var nextSession = resolveNextSession(todaySessions, currentSession, now);
+
+        return new PublicLaboratoryStatusResponse(
+                laboratory.getId(),
+                laboratory.getFacultyId(),
+                laboratory.getCategoryId(),
+                laboratory.getCode(),
+                laboratory.getName(),
+                laboratory.getCapacity(),
+                laboratory.getStatus(),
+                currentSession == null ? null
+                        : toCurrentSessionResponse(currentSession, subjectNameById, teacherNameById, teacherImageUrlById),
+                nextSession == null ? null
+                        : toNextSessionResponse(nextSession, subjectNameById, teacherNameById, teacherImageUrlById),
+                workstations.isEmpty() ? null : toInventorySummary(workstations),
+                incidents.isEmpty() ? PublicIncidentSummaryResponse.empty() : toIncidentSummary(incidents));
+    }
+
+    private SessionJpaEntity resolveCurrentSession(
+            LaboratoryJpaEntity laboratory, List<SessionJpaEntity> todaySessions, LocalTime now) {
+        if (laboratory.getStatus() == LaboratoryStatus.UNDER_MAINTENANCE
+                || laboratory.getStatus() == LaboratoryStatus.CLOSED) {
+            return null;
+        }
+
+        return todaySessions.stream()
+                .filter(session -> session.getStatus() != SessionStatus.CANCELLED)
+                .filter(session -> session.getStatus() == SessionStatus.IN_PROGRESS
+                        || (!now.isBefore(session.getStartTime()) && now.isBefore(session.getEndTime())))
+                .min(Comparator.comparing(SessionJpaEntity::getStartTime))
+                .orElse(null);
+    }
+
+    private SessionJpaEntity resolveNextSession(
+            List<SessionJpaEntity> todaySessions, SessionJpaEntity currentSession, LocalTime now) {
+        return todaySessions.stream()
+                .filter(session -> session.getStatus() == SessionStatus.SCHEDULED)
+                .filter(session -> session.getStartTime().isAfter(now))
+                .filter(session -> currentSession == null || !session.getId().equals(currentSession.getId()))
+                .min(Comparator.comparing(SessionJpaEntity::getStartTime))
+                .orElse(null);
+    }
+
+    private PublicCurrentSessionResponse toCurrentSessionResponse(
+            SessionJpaEntity session,
+            Map<UUID, String> subjectNameById,
+            Map<UUID, String> teacherNameById,
+            Map<UUID, String> teacherImageUrlById) {
+        return new PublicCurrentSessionResponse(
+                session.getSubjectId(),
+                subjectNameById.get(session.getSubjectId()),
+                session.getTeacherId(),
+                teacherNameById.get(session.getTeacherId()),
+                teacherImageUrlById.get(session.getTeacherId()),
+                session.getStartTime(),
+                session.getEndTime(),
+                session.getRegisteredStudentCount(),
+                session.getStatus());
+    }
+
+    private PublicNextSessionResponse toNextSessionResponse(
+            SessionJpaEntity session,
+            Map<UUID, String> subjectNameById,
+            Map<UUID, String> teacherNameById,
+            Map<UUID, String> teacherImageUrlById) {
+        return new PublicNextSessionResponse(
+                session.getSubjectId(),
+                subjectNameById.get(session.getSubjectId()),
+                session.getTeacherId(),
+                teacherNameById.get(session.getTeacherId()),
+                teacherImageUrlById.get(session.getTeacherId()),
+                session.getStartTime(),
+                session.getEndTime());
+    }
+
+    private PublicInventorySummaryResponse toInventorySummary(List<WorkstationJpaEntity> workstations) {
+        return new PublicInventorySummaryResponse(
+                workstations.size(),
+                countByStatus(workstations, WorkstationJpaEntity::getStatus, WorkstationStatus.ACTIVE),
+                countByStatus(workstations, WorkstationJpaEntity::getStatus, WorkstationStatus.UNDER_MAINTENANCE),
+                countByStatus(workstations, WorkstationJpaEntity::getStatus, WorkstationStatus.INACTIVE));
+    }
+
+    private PublicIncidentSummaryResponse toIncidentSummary(List<Incident> incidents) {
+        long open = incidents.stream().filter(incident -> incident.status() == IncidentStatus.OPEN).count();
+        long inProgress = incidents.stream().filter(incident -> incident.status() == IncidentStatus.IN_PROGRESS).count();
+        long critical = incidents.stream()
+                .filter(incident -> incident.severity() == IncidentSeverity.CRITICAL)
+                .filter(incident -> incident.status() == IncidentStatus.OPEN || incident.status() == IncidentStatus.IN_PROGRESS)
+                .count();
+        return new PublicIncidentSummaryResponse(open, critical, inProgress);
+    }
+
+    private PublicWorkstationItemResponse toWorkstationItem(WorkstationJpaEntity workstation, EquipmentJpaEntity equipment) {
+        return new PublicWorkstationItemResponse(
+                workstation.getId(),
+                workstation.getLaboratoryId(),
+                workstation.getCode(),
+                workstation.getRowNumber(),
+                workstation.getColumnNumber(),
+                workstation.getStatus(),
+                equipment == null ? null : toEquipmentItem(equipment));
+    }
+
+    private PublicEquipmentItemResponse toEquipmentItem(EquipmentJpaEntity equipment) {
+        return new PublicEquipmentItemResponse(
+                equipment.getId(),
+                equipment.getCategoryId(),
+                equipment.getCode(),
+                equipment.getName(),
+                equipment.getStatus());
+    }
+
+    private <T, S> int countByStatus(List<T> items, Function<T, S> statusExtractor, S status) {
+        return (int) items.stream().filter(item -> statusExtractor.apply(item) == status).count();
+    }
+
+    private Map<UUID, String> subjectNameById() {
+        return subjectRepository.findAll().stream()
+                .collect(Collectors.toMap(SubjectJpaEntity::getId, SubjectJpaEntity::getName));
+    }
+
+    private Map<UUID, String> teacherNameById() {
+        return userRepository.findAll().stream()
+                .collect(Collectors.toMap(UserJpaEntity::getId,
+                        user -> user.getFirstName() + " " + user.getLastName()));
+    }
+
+    private Map<UUID, String> teacherImageUrlById() {
+        return userImageRepository.findAll().stream()
+                .collect(Collectors.toMap(UserImageJpaEntity::getUserId, UserImageJpaEntity::getPublicUrl));
+    }
+}

@@ -1,6 +1,6 @@
 # Requerimientos Funcionales SIGLA
 
-Este documento define los requerimientos funcionales del Sistema Integral de Gestion de Laboratorios Academicos (SIGLA). Los requerimientos RF-001 a RF-081 corresponden a funcionalidades implementadas o priorizadas. Los requerimientos RF-F005 a RF-F007 quedan definidos para fases futuras.
+Este documento define los requerimientos funcionales del Sistema Integral de Gestion de Laboratorios Academicos (SIGLA). Los requerimientos RF-001 a RF-083 corresponden a funcionalidades implementadas o priorizadas. Los requerimientos RF-F005 a RF-F007 quedan definidos para fases futuras.
 
 ## Login y Logout
 
@@ -88,6 +88,10 @@ Este documento define los requerimientos funcionales del Sistema Integral de Ges
 - RF-047. Visualizar Ocupacion de Laboratorios: el sistema debe calcular y mostrar el porcentaje de ocupacion de cada laboratorio utilizando la capacidad maxima registrada y la cantidad de estudiantes asistentes de la sesion en curso.
 - RF-048. Gestionar Cantidad de Estudiantes en Horarios Base: el sistema debe permitir registrar la cantidad de estudiantes registrados en un horario base para replicarla en las sesiones generadas automaticamente.
 - RF-049. Gestionar Asistencia de Estudiantes por Sesion: el sistema debe permitir modificar la cantidad de estudiantes asistentes en cada sesion sin modificar la cantidad planificada de estudiantes registrados.
+- RF-049A. Consultar Estado Publico de Laboratorios: el sistema debe exponer, sin autenticacion, el estado de todos los laboratorios con su sesion actual y proxima, y un resumen de inventario e incidencias, para su uso en una pantalla publica.
+- RF-049B. Consultar Sesiones Publicas del Dia: el sistema debe exponer, sin autenticacion, las sesiones programadas para el dia actual con los nombres de materia y docente resueltos.
+- RF-049C. Consultar Inventario Publico por Laboratorio: el sistema debe exponer, sin autenticacion, el inventario completo (puestos de trabajo y equipos) de un laboratorio.
+- RF-049D. Consultar Incidencias Publicas por Laboratorio: el sistema debe exponer, sin autenticacion, unicamente las incidencias activas (`ABIERTA`, `EN_PROCESO`) de un laboratorio.
 
 ## Gestion de Inventario
 

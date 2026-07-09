@@ -11,6 +11,8 @@ import com.sigla.sigla_backend.incident.application.incidentimage.dto.IncidentIm
 import com.sigla.sigla_backend.incident.application.incidentimage.usecase.DeleteIncidentImageUseCase;
 import com.sigla.sigla_backend.incident.application.incidentimage.usecase.ListIncidentImagesUseCase;
 import com.sigla.sigla_backend.incident.application.incidentimage.usecase.UploadIncidentImageUseCase;
+import com.sigla.sigla_backend.incident.domain.model.IncidentPriority;
+import com.sigla.sigla_backend.incident.domain.model.IncidentStatus;
 import com.sigla.sigla_backend.shared.infrastructure.in.web.MultipartImageMapper;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -23,6 +25,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
@@ -74,8 +77,10 @@ public class IncidentController {
     }
 
     @GetMapping("/incidents")
-    public ResponseEntity<List<IncidentResponse>> list() {
-        return ResponseEntity.ok(listUseCase.execute());
+    public ResponseEntity<List<IncidentResponse>> list(
+            @RequestParam(required = false) IncidentStatus status,
+            @RequestParam(required = false) IncidentPriority priority) {
+        return ResponseEntity.ok(listUseCase.execute(status, priority));
     }
 
     @GetMapping("/incidents/{id}")

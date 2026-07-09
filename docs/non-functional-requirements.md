@@ -29,7 +29,7 @@ modulo/
 
 - RNF-010. Autenticacion: el sistema debera requerir autenticacion para acceder a funcionalidades protegidas, mediante Spring Security o Clerk.
 - RNF-011. Proteccion de Contrasenas: las contrasenas deberan almacenarse utilizando algoritmos de hash seguros, por ejemplo BCrypt.
-- RNF-012. Control de Acceso: el sistema debera restringir el acceso a funcionalidades administrativas a usuarios autenticados.
+- RNF-012. Control de Acceso: el sistema debera restringir el acceso a funcionalidades administrativas a usuarios autenticados. Como unica excepcion, los endpoints de solo lectura bajo `/api/v1/public/**` (pantalla publica del modulo `dashboard`) quedan exentos de autenticacion, dado que exponen unicamente datos operativos de solo lectura destinados a una pantalla fisica instalada en el laboratorio.
 - RNF-013. Validacion de Entradas: todos los datos recibidos desde el cliente deberan ser validados antes de ser procesados.
 - RNF-014. Manejo Seguro de Errores: el sistema no debera exponer consultas SQL, stack traces ni configuracion interna en las respuestas enviadas al cliente.
 

@@ -58,12 +58,12 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-| Metodo | Endpoint | Descripcion | Entrada | Respuesta |
-| --- | --- | --- | --- | --- |
-| POST | `/api/v1/auth/login` | Autentica un usuario y devuelve un JWT. | `LoginRequest` | `200 OK` + `AuthResponse` |
-| POST | `/api/v1/auth/register` | Registra un usuario publico con rol `TEACHER` y devuelve un JWT. | `RegisterRequest` | `201 Created` + `AuthResponse` |
-| GET | `/api/v1/auth/me` | Obtiene el usuario autenticado desde el JWT. | Header `Authorization: Bearer <token>`. | `200 OK` + `UserResponse` |
-| POST | `/api/v1/auth/logout` | Cierra la sesion en cliente eliminando el JWT local. | Header `Authorization: Bearer <token>`. | `200 OK` + `"Sesion cerrada correctamente"` |
+| Metodo | Endpoint                | Descripcion                                                      | Entrada                                 | Respuesta                                   |
+| ------ | ----------------------- | ---------------------------------------------------------------- | --------------------------------------- | ------------------------------------------- |
+| POST   | `/api/v1/auth/login`    | Autentica un usuario y devuelve un JWT.                          | `LoginRequest`                          | `200 OK` + `AuthResponse`                   |
+| POST   | `/api/v1/auth/register` | Registra un usuario publico con rol `TEACHER` y devuelve un JWT. | `RegisterRequest`                       | `201 Created` + `AuthResponse`              |
+| GET    | `/api/v1/auth/me`       | Obtiene el usuario autenticado desde el JWT.                     | Header `Authorization: Bearer <token>`. | `200 OK` + `UserResponse`                   |
+| POST   | `/api/v1/auth/logout`   | Cierra la sesion en cliente eliminando el JWT local.             | Header `Authorization: Bearer <token>`. | `200 OK` + `"Sesion cerrada correctamente"` |
 
 ### LoginRequest
 
@@ -102,19 +102,19 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-| Metodo | Endpoint                     | Descripcion                         | Entrada                                   | Respuesta                                      |
-| ------ | ---------------------------- | ----------------------------------- | ----------------------------------------- | ---------------------------------------------- |
-| POST   | `/api/v1/users`              | Crea un usuario.                    | `CreateUserRequest`                       | `201 Created` + `UserResponse`                 |
-| GET    | `/api/v1/users`              | Lista usuarios.                     | No requiere body.                         | `200 OK` + `UserResponse[]`                    |
-| GET    | `/api/v1/users/{id}`         | Obtiene un usuario por id.          | Path: `id` UUID.                          | `200 OK` + `UserResponse`                      |
-| PUT    | `/api/v1/users/{id}`         | Actualiza datos basicos de usuario. | Path: `id` UUID + `UpdateUserRequest`     | `200 OK` + `UserResponse`                      |
-| PATCH  | `/api/v1/users/{id}/role`    | Cambia el rol de usuario.           | Path: `id` UUID + `ChangeUserRoleRequest` | `200 OK` + `UserResponse`                      |
-| PATCH  | `/api/v1/users/{id}/enable`  | Habilita un usuario.                | Path: `id` UUID.                          | `200 OK` + `UserResponse`                      |
-| PATCH  | `/api/v1/users/{id}/disable` | Deshabilita un usuario.             | Path: `id` UUID.                          | `200 OK` + `UserResponse`                      |
-| DELETE | `/api/v1/users/{id}`         | Elimina un usuario.                 | Path: `id` UUID.                          | `200 OK` + `"Usuario eliminado correctamente"` |
-| POST   | `/api/v1/users/{id}/image`   | Carga o reemplaza la imagen del usuario. | Path: `id` UUID + multipart `file`.   | `200 OK` + `UserImageResponse`                 |
-| GET    | `/api/v1/users/{id}/image`   | Obtiene la metadata de la imagen del usuario. | Path: `id` UUID.                  | `200 OK` + `UserImageResponse`                 |
-| DELETE | `/api/v1/users/{id}/image`   | Elimina la imagen del usuario.      | Path: `id` UUID.                          | `200 OK` + `"Imagen de usuario eliminada correctamente"` |
+| Metodo | Endpoint                     | Descripcion                                   | Entrada                                   | Respuesta                                                |
+| ------ | ---------------------------- | --------------------------------------------- | ----------------------------------------- | -------------------------------------------------------- |
+| POST   | `/api/v1/users`              | Crea un usuario.                              | `CreateUserRequest`                       | `201 Created` + `UserResponse`                           |
+| GET    | `/api/v1/users`              | Lista usuarios.                               | Query opcional: `role`.                   | `200 OK` + `UserResponse[]`                              |
+| GET    | `/api/v1/users/{id}`         | Obtiene un usuario por id.                    | Path: `id` UUID.                          | `200 OK` + `UserResponse`                                |
+| PUT    | `/api/v1/users/{id}`         | Actualiza datos basicos de usuario.           | Path: `id` UUID + `UpdateUserRequest`     | `200 OK` + `UserResponse`                                |
+| PATCH  | `/api/v1/users/{id}/role`    | Cambia el rol de usuario.                     | Path: `id` UUID + `ChangeUserRoleRequest` | `200 OK` + `UserResponse`                                |
+| PATCH  | `/api/v1/users/{id}/enable`  | Habilita un usuario.                          | Path: `id` UUID.                          | `200 OK` + `UserResponse`                                |
+| PATCH  | `/api/v1/users/{id}/disable` | Deshabilita un usuario.                       | Path: `id` UUID.                          | `200 OK` + `UserResponse`                                |
+| DELETE | `/api/v1/users/{id}`         | Elimina un usuario.                           | Path: `id` UUID.                          | `200 OK` + `"Usuario eliminado correctamente"`           |
+| POST   | `/api/v1/users/{id}/image`   | Carga o reemplaza la imagen del usuario.      | Path: `id` UUID + multipart `file`.       | `200 OK` + `UserImageResponse`                           |
+| GET    | `/api/v1/users/{id}/image`   | Obtiene la metadata de la imagen del usuario. | Path: `id` UUID.                          | `200 OK` + `UserImageResponse`                           |
+| DELETE | `/api/v1/users/{id}/image`   | Elimina la imagen del usuario.                | Path: `id` UUID.                          | `200 OK` + `"Imagen de usuario eliminada correctamente"` |
 
 ### UserImageResponse
 
@@ -379,17 +379,17 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-| Metodo | Endpoint                           | Descripcion                          | Entrada                                              | Respuesta                                          |
-| ------ | ---------------------------------- | ------------------------------------ | ---------------------------------------------------- | -------------------------------------------------- |
-| POST   | `/api/v1/laboratories`             | Crea un laboratorio.                 | `CreateLaboratoryRequest`                            | `201 Created` + `LaboratoryResponse`               |
-| GET    | `/api/v1/laboratories`             | Lista laboratorios.                  | Query opcional: `status`, `categoryId`, `facultyId`. | `200 OK` + `LaboratoryResponse[]`                  |
-| GET    | `/api/v1/laboratories/{id}`        | Obtiene un laboratorio por id.       | Path: `id` UUID.                                     | `200 OK` + `LaboratoryResponse`                    |
-| PUT    | `/api/v1/laboratories/{id}`        | Actualiza un laboratorio.            | Path: `id` UUID + `UpdateLaboratoryRequest`          | `200 OK` + `LaboratoryResponse`                    |
-| PATCH  | `/api/v1/laboratories/{id}/status` | Actualiza el estado del laboratorio. | Path: `id` UUID + `UpdateLaboratoryStatusRequest`    | `200 OK` + `LaboratoryResponse`                    |
-| DELETE | `/api/v1/laboratories/{id}`        | Elimina un laboratorio.              | Path: `id` UUID.                                     | `200 OK` + `"Laboratorio eliminado correctamente"` |
-| POST   | `/api/v1/laboratories/{id}/images` | Carga una imagen del laboratorio.    | Path: `id` UUID + multipart `file`.                  | `200 OK` + `LaboratoryImageResponse`               |
-| GET    | `/api/v1/laboratories/{id}/images` | Lista imagenes del laboratorio.      | Path: `id` UUID.                                     | `200 OK` + `LaboratoryImageResponse[]`             |
-| DELETE | `/api/v1/laboratories/{id}/images/{imageId}` | Elimina una imagen del laboratorio. | Path: `id` UUID + `imageId` UUID.             | `200 OK` + `"Imagen de laboratorio eliminada correctamente"` |
+| Metodo | Endpoint                                     | Descripcion                          | Entrada                                              | Respuesta                                                    |
+| ------ | -------------------------------------------- | ------------------------------------ | ---------------------------------------------------- | ------------------------------------------------------------ |
+| POST   | `/api/v1/laboratories`                       | Crea un laboratorio.                 | `CreateLaboratoryRequest`                            | `201 Created` + `LaboratoryResponse`                         |
+| GET    | `/api/v1/laboratories`                       | Lista laboratorios.                  | Query opcional: `status`, `categoryId`, `facultyId`. | `200 OK` + `LaboratoryResponse[]`                            |
+| GET    | `/api/v1/laboratories/{id}`                  | Obtiene un laboratorio por id.       | Path: `id` UUID.                                     | `200 OK` + `LaboratoryResponse`                              |
+| PUT    | `/api/v1/laboratories/{id}`                  | Actualiza un laboratorio.            | Path: `id` UUID + `UpdateLaboratoryRequest`          | `200 OK` + `LaboratoryResponse`                              |
+| PATCH  | `/api/v1/laboratories/{id}/status`           | Actualiza el estado del laboratorio. | Path: `id` UUID + `UpdateLaboratoryStatusRequest`    | `200 OK` + `LaboratoryResponse`                              |
+| DELETE | `/api/v1/laboratories/{id}`                  | Elimina un laboratorio.              | Path: `id` UUID.                                     | `200 OK` + `"Laboratorio eliminado correctamente"`           |
+| POST   | `/api/v1/laboratories/{id}/images`           | Carga una imagen del laboratorio.    | Path: `id` UUID + multipart `file`.                  | `200 OK` + `LaboratoryImageResponse`                         |
+| GET    | `/api/v1/laboratories/{id}/images`           | Lista imagenes del laboratorio.      | Path: `id` UUID.                                     | `200 OK` + `LaboratoryImageResponse[]`                       |
+| DELETE | `/api/v1/laboratories/{id}/images/{imageId}` | Elimina una imagen del laboratorio.  | Path: `id` UUID + `imageId` UUID.                    | `200 OK` + `"Imagen de laboratorio eliminada correctamente"` |
 
 ### LaboratoryImageResponse
 
@@ -501,7 +501,7 @@ Los controladores devuelven una estructura de error equivalente a:
 | POST   | `/api/v1/sessions`                                                                  | Crea una sesion manual.                                    | `CreateManualSessionRequest`                                               | `201 Created` + `SessionResponse`             |
 | POST   | `/api/v1/academic-periods/{academicPeriodId}/sessions/generate`                     | Genera sesiones desde todos los horarios base del periodo. | Path: `academicPeriodId` UUID.                                             | `200 OK` + `SessionResponse[]`                |
 | POST   | `/api/v1/academic-periods/{academicPeriodId}/sessions/generate-from-base-schedules` | Genera sesiones desde una lista de horarios base.          | Path: `academicPeriodId` UUID + `GenerateSessionsFromBaseSchedulesRequest` | `200 OK` + `SessionResponse[]`                |
-| GET    | `/api/v1/sessions`                                                                  | Lista sesiones.                                            | Query opcional: `date=YYYY-MM-DD`.                                         | `200 OK` + `SessionResponse[]`                |
+| GET    | `/api/v1/sessions`                                                                  | Lista sesiones.                                            | Query opcional: `date=YYYY-MM-DD`, `academicPeriodId`, `status`.          | `200 OK` + `SessionResponse[]`                |
 | GET    | `/api/v1/sessions/{id}`                                                             | Obtiene una sesion por id.                                 | Path: `id` UUID.                                                           | `200 OK` + `SessionResponse`                  |
 | GET    | `/api/v1/laboratories/{laboratoryId}/sessions`                                      | Lista sesiones por laboratorio.                            | Path: `laboratoryId` UUID.                                                 | `200 OK` + `SessionResponse[]`                |
 | PUT    | `/api/v1/sessions/{id}`                                                             | Actualiza una sesion.                                      | Path: `id` UUID + `UpdateSessionRequest`                                   | `200 OK` + `SessionResponse`                  |
@@ -764,17 +764,17 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
-| Metodo | Endpoint                                        | Descripcion                          | Entrada                                         | Respuesta                          |
-| ------ | ----------------------------------------------- | ------------------------------------ | ----------------------------------------------- | ---------------------------------- |
-| POST   | `/api/v1/incidents`                             | Registra una incidencia.             | `CreateIncidentRequest`                         | `201 Created` + `IncidentResponse` |
-| GET    | `/api/v1/incidents`                             | Lista incidencias registradas.       | No requiere body.                               | `200 OK` + `IncidentResponse[]`    |
-| GET    | `/api/v1/incidents/{id}`                        | Obtiene una incidencia por id.       | Path: `id` UUID.                                | `200 OK` + `IncidentResponse`      |
-| GET    | `/api/v1/laboratories/{laboratoryId}/incidents` | Lista incidencias de un laboratorio. | Path: `laboratoryId` UUID.                      | `200 OK` + `IncidentResponse[]`    |
-| PUT    | `/api/v1/incidents/{id}`                        | Actualiza una incidencia.            | Path: `id` UUID + `UpdateIncidentRequest`       | `200 OK` + `IncidentResponse`      |
-| PATCH  | `/api/v1/incidents/{id}/status`                 | Cambia el estado de una incidencia.  | Path: `id` UUID + `ChangeIncidentStatusRequest` | `200 OK` + `IncidentResponse`      |
-| POST   | `/api/v1/incidents/{id}/images`                 | Carga una imagen de evidencia de la incidencia. | Path: `id` UUID + multipart `file`.   | `200 OK` + `IncidentImageResponse` |
-| GET    | `/api/v1/incidents/{id}/images`                 | Lista imagenes de la incidencia.     | Path: `id` UUID.                                | `200 OK` + `IncidentImageResponse[]` |
-| DELETE | `/api/v1/incidents/{id}/images/{imageId}`       | Elimina una imagen de la incidencia. | Path: `id` UUID + `imageId` UUID.               | `200 OK` + `"Imagen de incidencia eliminada correctamente"` |
+| Metodo | Endpoint                                        | Descripcion                                     | Entrada                                         | Respuesta                                                   |
+| ------ | ----------------------------------------------- | ----------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------- |
+| POST   | `/api/v1/incidents`                             | Registra una incidencia.                        | `CreateIncidentRequest`                         | `201 Created` + `IncidentResponse`                          |
+| GET    | `/api/v1/incidents`                             | Lista incidencias registradas.                  | Query opcional: `status`, `priority`.           | `200 OK` + `IncidentResponse[]`                             |
+| GET    | `/api/v1/incidents/{id}`                        | Obtiene una incidencia por id.                  | Path: `id` UUID.                                | `200 OK` + `IncidentResponse`                               |
+| GET    | `/api/v1/laboratories/{laboratoryId}/incidents` | Lista incidencias de un laboratorio.            | Path: `laboratoryId` UUID.                      | `200 OK` + `IncidentResponse[]`                             |
+| PUT    | `/api/v1/incidents/{id}`                        | Actualiza una incidencia.                       | Path: `id` UUID + `UpdateIncidentRequest`       | `200 OK` + `IncidentResponse`                               |
+| PATCH  | `/api/v1/incidents/{id}/status`                 | Cambia el estado de una incidencia.             | Path: `id` UUID + `ChangeIncidentStatusRequest` | `200 OK` + `IncidentResponse`                               |
+| POST   | `/api/v1/incidents/{id}/images`                 | Carga una imagen de evidencia de la incidencia. | Path: `id` UUID + multipart `file`.             | `200 OK` + `IncidentImageResponse`                          |
+| GET    | `/api/v1/incidents/{id}/images`                 | Lista imagenes de la incidencia.                | Path: `id` UUID.                                | `200 OK` + `IncidentImageResponse[]`                        |
+| DELETE | `/api/v1/incidents/{id}/images/{imageId}`       | Elimina una imagen de la incidencia.            | Path: `id` UUID + `imageId` UUID.               | `200 OK` + `"Imagen de incidencia eliminada correctamente"` |
 
 ### IncidentImageResponse
 
@@ -919,3 +919,128 @@ El dashboard expone vistas agregadas para la operación diaria y para el anális
 | GET    | `/api/v1/dashboard/laboratories/{laboratoryId}/metrics`           | Obtiene metricas de ocupacion por laboratorio.       | Path: `laboratoryId` UUID + query opcional: `from`, `to`.      | `200 OK` + `DashboardMetricsResponse`         |
 | GET    | `/api/v1/dashboard/academic-programs/{academicProgramId}/metrics` | Obtiene metricas de ocupacion por carrera.           | Path: `academicProgramId` UUID + query opcional: `from`, `to`. | `200 OK` + `DashboardMetricsResponse`         |
 | GET    | `/api/v1/dashboard/laboratories/{laboratoryId}/layout`            | Obtiene la distribucion 2D del laboratorio.          | Path: `laboratoryId` UUID.                                     | `200 OK` + `DashboardLayoutResponse`          |
+
+## 20. Dashboard - Pantalla Publica
+
+Los endpoints bajo `/api/v1/public` no requieren autenticacion (`permitAll`), a diferencia del resto de la API. Estan pensados para una pantalla publica instalada a la entrada de los laboratorios, y son de solo lectura. Reutilizan los use cases de `academic` y `laboratory` para los catalogos, y agregan un modelo de lectura propio dentro del contexto `dashboard` para resolver nombres de docente/materia y fotos.
+
+### PublicLaboratoryStatusResponse
+
+```json
+{
+  "id": "uuid",
+  "facultyId": "uuid",
+  "categoryId": "uuid",
+  "code": "string",
+  "name": "string",
+  "capacity": 30,
+  "status": "ACTIVE | UNDER_MAINTENANCE | CLOSED",
+  "currentSession": {
+    "subjectId": "uuid",
+    "subject": "string",
+    "teacherId": "uuid",
+    "teacher": "string",
+    "teacherImageUrl": "string | null",
+    "startTime": "HH:mm:ss",
+    "endTime": "HH:mm:ss",
+    "totalStudents": 30,
+    "sessionStatus": "SCHEDULED | IN_PROGRESS | FINISHED | CANCELLED"
+  } | null,
+  "nextSession": {
+    "subjectId": "uuid",
+    "subject": "string",
+    "teacherId": "uuid",
+    "teacher": "string",
+    "teacherImageUrl": "string | null",
+    "startTime": "HH:mm:ss",
+    "endTime": "HH:mm:ss"
+  } | null,
+  "inventorySummary": {
+    "totalWorkstations": 30,
+    "availableWorkstations": 25,
+    "underMaintenance": 3,
+    "outOfService": 2
+  } | null,
+  "incidentSummary": {
+    "openIncidents": 5,
+    "criticalIncidents": 1,
+    "inProgressIncidents": 2
+  }
+}
+```
+
+`currentSession` es `null` si el laboratorio esta `UNDER_MAINTENANCE` o `CLOSED`, o si no hay ninguna sesion de hoy en curso. `inventorySummary` es `null` si el laboratorio no tiene puestos de trabajo registrados (por ejemplo, un aula teorica). `incidentSummary` siempre se devuelve, con ceros si no hay incidencias.
+
+### PublicSessionTodayResponse
+
+```json
+{
+  "id": "uuid",
+  "subjectId": "uuid",
+  "laboratoryId": "uuid",
+  "teacherId": "uuid",
+  "subject": "string",
+  "teacher": "string",
+  "teacherImageUrl": "string | null",
+  "laboratory": "string",
+  "labCode": "string",
+  "startTime": "HH:mm:ss",
+  "endTime": "HH:mm:ss",
+  "totalStudents": 30,
+  "status": "SCHEDULED | IN_PROGRESS | FINISHED | CANCELLED"
+}
+```
+
+### PublicLaboratoryInventoryResponse
+
+```json
+{
+  "laboratoryId": "uuid",
+  "totalWorkstations": 30,
+  "availableWorkstations": 25,
+  "underMaintenanceWorkstations": 3,
+  "outOfServiceWorkstations": 2,
+  "totalEquipment": 40,
+  "operationalEquipment": 35,
+  "underMaintenanceEquipment": 3,
+  "workstations": [
+    {
+      "id": "uuid",
+      "laboratoryId": "uuid",
+      "code": "string",
+      "rowNumber": 1,
+      "columnNumber": 1,
+      "status": "ACTIVE | INACTIVE | UNDER_MAINTENANCE",
+      "equipment": {
+        "id": "uuid",
+        "categoryId": "uuid",
+        "code": "string",
+        "name": "string",
+        "status": "ACTIVE | INACTIVE | DAMAGED | UNDER_MAINTENANCE"
+      } | null
+    }
+  ],
+  "devices": [
+    {
+      "id": "uuid",
+      "categoryId": "uuid",
+      "code": "string",
+      "name": "string",
+      "status": "ACTIVE | INACTIVE | DAMAGED | UNDER_MAINTENANCE"
+    }
+  ]
+}
+```
+
+`workstations` incluye todos los puestos del laboratorio con su equipo asociado (o `null` si no tiene). `devices` son los equipos del laboratorio sin puesto de trabajo asignado.
+
+| Metodo | Endpoint                                                 | Descripcion                                                                                 | Entrada                 | Respuesta                                      |
+| ------ | -------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------- | ---------------------------------------------- |
+| GET    | `/api/v1/public/laboratories/status`                     | Estado de todos los laboratorios: sesion actual/proxima e inventario/incidencias resumidos. | No requiere body.       | `200 OK` + `PublicLaboratoryStatusResponse[]`  |
+| GET    | `/api/v1/public/sessions/today`                          | Sesiones de hoy con nombres de materia/docente resueltos.                                   | No requiere body.       | `200 OK` + `PublicSessionTodayResponse[]`      |
+| GET    | `/api/v1/public/laboratories/{labId}/inventory`          | Inventario completo (puestos y equipos) de un laboratorio.                                  | Path: `labId` UUID.     | `200 OK` + `PublicLaboratoryInventoryResponse` |
+| GET    | `/api/v1/public/laboratories/{labId}/incidents`          | Incidencias activas (`OPEN`, `IN_PROGRESS`) del laboratorio.                                | Path: `labId` UUID.     | `200 OK` + `IncidentResponse[]`                |
+| GET    | `/api/v1/public/faculties`                               | Lista facultades (delega en el mismo use case que `/faculties`).                            | No requiere body.       | `200 OK` + `FacultyResponse[]`                 |
+| GET    | `/api/v1/public/subjects`                                | Lista materias (delega en el mismo use case que `/subjects`).                               | No requiere body.       | `200 OK` + `SubjectResponse[]`                 |
+| GET    | `/api/v1/public/faculties/{facultyId}/academic-programs` | Lista carreras por facultad.                                                                | Path: `facultyId` UUID. | `200 OK` + `AcademicProgramResponse[]`         |
+| GET    | `/api/v1/public/laboratory-categories`                   | Lista categorias de laboratorio.                                                            | No requiere body.       | `200 OK` + `LaboratoryCategoryResponse[]`      |

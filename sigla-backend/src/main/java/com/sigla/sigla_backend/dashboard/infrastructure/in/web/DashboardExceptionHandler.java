@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.sigla.sigla_backend.dashboard.domain.exception.DashboardResourceNotFoundException;
 
-@RestControllerAdvice(assignableTypes = DashboardController.class)
+@RestControllerAdvice(assignableTypes = { DashboardController.class, PublicController.class })
 public class DashboardExceptionHandler {
 
     @ExceptionHandler(DashboardResourceNotFoundException.class)

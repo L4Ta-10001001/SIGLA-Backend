@@ -30,6 +30,7 @@ import com.sigla.sigla_backend.scheduling.application.session.usecase.ListSessio
 import com.sigla.sigla_backend.scheduling.application.session.usecase.ListSessionsUseCase;
 import com.sigla.sigla_backend.scheduling.application.session.usecase.RegisterTeacherAttendanceUseCase;
 import com.sigla.sigla_backend.scheduling.application.session.usecase.UpdateSessionUseCase;
+import com.sigla.sigla_backend.scheduling.domain.model.SessionStatus;
 
 import jakarta.validation.Valid;
 
@@ -98,12 +99,14 @@ public class SessionController {
 
     @GetMapping("/sessions")
     public ResponseEntity<List<SessionResponse>> findAll(
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam(required = false) UUID academicPeriodId,
+            @RequestParam(required = false) SessionStatus status) {
         if (date != null) {
-            return ResponseEntity.ok(listSessionsByDateUseCase.execute(date));
+            return ResponseEntity.ok(listSessionsByDateUseCase.execute(date, academicPeriodId, status));
         }
 
-        return ResponseEntity.ok(listSessionsUseCase.execute());
+        return ResponseEntity.ok(listSessionsUseCase.execute(academicPeriodId, status));
     }
 
     @GetMapping("/sessions/{id}")

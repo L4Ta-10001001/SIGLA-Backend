@@ -14,40 +14,40 @@ Este documento complementa el Modelo de Dominio y el Lenguaje Ubicuo, definiendo
 
 La documentacion de negocio se mantiene en espanol. La implementacion tecnica de los Bounded Contexts se realizara en ingles para paquetes, clases, interfaces, casos de uso, endpoints y componentes internos.
 
-| Concepto en espanol | Nombre tecnico en ingles | Paquete sugerido |
-| --- | --- | --- |
-| Autenticacion | Auth | `auth` |
-| Gestion Academica | Academic | `academic` |
-| Gestion de Laboratorios | Laboratory | `laboratory` |
-| Gestion de Horarios y Sesiones | Scheduling | `scheduling` |
-| Dashboard | Dashboard | `dashboard` |
-| Componentes Compartidos | Shared | `shared` |
-| Inventario | Inventory | `inventory` |
-| Incidencias | Incident | `incident` |
-| Inteligencia Artificial | AI | `ai` |
-| Model Context Protocol | MCP | `mcp` |
-| Horario Base | BaseSchedule | `scheduling.domain` |
-| Sesion | Session | `scheduling.domain` |
-| Periodo Academico | AcademicPeriod | `academic.domain` |
-| Docente-Materia | TeacherSubject | `academic.domain` |
-| Laboratorio | Laboratory | `laboratory.domain` |
+| Concepto en espanol            | Nombre tecnico en ingles | Paquete sugerido    |
+| ------------------------------ | ------------------------ | ------------------- |
+| Autenticacion                  | Auth                     | `auth`              |
+| Gestion Academica              | Academic                 | `academic`          |
+| Gestion de Laboratorios        | Laboratory               | `laboratory`        |
+| Gestion de Horarios y Sesiones | Scheduling               | `scheduling`        |
+| Dashboard                      | Dashboard                | `dashboard`         |
+| Componentes Compartidos        | Shared                   | `shared`            |
+| Inventario                     | Inventory                | `inventory`         |
+| Incidencias                    | Incident                 | `incident`          |
+| Inteligencia Artificial        | AI                       | `ai`                |
+| Model Context Protocol         | MCP                      | `mcp`               |
+| Horario Base                   | BaseSchedule             | `scheduling.domain` |
+| Sesion                         | Session                  | `scheduling.domain` |
+| Periodo Academico              | AcademicPeriod           | `academic.domain`   |
+| Docente-Materia                | TeacherSubject           | `academic.domain`   |
+| Laboratorio                    | Laboratory               | `laboratory.domain` |
 
 Para paquetes se usara minuscula en ingles. Para clases Java se usara `PascalCase`. Para metodos, atributos y variables se usara `camelCase`.
 
 ## 3. Bounded Contexts del Sistema
 
-| Bounded Context | Responsabilidad |
-| --- | --- |
-| `auth` | Gestiona la autenticacion, autorizacion, usuarios, roles e imagen de perfil del sistema. |
-| `academic` | Gestiona la estructura academica institucional, incluyendo facultades, carreras, materias, periodos academicos y asignacion docente-materia. |
-| `laboratory` | Gestiona los laboratorios, su facultad responsable, capacidad, clasificacion, imagenes, disponibilidad y estado operativo. |
-| `scheduling` | Gestiona la planificacion academica mediante horarios base y sesiones, incluyendo generacion automatica, validaciones y asistencia docente. |
-| `dashboard` | Proporciona indicadores operativos, ocupacion actual, sesiones del dia, metricas historicas y vistas de layout en modo solo lectura para apoyar la toma de decisiones. |
-| `shared` | Contiene componentes transversales reutilizables por los demas modulos, sin incorporar logica de negocio. |
-| `inventory` | Gestiona puestos de trabajo, categorias de equipo, equipos, software instalado e inventario tecnologico. |
-| `incident` | Gestiona tipos de incidencia, incidencias, imagenes de evidencia y su seguimiento sobre laboratorios, equipos y puestos de trabajo. |
-| `ai` (Futuro) | Gestiona recomendaciones inteligentes, analisis y optimizacion de recursos. |
-| `mcp` (Futuro) | Gestiona la interaccion mediante lenguaje natural utilizando Model Context Protocol. |
+| Bounded Context | Responsabilidad                                                                                                                                                                                                                                   |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auth`          | Gestiona la autenticacion, autorizacion, usuarios, roles e imagen de perfil del sistema.                                                                                                                                                          |
+| `academic`      | Gestiona la estructura academica institucional, incluyendo facultades, carreras, materias, periodos academicos y asignacion docente-materia.                                                                                                      |
+| `laboratory`    | Gestiona los laboratorios, su facultad responsable, capacidad, clasificacion, imagenes, disponibilidad y estado operativo.                                                                                                                        |
+| `scheduling`    | Gestiona la planificacion academica mediante horarios base y sesiones, incluyendo generacion automatica, validaciones y asistencia docente.                                                                                                       |
+| `dashboard`     | Proporciona indicadores operativos, ocupacion actual, sesiones del dia, metricas historicas, vistas de layout y una pantalla publica sin autenticacion con el estado de los laboratorios, en modo solo lectura para apoyar la toma de decisiones. |
+| `shared`        | Contiene componentes transversales reutilizables por los demas modulos, sin incorporar logica de negocio.                                                                                                                                         |
+| `inventory`     | Gestiona puestos de trabajo, categorias de equipo, equipos, software instalado e inventario tecnologico.                                                                                                                                          |
+| `incident`      | Gestiona tipos de incidencia, incidencias, imagenes de evidencia y su seguimiento sobre laboratorios, equipos y puestos de trabajo.                                                                                                               |
+| `ai` (Futuro)   | Gestiona recomendaciones inteligentes, analisis y optimizacion de recursos.                                                                                                                                                                       |
+| `mcp` (Futuro)  | Gestiona la interaccion mediante lenguaje natural utilizando Model Context Protocol.                                                                                                                                                              |
 
 ## 4. Definicion de los Bounded Contexts
 
@@ -174,6 +174,7 @@ Responsabilidades:
 - Metricas por laboratorio y por carrera.
 - Vista 2D de laboratorios mediante puestos de trabajo.
 - Filtros avanzados de consulta.
+- Pantalla publica sin autenticacion (kiosko) con el estado de los laboratorios, sesion actual/proxima, resumen de inventario e incidencias.
 
 Dependencias:
 
@@ -181,7 +182,10 @@ Dependencias:
 - Consume informacion de `laboratory`.
 - Consume informacion de `scheduling`.
 - Consume informacion de `inventory`.
+- Consume informacion de `incident` (incidencias activas por laboratorio, mediante el use case existente del modulo).
+- Consume informacion de `auth` (nombre e imagen del docente para la pantalla publica).
 - No modifica informacion perteneciente a otros contextos.
+- Es el unico contexto con endpoints sin autenticacion (`/api/v1/public/**`), como excepcion documentada a RNF-012, por tratarse de datos de solo lectura para una pantalla publica fisica.
 
 ### 4.6 shared
 
@@ -211,6 +215,7 @@ flowchart LR
     LAB[laboratory]
     SCHED[scheduling]
     INVENTORY[inventory]
+    INCIDENT[incident]
     DASH[dashboard]
     SHARED[shared]
 
@@ -219,6 +224,8 @@ flowchart LR
     ACADEMIC --> SCHED
     LAB --> SCHED
     INVENTORY --> DASH
+    INCIDENT --> DASH
+    AUTH --> DASH
     ACADEMIC --> DASH
     LAB --> DASH
     SCHED --> DASH
@@ -250,9 +257,9 @@ El Shared Kernel debe mantenerse reducido para evitar acoplamientos innecesarios
 
 Academic -> Scheduling:
 
-| Rol | Contexto |
-| --- | --- |
-| Supplier | `academic` |
+| Rol      | Contexto     |
+| -------- | ------------ |
+| Supplier | `academic`   |
 | Customer | `scheduling` |
 
 `scheduling` utiliza la informacion academica para validar:
@@ -264,8 +271,8 @@ Academic -> Scheduling:
 
 Laboratory -> Scheduling:
 
-| Rol | Contexto |
-| --- | --- |
+| Rol      | Contexto     |
+| -------- | ------------ |
 | Supplier | `laboratory` |
 | Customer | `scheduling` |
 
@@ -277,9 +284,9 @@ Laboratory -> Scheduling:
 
 Academic -> Laboratory:
 
-| Rol | Contexto |
-| --- | --- |
-| Supplier | `academic` |
+| Rol      | Contexto     |
+| -------- | ------------ |
+| Supplier | `academic`   |
 | Customer | `laboratory` |
 
 `laboratory` consulta:
@@ -289,9 +296,9 @@ Academic -> Laboratory:
 
 ### 6.3 Conformist
 
-| Supplier | Customers |
-| --- | --- |
-| `auth` | `academic`, `laboratory`, `scheduling` y `dashboard` |
+| Supplier | Customers                                            |
+| -------- | ---------------------------------------------------- |
+| `auth`   | `academic`, `laboratory`, `scheduling` y `dashboard` |
 
 Todos los modulos utilizan el modelo de usuario definido por `auth`, evitando duplicar la logica de autenticacion.
 
@@ -337,13 +344,13 @@ El modulo `shared` constituye una excepcion, ya que unicamente contiene componen
 
 ## 8. Decisiones Arquitectonicas
 
-| Decision | Justificacion |
-| --- | --- |
-| Cada modulo representa un Bounded Context. | Facilita la separacion del dominio y mantiene una correspondencia directa entre el diseno estrategico y la implementacion fisica. |
-| Cada Bounded Context implementa Arquitectura Hexagonal. | Garantiza un bajo acoplamiento entre la logica del dominio y los mecanismos externos. |
-| Scheduling integra HorarioBase y Sesion. | Ambos conceptos pertenecen al mismo dominio de planificacion academica y comparten reglas de negocio. |
-| Dashboard implementa un modelo de solo lectura. | Evita que la logica de presentacion afecte el dominio transaccional. |
-| Shared Kernel se mantiene reducido. | Disminuye el riesgo de dependencias innecesarias entre modulos y favorece la evolucion independiente de cada contexto. |
+| Decision                                                | Justificacion                                                                                                                     |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Cada modulo representa un Bounded Context.              | Facilita la separacion del dominio y mantiene una correspondencia directa entre el diseno estrategico y la implementacion fisica. |
+| Cada Bounded Context implementa Arquitectura Hexagonal. | Garantiza un bajo acoplamiento entre la logica del dominio y los mecanismos externos.                                             |
+| Scheduling integra HorarioBase y Sesion.                | Ambos conceptos pertenecen al mismo dominio de planificacion academica y comparten reglas de negocio.                             |
+| Dashboard implementa un modelo de solo lectura.         | Evita que la logica de presentacion afecte el dominio transaccional.                                                              |
+| Shared Kernel se mantiene reducido.                     | Disminuye el riesgo de dependencias innecesarias entre modulos y favorece la evolucion independiente de cada contexto.            |
 
 ## 9. Resumen
 

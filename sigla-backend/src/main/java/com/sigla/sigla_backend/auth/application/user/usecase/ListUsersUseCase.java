@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.sigla.sigla_backend.auth.application.user.dto.UserResponse;
 import com.sigla.sigla_backend.auth.domain.repository.UserRepository;
+import com.sigla.sigla_backend.auth.domain.valueobject.UserRole;
 
 @Service
 public class ListUsersUseCase {
@@ -18,9 +19,10 @@ public class ListUsersUseCase {
     }
 
     @Transactional(readOnly = true)
-    public List<UserResponse> execute() {
+    public List<UserResponse> execute(UserRole role) {
         return userRepository.findAll()
             .stream()
+            .filter(user -> role == null || user.role() == role)
             .map(UserResponse::from)
             .toList();
     }
