@@ -10,7 +10,7 @@ import { mockApiFetch } from "./mockApi"
  * so the screen is fully functional without a running server.
  */
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080/api/v1"
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api/v1"
 
 const USE_MOCK = import.meta.env.VITE_USE_MOCK ? import.meta.env.VITE_USE_MOCK !== "false" : true
 
@@ -37,8 +37,18 @@ export async function publicFetch(path) {
   }
 
   if (!response.ok) {
-    const err = new Error(`Error ${response.status}`)
+    let payload = null
+    const text = await response.text()
+    if (text) {
+      try { payload = JSON.parse(text) } catch { payload = text }
+    }
+    const message =
+      (payload && payload.message) ||
+      (typeof payload === "string" ? payload : null) ||
+      `Error ${response.status}`
+    const err = new Error(message)
     err.status = response.status
+    err.payload = payload
     throw err
   }
 

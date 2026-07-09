@@ -1,13 +1,16 @@
 import { AuthProvider } from "./context/AuthContext"
 import { ToastProvider } from "./context/ToastContext"
+import { HealthProvider } from "./context/HealthContext"
 import { AppRouter } from "./routes/AppRouter"
 
 export default function App() {
   return (
     <ToastProvider>
-      <AuthProvider>
-        <AppRouter />
-      </AuthProvider>
+      <HealthProvider>
+        <AuthProvider>
+          <AppRouter />
+        </AuthProvider>
+      </HealthProvider>
     </ToastProvider>
   )
 }
