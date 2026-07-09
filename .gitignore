@@ -1,1 +1,35 @@
+# Java / Maven / Spring Boot
+target/
+.mvn/
+*.class
+*.jar
+*.war
+*.log
+hs_err_pid*
+
+# Node / pnpm / frontend
+node_modules/
+dist/
+.next/
+.pnpm-store/
+
+# Env
 .env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Tools
+.atl/
+.vercel/
+
+# Docker
+.dockerignore

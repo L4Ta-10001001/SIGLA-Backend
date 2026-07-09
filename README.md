@@ -1,22 +1,21 @@
-# SIGLA - Sistema Integral de Gestión de Laboratorios Académicos - (Backend)
+# SIGLA — Sistema de Gestión de Laboratorios Académicos (Monorepo)
 
 ![Java](https://img.shields.io/badge/Java-21-orange)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x-green)
+![React](https://img.shields.io/badge/React-18-blue)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-blue)
-![MongoDB](https://img.shields.io/badge/MongoDB-Database-green)
-![Redis](https://img.shields.io/badge/Redis-Cache-red)
 ![Docker](https://img.shields.io/badge/Docker-Containerization-2496ED)
-![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-CI%2FCD-2088FF)
 
 ## Descripción
 
-**SIGLA (Sistema de Gestión Inteligente de Laboratorios Académicos)** es una plataforma diseñada para administrar de forma centralizada la planificación académica, programación de sesiones, gestión de laboratorios, control de equipos e inventario, seguimiento de incidencias y monitoreo operativo en tiempo real.
+**SIGLA (Sistema de Gestión de Laboratorios Académicos)** es una plataforma diseñada para administrar de forma centralizada la planificación académica, programación de sesiones, gestión de laboratorios, control de equipos e inventario, seguimiento de incidencias y monitoreo operativo en tiempo real.
 
 El sistema busca optimizar la utilización de recursos académicos mediante una administración eficiente de laboratorios, horarios, infraestructura tecnológica y procesos operativos.
 
-Este repositorio contiene exclusivamente el backend de la solución, desarrollado con Java y Spring Boot bajo una arquitectura hexagonal y un enfoque de monolito modular.
+Este repositorio es un **monorepo** que contiene tanto el backend como el frontend de la solución:
 
-## El frontend del sistema será desarrollado en un repositorio independiente utilizando React y TypeScript.
+- **`./sigla-backend/`** — Backend en Java + Spring Boot (arquitectura hexagonal, monolito modular)
+- **`./frontend/`** — Frontend en React 18 + Vite 6 + Tailwind CSS v4
 
 ## Objetivos
 
@@ -54,7 +53,7 @@ La arquitectura busca garantizar:
 
 # Tecnologías
 
-## Backend
+## Backend (`./sigla-backend/`)
 
 - Java 21
 - Spring Boot 3
@@ -64,22 +63,23 @@ La arquitectura busca garantizar:
 - Lombok
 - MapStruct
 - Maven
-
-## Persistencia
-
+- Flyway (migraciones)
 - PostgreSQL
-- MongoDB
-- Redis
+
+## Frontend (`./frontend/`)
+
+- React 18
+- Vite 6
+- Tailwind CSS v4
+- React Router DOM v6
+- Lucide React + Tabler Icons
+- pnpm
 
 ## Infraestructura
 
 - Docker
-- Docker Compose
-- GitHub Actions
-
-## Documentación
-
-- OpenAPI / Swagger
+- Docker Compose (4 servicios: postgres, backend, seed, frontend)
+- Nginx (reverse proxy)
 
 ---
 
@@ -280,7 +280,42 @@ Visualización operativa de laboratorios.
 
 ---
 
-# Estructura de Módulos Backend
+# Estructura del Monorepo
+
+```text
+SIGLA-Backend/
+│
+├── sigla-backend/              # Backend Spring Boot
+│   ├── Dockerfile
+│   ├── pom.xml
+│   └── src/
+│
+├── frontend/                   # Frontend React + Vite
+│   ├── Dockerfile
+│   ├── package.json
+│   ├── vite.config.js
+│   ├── index.html
+│   ├── src/
+│   └── public/
+│
+├── database/                   # Migraciones y seeds
+│   ├── backups/
+│   └── seed/
+│
+├── docs/                       # Documentación del dominio
+├── infra/                      # Infraestructura adicional
+│   ├── docker/
+│   └── scripts/
+│
+├── nginx/                      # Reverse proxy
+│   └── nginx.conf
+│
+├── docker-compose.yml          # Orquestación de servicios
+├── .gitignore
+└── README.md
+```
+
+## Estructura de Módulos Backend
 
 ```text
 src/main/java/com/sigla
@@ -442,24 +477,6 @@ Actualmente en fase de planificación y diseño de arquitectura.
 
 ---
 
-````md
-# Repositorios
-
-## Backend
-
-Este repositorio contiene el backend desarrollado con Java y Spring Boot.
-
 ```text
 https://github.com/<>/SIGLA-Backend
 ```
-````
-
-## Fronted
-
-El frontend será desarrollado de forma independiente utilizando React y TypeScript.
-
-```text
-https://github.com/<>/SIGLA-Fronted
-```
-
-> Reemplazar la URL anterior por la URL real del repositorio cuando se encuentre disponible.

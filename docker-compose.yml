@@ -1,0 +1,106 @@
+# =============================================================================
+# SIGLA — Monorepo Docker Compose
+# =============================================================================
+# Uso:
+#   docker compose up -d                     # levantar todo
+#   docker compose down                      # detener todo
+# =============================================================================
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sigla-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sigla
+      POSTGRES_USER: sigla
+      POSTGRES_PASSWORD: sigla123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sigla -d sigla"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./sigla-backend
+      dockerfile: Dockerfile
+    container_name: sigla-backend
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/sigla
+      DB_USERNAME: sigla
+      DB_PASSWORD: sigla123
+      JWT_SECRET: dev-secret-key-change-in-production
+      JWT_EXPIRATION_SECONDS: 86400
+      SIGLA_ADMIN_USERNAME: admin
+      SIGLA_ADMIN_PASSWORD: admin123
+      CORS_ALLOWED_ORIGINS: http://localhost:3000,http://localhost:5173
+      SUPABASE_URL: ""
+      SUPABASE_SERVICE_ROLE_KEY: ""
+      SUPABASE_STORAGE_BUCKET: ""
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  seed:
+    image: postgres:16-alpine
+    container_name: sigla-seed
+    restart: "no"
+    environment:
+      PGPASSWORD: sigla123
+    volumes:
+      - ./database/seed:/seed:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      backend:
+        condition: service_started
+    command:
+      - /bin/sh
+      - -c
+      - |
+        echo "Waiting for Flyway to create tables..."
+        until psql -h postgres -U sigla -d sigla -tAc "
+          SELECT COUNT(*) FROM information_schema.tables
+          WHERE table_schema = 'public'
+            AND table_name IN (
+              'faculties','academic_programs','academic_periods','subjects','users',
+              'teacher_subject_assignments','laboratory_categories','laboratories',
+              'base_schedules','sessions','workstations','equipment_categories',
+              'equipment','installed_software','incident_types','incidents',
+              'user_images','laboratory_images','incident_images'
+            )
+        " | grep -q 19; do
+          sleep 2
+        done
+
+        for seed_file in /seed/*.sql; do
+          if [ -f "$$seed_file" ]; then
+            echo "Running seed: $$seed_file"
+            psql -h postgres -U sigla -d sigla -v ON_ERROR_STOP=1 -f "$$seed_file"
+          fi
+        done
+
+        echo "Seed data loaded."
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: http://localhost:8080/api/v1
+        VITE_USE_MOCK: "false"
+    container_name: sigla-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
