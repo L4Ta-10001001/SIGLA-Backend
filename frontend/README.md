@@ -63,10 +63,10 @@ La URL base del API se configura con `VITE_API_BASE_URL` (default `http://localh
 
 ```
 src/
-├── components/     # 15 componentes UI reusables
+├── components/     # Componentes UI reusables
 ├── context/        # AuthContext, PeriodContext, ToastContext
-├── lib/            # api.js, mockApi.js, useAsync, utils, catalogs
-├── pages/          # Login, Dashboard, Academic, Laboratories, Scheduling, Sessions
+├── lib/            # api.js, mockApi.js, publicApi.js, labUi.js, catalogs.js, useAsync, utils
+├── pages/          # auth, dashboard, academic, laboratories, scheduling, sessions, inventory, incidents, public
 └── routes/         # AppRouter, ProtectedRoute
 ```
 
@@ -77,3 +77,6 @@ src/
 - **Laboratorios** — CRUD con filtros por tipo y estado.
 - **Horario Base** — Grilla semanal (lunes a sábado, 07–22h) con slots editables.
 - **Sesiones** — Generación desde horario base, control de inicio/fin, registro de asistencia de docentes.
+- **Inventario** — Puestos de trabajo, categorías y equipos, software instalado por equipo.
+- **Incidencias** — Registro y seguimiento de incidencias por laboratorio, con cambio de estado y evidencia fotográfica.
+- **Pantalla Pública (Kiosko)** — Vista de solo lectura sin autenticación con el estado de los laboratorios, sesión actual/próxima e inventario/incidencias resumidos, pensada para una pantalla física en la entrada del laboratorio (`publicApi.js`).
