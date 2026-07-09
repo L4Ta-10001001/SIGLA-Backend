@@ -30,6 +30,8 @@ Thumbs.db
 # Tools
 .atl/
 .vercel/
+.commandcode/
+
 
 # Docker
 .dockerignore
