@@ -1,6 +1,6 @@
 import { mockApiFetch } from "./mockApi"
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080/api/v1"
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api/v1"
 
 /**
  * DEMO MODE
@@ -42,9 +42,10 @@ export async function apiFetch(path, options = {}) {
   }
 
   const token = getToken()
+  const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData
   const headers = {
     Accept: "application/json",
-    ...(options.body ? { "Content-Type": "application/json" } : {}),
+    ...(!isFormData && options.body ? { "Content-Type": "application/json" } : {}),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...(options.headers || {}),
   }
@@ -54,7 +55,9 @@ export async function apiFetch(path, options = {}) {
     response = await fetch(`${API_BASE_URL}${path}`, {
       ...options,
       headers,
-      body: options.body && typeof options.body !== "string" ? JSON.stringify(options.body) : options.body,
+      body: isFormData ? options.body
+        : options.body && typeof options.body !== "string" ? JSON.stringify(options.body)
+        : options.body,
     })
   } catch (networkError) {
     const err = new Error("No se pudo conectar con el servidor. Verifica tu conexión.")

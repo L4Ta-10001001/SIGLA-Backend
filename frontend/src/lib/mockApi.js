@@ -640,6 +640,12 @@ function route(method, path, query, body) {
     }
   }
   if (p === "/auth/logout") return null
+  if (p === "/auth/me" && method === "GET") {
+    const user = db.users.find((u) => u.role === "ADMIN") || db.users[0]
+    return user
+      ? { id: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email, role: user.role, enabled: user.enabled ?? true }
+      : null
+  }
 
   // Category / type catalogs --------------------------------------------------
   if (p === "/laboratory-categories") return crud("laboratoryCategories", method, null, body)

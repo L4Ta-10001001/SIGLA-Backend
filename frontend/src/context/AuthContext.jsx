@@ -36,12 +36,30 @@ export function AuthProvider({ children }) {
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
-    // If there's no token, ensure we don't keep a stale user around.
-    if (!getToken()) {
+    const token = getToken()
+    if (!token) {
       setUser(null)
       localStorage.removeItem(USER_KEY)
+      setReady(true)
+      return
     }
-    setReady(true)
+
+    api.get("/auth/me")
+      .then((freshUser) => {
+        if (freshUser && (freshUser.email || freshUser.id)) {
+          setUser(freshUser)
+          localStorage.setItem(USER_KEY, JSON.stringify(freshUser))
+        }
+        setReady(true)
+      })
+      .catch((err) => {
+        if (err.status === 401) {
+          clearToken()
+          localStorage.removeItem(USER_KEY)
+          setUser(null)
+        }
+        setReady(true)
+      })
   }, [])
 
   async function login(email, password) {
