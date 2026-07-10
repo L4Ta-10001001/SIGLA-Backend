@@ -587,6 +587,7 @@ function publicIncident(i) {
     createdAt: i.createdAt,
     updatedAt: i.updatedAt,
     institutionalEmail: i.institutionalEmail,
+    reportKind: i.reportKind,
   }
 }
 
@@ -1108,6 +1109,7 @@ function route(method, path, query, body) {
       equipmentId: body.equipmentId || null,
       typeId: body.typeId || INC_TYPE.INCIDENT,
       institutionalEmail: body.institutionalEmail || null,
+      reportKind: body.reportKind || "INCIDENT",
       date: ts,
       description: body.description || "",
       severity: body.severity || "MINOR",
@@ -1244,6 +1246,7 @@ function route(method, path, query, body) {
           teacherImageUrl: teacher?.imageUrl ?? null,
           laboratory: lab?.name ?? null,
           labCode: lab?.code ?? null,
+          laboratoryCapacity: lab?.capacity ?? null,
           startTime: s.startTime.slice(0, 5),
           endTime: s.endTime.slice(0, 5),
           totalStudents: s.registeredStudentCount ?? 0,

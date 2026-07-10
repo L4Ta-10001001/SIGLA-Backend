@@ -19,7 +19,9 @@ public class IncidentWebMapper {
                 request.code(),
                 request.description(),
                 request.severity(),
-                request.priority()
+                request.priority(),
+                request.institutionalEmail(),
+                request.reportKind()
         );
     }
 
@@ -33,7 +35,9 @@ public class IncidentWebMapper {
                 request.code(),
                 request.description(),
                 request.severity(),
-                request.priority()
+                request.priority(),
+                request.institutionalEmail(),
+                request.reportKind()
         );
     }
 

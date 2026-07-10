@@ -632,6 +632,8 @@ Tabla fisica: `incidents`.
 | prioridad | priority | VARCHAR(20) | NOT NULL, CHECK IN (LOW, MEDIUM, HIGH, CRITICAL) |
 | estado | status | VARCHAR(20) | NOT NULL, CHECK IN (OPEN, IN_PROGRESS, RESOLVED, CLOSED) |
 | solucion | solution | VARCHAR(2000) | NULLABLE |
+| correo_institucional | institutional_email | VARCHAR(160) | NULLABLE. Obligatorio para reportes creados desde la pantalla publica; opcional en el flujo autenticado. |
+| tipo_reporte | report_kind | VARCHAR(20) | NOT NULL, CHECK IN (INCIDENT, REQUEST), DEFAULT 'INCIDENT' |
 | created_at | created_at | TIMESTAMP | NOT NULL |
 | updated_at | updated_at | TIMESTAMP | NOT NULL |
 
@@ -643,6 +645,10 @@ Restricciones adicionales:
 | RN-037 / RN-038 | Prioridad y estado deben tomar uno de los valores controlados definidos arriba. |
 | Transicion de estado | `OPEN -> IN_PROGRESS -> RESOLVED -> CLOSED`, sin saltos ni retrocesos; `solution` es obligatorio para pasar a `RESOLVED`. Se valida a nivel de aplicacion. |
 | RN-039 (diferida) | El historial de cambios de una incidencia queda pendiente para una iteracion posterior; no existe tabla de auditoria todavia. |
+| RN-067 | Todo reporte creado desde la pantalla publica (`POST /api/v1/public/incidents`) debe incluir `institutional_email` con formato de correo valido. En el flujo autenticado el campo es opcional. |
+| RN-068 | `report_kind` distingue si el reporte es una incidencia (`INCIDENT`, falla u dano) o una solicitud (`REQUEST`, pedido de apoyo/mantenimiento). Ambos comparten el mismo modelo y flujo de seguimiento (`incidents`), solo cambia la clasificacion. |
+
+Migracion: `V19__add_report_kind_and_institutional_email_to_incidents.sql` agrega ambas columnas sobre la tabla `incidents` creada en `V15`.
 
 ## 13. Modelo de Imagenes
 

@@ -21,4 +21,14 @@ public class InventoryLaboratoryModuleCheckerAdapter implements LaboratoryChecke
 
         return laboratoryRepository.findById(laboratoryDomainId).isPresent();
     }
+
+    @Override
+    public int getCapacity(LaboratoryId laboratoryId) {
+        var laboratoryDomainId = com.sigla.sigla_backend.laboratory.domain.valueobject.LaboratoryId.of(
+                laboratoryId.value());
+
+        return laboratoryRepository.findById(laboratoryDomainId)
+                .map(com.sigla.sigla_backend.laboratory.domain.model.Laboratory::capacity)
+                .orElse(0);
+    }
 }

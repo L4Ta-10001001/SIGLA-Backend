@@ -1,6 +1,7 @@
 package com.sigla.sigla_backend.incident.infrastructure.out.persistence.incident;
 
 import com.sigla.sigla_backend.incident.domain.model.IncidentPriority;
+import com.sigla.sigla_backend.incident.domain.model.IncidentReportKind;
 import com.sigla.sigla_backend.incident.domain.model.IncidentSeverity;
 import com.sigla.sigla_backend.incident.domain.model.IncidentStatus;
 import jakarta.persistence.Column;
@@ -57,6 +58,13 @@ public class IncidentJpaEntity {
     @Column(length = 2000)
     private String solution;
 
+    @Column(name = "institutional_email", length = 160)
+    private String institutionalEmail;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "report_kind", nullable = false, length = 20)
+    private IncidentReportKind reportKind;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -68,6 +76,7 @@ public class IncidentJpaEntity {
     public IncidentJpaEntity(UUID id, UUID laboratoryId, UUID equipmentId, UUID workstationId, UUID typeId,
                              String code, Instant date, String description, IncidentSeverity severity,
                              IncidentPriority priority, IncidentStatus status, String solution,
+                             String institutionalEmail, IncidentReportKind reportKind,
                              Instant createdAt, Instant updatedAt) {
         this.id = id;
         this.laboratoryId = laboratoryId;
@@ -81,6 +90,8 @@ public class IncidentJpaEntity {
         this.priority = priority;
         this.status = status;
         this.solution = solution;
+        this.institutionalEmail = institutionalEmail;
+        this.reportKind = reportKind;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -97,6 +108,8 @@ public class IncidentJpaEntity {
     public IncidentPriority getPriority() { return priority; }
     public IncidentStatus getStatus() { return status; }
     public String getSolution() { return solution; }
+    public String getInstitutionalEmail() { return institutionalEmail; }
+    public IncidentReportKind getReportKind() { return reportKind; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
 }

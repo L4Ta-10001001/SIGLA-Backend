@@ -1,7 +1,9 @@
 package com.sigla.sigla_backend.incident.infrastructure.in.web.incident;
 
 import com.sigla.sigla_backend.incident.domain.model.IncidentPriority;
+import com.sigla.sigla_backend.incident.domain.model.IncidentReportKind;
 import com.sigla.sigla_backend.incident.domain.model.IncidentSeverity;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -32,5 +34,11 @@ public record CreateIncidentRequest(
         IncidentSeverity severity,
 
         @NotNull(message = "La prioridad de la incidencia es obligatoria")
-        IncidentPriority priority
+        IncidentPriority priority,
+
+        @Email(message = "El correo institucional no tiene un formato valido")
+        @Size(max = 160, message = "El correo institucional no debe superar 160 caracteres")
+        String institutionalEmail,
+
+        IncidentReportKind reportKind
 ) {}

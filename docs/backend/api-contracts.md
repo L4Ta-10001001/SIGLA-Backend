@@ -800,6 +800,8 @@ No se puede eliminar un edificio con laboratorios asociados. `totalFloors` es op
   "priority": "LOW | MEDIUM | HIGH | CRITICAL",
   "status": "OPEN | IN_PROGRESS | RESOLVED | CLOSED",
   "solution": "string | null",
+  "institutionalEmail": "string | null",
+  "reportKind": "INCIDENT | REQUEST",
   "createdAt": "timestamp",
   "updatedAt": "timestamp"
 }
@@ -843,9 +845,13 @@ No se puede eliminar un edificio con laboratorios asociados. `totalFloors` es op
   "code": "string",
   "description": "string",
   "severity": "MINOR | MAJOR | CRITICAL",
-  "priority": "LOW | MEDIUM | HIGH | CRITICAL"
+  "priority": "LOW | MEDIUM | HIGH | CRITICAL",
+  "institutionalEmail": "string | null",
+  "reportKind": "INCIDENT | REQUEST | null"
 }
 ```
+
+`institutionalEmail` y `reportKind` son opcionales en los endpoints autenticados (`POST/PUT /api/v1/incidents`); si se omiten, la incidencia se guarda sin correo y con `reportKind = INCIDENT`. En el endpoint publico (`POST /api/v1/public/incidents`) ambos campos son obligatorios — ver `PublicCreateIncidentRequest` en la seccion 20.
 
 ### ChangeIncidentStatusRequest
 
@@ -1034,6 +1040,7 @@ El parametro opcional `date` permite consultar el estado de los laboratorios en 
   "teacherImageUrl": "string | null",
   "laboratory": "string",
   "labCode": "string",
+  "laboratoryCapacity": 30,
   "startTime": "HH:mm:ss",
   "endTime": "HH:mm:ss",
   "totalStudents": 30,
@@ -1063,7 +1070,10 @@ El parametro opcional `date` permite consultar el estado de los laboratorios en 
       "status": "ACTIVE | INACTIVE | UNDER_MAINTENANCE",
       "equipment": {
         "id": "uuid",
+        "laboratoryId": "uuid",
+        "workstationId": "uuid | null",
         "categoryId": "uuid",
+        "categoryName": "string | null",
         "code": "string",
         "name": "string",
         "status": "ACTIVE | INACTIVE | DAMAGED | UNDER_MAINTENANCE"
@@ -1073,7 +1083,10 @@ El parametro opcional `date` permite consultar el estado de los laboratorios en 
   "devices": [
     {
       "id": "uuid",
+      "laboratoryId": "uuid",
+      "workstationId": "uuid | null",
       "categoryId": "uuid",
+      "categoryName": "string | null",
       "code": "string",
       "name": "string",
       "status": "ACTIVE | INACTIVE | DAMAGED | UNDER_MAINTENANCE"
@@ -1082,7 +1095,25 @@ El parametro opcional `date` permite consultar el estado de los laboratorios en 
 }
 ```
 
-`workstations` incluye todos los puestos del laboratorio con su equipo asociado (o `null` si no tiene). `devices` son los equipos del laboratorio sin puesto de trabajo asignado.
+`workstations` incluye todos los puestos del laboratorio con su equipo asociado (o `null` si no tiene). `devices` son los equipos del laboratorio sin puesto de trabajo asignado — por eso su `workstationId` siempre es `null`; el equipo asociado a un puesto especifico viaja embebido en `workstations[].equipment`, no en `devices`. `categoryName` viaja resuelto junto a `categoryId` para no requerir una consulta adicional contra `/laboratory-categories`.
+
+### PublicCreateIncidentRequest
+
+```json
+{
+  "laboratoryId": "uuid",
+  "equipmentId": "uuid | null",
+  "workstationId": "uuid | null",
+  "typeId": "uuid",
+  "description": "string",
+  "severity": "MINOR | MAJOR | CRITICAL",
+  "priority": "LOW | MEDIUM | HIGH | CRITICAL",
+  "institutionalEmail": "string",
+  "reportKind": "INCIDENT | REQUEST"
+}
+```
+
+Todos los campos son obligatorios salvo `equipmentId` y `workstationId`; si se envian, deben pertenecer a `laboratoryId` (la misma validacion que usan los endpoints autenticados de incidentes). `institutionalEmail` debe tener formato de correo valido. El `code` se genera en el servidor (`PUB-<timestamp>`), no se recibe del cliente.
 
 | Metodo | Endpoint                                                 | Descripcion                                                                                 | Entrada                 | Respuesta                                      |
 | ------ | -------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------- | ---------------------------------------------- |
@@ -1091,10 +1122,14 @@ El parametro opcional `date` permite consultar el estado de los laboratorios en 
 | GET    | `/api/v1/public/laboratories/{labId}/inventory`          | Inventario completo (puestos y equipos) de un laboratorio.                                  | Path: `labId` UUID.     | `200 OK` + `PublicLaboratoryInventoryResponse` |
 | GET    | `/api/v1/public/laboratories/{labId}/incidents`          | Incidencias activas (`OPEN`, `IN_PROGRESS`) del laboratorio.                                | Path: `labId` UUID.     | `200 OK` + `IncidentResponse[]`                |
 | GET    | `/api/v1/public/laboratories/{labId}/images`              | Imagenes del laboratorio (delega en el mismo use case que `/laboratories/{id}/images`, sin requerir autenticacion). | Path: `labId` UUID.     | `200 OK` + `LaboratoryImageResponse[]`         |
+| GET    | `/api/v1/public/incident-types`                          | Lista tipos de incidencia (delega en el mismo use case que `/incident-types`).              | No requiere body.       | `200 OK` + `IncidentTypeResponse[]`            |
+| POST   | `/api/v1/public/incidents`                               | Registra una incidencia o solicitud publica, sin autenticacion.                             | `PublicCreateIncidentRequest` | `201 Created` + `IncidentResponse`        |
 | GET    | `/api/v1/public/faculties`                               | Lista facultades (delega en el mismo use case que `/faculties`).                            | No requiere body.       | `200 OK` + `FacultyResponse[]`                 |
 | GET    | `/api/v1/public/subjects`                                | Lista materias (delega en el mismo use case que `/subjects`).                               | No requiere body.       | `200 OK` + `SubjectResponse[]`                 |
 | GET    | `/api/v1/public/faculties/{facultyId}/academic-programs` | Lista carreras por facultad.                                                                | Path: `facultyId` UUID. | `200 OK` + `AcademicProgramResponse[]`         |
 | GET    | `/api/v1/public/laboratory-categories`                   | Lista categorias de laboratorio.                                                            | No requiere body.       | `200 OK` + `LaboratoryCategoryResponse[]`      |
+
+Todos los `GET` bajo `/api/v1/public/**` son publicos (`permitAll`). `POST /api/v1/public/incidents` es la unica escritura publica habilitada en `SecurityConfig`; el resto de metodos de escritura siguen requiriendo autenticacion.
 
 ### PagedResponse&lt;T&gt;
 

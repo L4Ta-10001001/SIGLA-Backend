@@ -5,6 +5,7 @@ import com.sigla.sigla_backend.incident.application.incident.dto.IncidentRespons
 import com.sigla.sigla_backend.incident.domain.exception.IncidentAlreadyExistsException;
 import com.sigla.sigla_backend.incident.domain.exception.IncidentNotFoundException;
 import com.sigla.sigla_backend.incident.domain.repository.IncidentRepository;
+import com.sigla.sigla_backend.incident.domain.valueobject.InstitutionalEmail;
 import com.sigla.sigla_backend.incident.domain.valueobject.IncidentCode;
 import com.sigla.sigla_backend.incident.domain.valueobject.IncidentId;
 import com.sigla.sigla_backend.incident.domain.valueobject.LaboratoryId;
@@ -37,6 +38,9 @@ public class UpdateIncidentUseCase {
         var typeId = validator.validateType(command.typeId());
         var equipmentId = validator.validateEquipment(command.equipmentId(), laboratoryId);
         var workstationId = validator.validateWorkstation(command.workstationId(), laboratoryId);
+        var institutionalEmail = command.institutionalEmail() == null || command.institutionalEmail().isBlank()
+                ? null
+                : new InstitutionalEmail(command.institutionalEmail());
 
         incident.update(
                 laboratoryId,
@@ -46,7 +50,9 @@ public class UpdateIncidentUseCase {
                 command.code(),
                 command.description(),
                 command.severity(),
-                command.priority()
+                command.priority(),
+                institutionalEmail,
+                command.reportKind()
         );
 
         return IncidentResponse.from(repository.save(incident));

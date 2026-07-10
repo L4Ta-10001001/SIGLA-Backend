@@ -2,6 +2,7 @@ package com.sigla.sigla_backend.inventory.application.workstation.usecase;
 
 import com.sigla.sigla_backend.inventory.application.workstation.command.CreateWorkstationCommand;
 import com.sigla.sigla_backend.inventory.application.workstation.dto.WorkstationResponse;
+import com.sigla.sigla_backend.inventory.domain.exception.LaboratoryCapacityExceededException;
 import com.sigla.sigla_backend.inventory.domain.exception.LaboratoryNotValidException;
 import com.sigla.sigla_backend.inventory.domain.exception.WorkstationAlreadyExistsException;
 import com.sigla.sigla_backend.inventory.domain.exception.WorkstationPositionAlreadyOccupiedException;
@@ -36,6 +37,10 @@ public class CreateWorkstationUseCase {
         }
         if (repository.existsByLaboratoryPosition(laboratoryId, command.rowNumber(), command.columnNumber())) {
             throw new WorkstationPositionAlreadyOccupiedException(command.rowNumber(), command.columnNumber());
+        }
+        var capacity = laboratoryChecker.getCapacity(laboratoryId);
+        if (repository.findByLaboratoryId(laboratoryId).size() >= capacity) {
+            throw new LaboratoryCapacityExceededException(capacity);
         }
 
         var workstation = Workstation.create(

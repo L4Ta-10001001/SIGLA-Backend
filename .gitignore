@@ -31,7 +31,3 @@ Thumbs.db
 .atl/
 .vercel/
 .commandcode/
-
-
-# Docker
-.dockerignore

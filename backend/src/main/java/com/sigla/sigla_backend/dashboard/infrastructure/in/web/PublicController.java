@@ -5,10 +5,14 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
+import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -26,7 +30,11 @@ import com.sigla.sigla_backend.dashboard.application.usecase.GetPublicLaboratori
 import com.sigla.sigla_backend.dashboard.application.usecase.GetPublicLaboratoryInventoryUseCase;
 import com.sigla.sigla_backend.dashboard.application.usecase.ListPublicActiveIncidentsByLaboratoryUseCase;
 import com.sigla.sigla_backend.dashboard.application.usecase.ListPublicSessionsUseCase;
+import com.sigla.sigla_backend.incident.application.incident.command.CreateIncidentCommand;
 import com.sigla.sigla_backend.incident.application.incident.dto.IncidentResponse;
+import com.sigla.sigla_backend.incident.application.incident.usecase.CreateIncidentUseCase;
+import com.sigla.sigla_backend.incident.application.incidenttype.dto.IncidentTypeResponse;
+import com.sigla.sigla_backend.incident.application.incidenttype.usecase.ListIncidentTypesUseCase;
 import com.sigla.sigla_backend.laboratory.application.category.dto.LaboratoryCategoryResponse;
 import com.sigla.sigla_backend.laboratory.application.category.usecase.ListLaboratoryCategoriesUseCase;
 import com.sigla.sigla_backend.laboratory.application.image.dto.LaboratoryImageResponse;
@@ -46,6 +54,8 @@ public class PublicController {
     private final ListAcademicProgramsByFacultyUseCase listAcademicProgramsByFacultyUseCase;
     private final ListLaboratoryCategoriesUseCase listLaboratoryCategoriesUseCase;
     private final ListLaboratoryImagesUseCase listLaboratoryImagesUseCase;
+    private final ListIncidentTypesUseCase listIncidentTypesUseCase;
+    private final CreateIncidentUseCase createIncidentUseCase;
 
     public PublicController(
             GetPublicLaboratoriesStatusUseCase getPublicLaboratoriesStatusUseCase,
@@ -56,7 +66,9 @@ public class PublicController {
             ListSubjectsUseCase listSubjectsUseCase,
             ListAcademicProgramsByFacultyUseCase listAcademicProgramsByFacultyUseCase,
             ListLaboratoryCategoriesUseCase listLaboratoryCategoriesUseCase,
-            ListLaboratoryImagesUseCase listLaboratoryImagesUseCase) {
+            ListLaboratoryImagesUseCase listLaboratoryImagesUseCase,
+            ListIncidentTypesUseCase listIncidentTypesUseCase,
+            CreateIncidentUseCase createIncidentUseCase) {
         this.getPublicLaboratoriesStatusUseCase = getPublicLaboratoriesStatusUseCase;
         this.listPublicSessionsUseCase = listPublicSessionsUseCase;
         this.getPublicLaboratoryInventoryUseCase = getPublicLaboratoryInventoryUseCase;
@@ -66,6 +78,8 @@ public class PublicController {
         this.listAcademicProgramsByFacultyUseCase = listAcademicProgramsByFacultyUseCase;
         this.listLaboratoryCategoriesUseCase = listLaboratoryCategoriesUseCase;
         this.listLaboratoryImagesUseCase = listLaboratoryImagesUseCase;
+        this.listIncidentTypesUseCase = listIncidentTypesUseCase;
+        this.createIncidentUseCase = createIncidentUseCase;
     }
 
     @GetMapping("/laboratories/status")
@@ -101,6 +115,24 @@ public class PublicController {
         return ResponseEntity.ok(listPublicActiveIncidentsByLaboratoryUseCase.execute(labId));
     }
 
+    @PostMapping("/incidents")
+    public ResponseEntity<IncidentResponse> createIncident(@Valid @RequestBody PublicCreateIncidentRequest request) {
+        var response = createIncidentUseCase.execute(new CreateIncidentCommand(
+                request.laboratoryId(),
+                request.equipmentId(),
+                request.workstationId(),
+                request.typeId(),
+                "PUB-" + System.currentTimeMillis(),
+                request.description(),
+                request.severity(),
+                request.priority(),
+                request.institutionalEmail(),
+                request.reportKind()
+        ));
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
     @GetMapping("/laboratories/{labId}/images")
     public ResponseEntity<List<LaboratoryImageResponse>> getLaboratoryImages(@PathVariable UUID labId) {
         return ResponseEntity.ok(listLaboratoryImagesUseCase.execute(labId));
@@ -124,5 +156,10 @@ public class PublicController {
     @GetMapping("/laboratory-categories")
     public ResponseEntity<List<LaboratoryCategoryResponse>> getLaboratoryCategories() {
         return ResponseEntity.ok(listLaboratoryCategoriesUseCase.execute());
+    }
+
+    @GetMapping("/incident-types")
+    public ResponseEntity<List<IncidentTypeResponse>> getIncidentTypes() {
+        return ResponseEntity.ok(listIncidentTypesUseCase.execute());
     }
 }

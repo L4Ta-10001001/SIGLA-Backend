@@ -40,7 +40,17 @@ FROM (
         ('80000000-0000-0000-0000-000000000013'::UUID, 'Periodo Academico 2026-2026', 'diego.morales@sigla.edu.ec', 'Redes de Computadores II', 'LAB-NET-101', 'THURSDAY', '11:00'::TIME, '13:00'::TIME, 23),
         ('80000000-0000-0000-0000-000000000014'::UUID, 'Periodo Academico 2026-2026', 'patricia.reyes@sigla.edu.ec', 'Inteligencia Artificial', 'LAB-AI-301', 'FRIDAY', '07:00'::TIME, '09:00'::TIME, 22),
         ('80000000-0000-0000-0000-000000000015'::UUID, 'Periodo Academico 2026-2026', 'luis.cevallos@sigla.edu.ec', 'Computacion en la Nube', 'LAB-CLOUD-302', 'FRIDAY', '09:00'::TIME, '11:00'::TIME, 24),
-        ('80000000-0000-0000-0000-000000000016'::UUID, 'Periodo Academico 2026-2026', 'patricia.reyes@sigla.edu.ec', 'Mineria de Datos', 'LAB-AI-301', 'FRIDAY', '11:00'::TIME, '13:00'::TIME, 22)
+        ('80000000-0000-0000-0000-000000000016'::UUID, 'Periodo Academico 2026-2026', 'patricia.reyes@sigla.edu.ec', 'Mineria de Datos', 'LAB-AI-301', 'FRIDAY', '11:00'::TIME, '13:00'::TIME, 22),
+        -- Afternoon block: fills out the day so the public/admin dashboards
+        -- have a wider spread of schedules and demo sessions to display.
+        ('80000000-0000-0000-0000-000000000017'::UUID, 'Periodo Academico 2026-2026', 'carlos.mendoza@sigla.edu.ec', 'Analisis II', 'LAB-SI-101', 'MONDAY', '14:00'::TIME, '16:00'::TIME, 27),
+        ('80000000-0000-0000-0000-000000000018'::UUID, 'Periodo Academico 2026-2026', 'maria.torres@sigla.edu.ec', 'Estructuras de Datos', 'LAB-SI-102', 'MONDAY', '16:00'::TIME, '18:00'::TIME, 26),
+        ('80000000-0000-0000-0000-000000000019'::UUID, 'Periodo Academico 2026-2026', 'jose.andrade@sigla.edu.ec', 'Gestion de Proyectos de TI', 'AULA-TIC-401', 'TUESDAY', '14:00'::TIME, '16:00'::TIME, 31),
+        ('80000000-0000-0000-0000-000000000020'::UUID, 'Periodo Academico 2026-2026', 'ana.paredes@sigla.edu.ec', 'Inteligencia de Negocios', 'LAB-SI-202', 'TUESDAY', '16:00'::TIME, '18:00'::TIME, 25),
+        ('80000000-0000-0000-0000-000000000021'::UUID, 'Periodo Academico 2026-2026', 'luis.cevallos@sigla.edu.ec', 'Sistemas Operativos', 'LAB-SI-201', 'WEDNESDAY', '14:00'::TIME, '16:00'::TIME, 24),
+        ('80000000-0000-0000-0000-000000000022'::UUID, 'Periodo Academico 2026-2026', 'gabriela.vargas@sigla.edu.ec', 'Ingenieria de Software II', 'AULA-TIC-401', 'WEDNESDAY', '16:00'::TIME, '18:00'::TIME, 30),
+        ('80000000-0000-0000-0000-000000000023'::UUID, 'Periodo Academico 2026-2026', 'diego.morales@sigla.edu.ec', 'Seguridad Informatica', 'LAB-NET-101', 'THURSDAY', '14:00'::TIME, '16:00'::TIME, 22),
+        ('80000000-0000-0000-0000-000000000024'::UUID, 'Periodo Academico 2026-2026', 'patricia.reyes@sigla.edu.ec', 'Auditoria Informatica', 'LAB-AI-301', 'THURSDAY', '16:00'::TIME, '18:00'::TIME, 20)
 ) AS source(id, academic_period_name, teacher_email, subject_name, laboratory_code, week_day, start_time, end_time, registered_student_count)
 INNER JOIN academic_periods ON LOWER(academic_periods.name) = LOWER(source.academic_period_name)
 INNER JOIN users ON LOWER(users.email) = LOWER(source.teacher_email)

@@ -15,6 +15,7 @@ public record PublicSessionTodayResponse(
         String teacherImageUrl,
         String laboratory,
         String labCode,
+        Integer laboratoryCapacity,
         LocalTime startTime,
         LocalTime endTime,
         int totalStudents,

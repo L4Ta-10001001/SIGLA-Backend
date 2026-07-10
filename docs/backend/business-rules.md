@@ -61,6 +61,7 @@ Este documento define las reglas de negocio principales del Sistema Integral de 
 - RN-031. Todo puesto de trabajo debera pertenecer a un unico laboratorio.
 - RN-031A. El codigo de cada puesto de trabajo debera ser unico dentro del sistema.
 - RN-031B. No podran existir dos puestos de trabajo con la misma fila y columna dentro de un mismo laboratorio.
+- RN-031C. No podra registrarse un nuevo puesto de trabajo si el laboratorio ya alcanzo la cantidad de puestos igual a su `capacity` declarada (la capacidad es un tope maximo, no un valor obligatorio a alcanzar; un laboratorio puede tener menos puestos que su capacidad mientras se completa su registro).
 - RN-032. Un equipo podra estar asociado como maximo a un unico puesto de trabajo.
 - RN-032A. Un puesto de trabajo podra tener como maximo un equipo asociado.
 - RN-032B. Si un equipo se asocia a un puesto de trabajo, el puesto debera pertenecer al mismo laboratorio del equipo.
@@ -77,6 +78,8 @@ Este documento define las reglas de negocio principales del Sistema Integral de 
 - RN-037. Toda incidencia debera registrar prioridad: `LOW`, `MEDIUM`, `HIGH` o `CRITICAL`.
 - RN-038. Toda incidencia debera mantener estado: `OPEN`, `IN_PROGRESS`, `RESOLVED` o `CLOSED`.
 - RN-038A. Las transiciones de estado validas son `OPEN -> IN_PROGRESS`, `IN_PROGRESS -> RESOLVED` y `RESOLVED -> CLOSED`, sin saltos ni retrocesos. La transicion a `RESOLVED` requiere registrar una solucion.
+- RN-067. Todo reporte creado desde la pantalla publica (`POST /api/v1/public/incidents`) debera incluir un correo institucional con formato de correo valido. En el flujo autenticado el campo es opcional.
+- RN-068. Todo reporte debera clasificarse mediante `reportKind` como incidencia (`INCIDENT`, falla o dano) o solicitud (`REQUEST`, pedido de apoyo o mantenimiento). Ambas clasificaciones comparten el mismo modelo y flujo de seguimiento.
 
 ## Imagenes
 

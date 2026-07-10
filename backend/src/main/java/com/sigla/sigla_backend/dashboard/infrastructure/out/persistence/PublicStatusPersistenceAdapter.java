@@ -22,6 +22,7 @@ import com.sigla.sigla_backend.auth.infrastructure.out.persistence.userimage.Use
 import com.sigla.sigla_backend.dashboard.application.dto.PublicCurrentSessionResponse;
 import com.sigla.sigla_backend.dashboard.application.dto.PublicEquipmentItemResponse;
 import com.sigla.sigla_backend.dashboard.application.dto.PublicIncidentSummaryResponse;
+import com.sigla.sigla_backend.dashboard.application.dto.PublicInstalledSoftwareResponse;
 import com.sigla.sigla_backend.dashboard.application.dto.PublicInventorySummaryResponse;
 import com.sigla.sigla_backend.dashboard.application.dto.PublicLaboratoryInventoryResponse;
 import com.sigla.sigla_backend.dashboard.application.dto.PublicLaboratoryStatusResponse;
@@ -38,6 +39,9 @@ import com.sigla.sigla_backend.inventory.domain.model.EquipmentStatus;
 import com.sigla.sigla_backend.inventory.domain.model.WorkstationStatus;
 import com.sigla.sigla_backend.inventory.infrastructure.out.persistence.equipment.EquipmentJpaEntity;
 import com.sigla.sigla_backend.inventory.infrastructure.out.persistence.equipment.EquipmentJpaRepository;
+import com.sigla.sigla_backend.inventory.infrastructure.out.persistence.equipmentcategory.EquipmentCategoryJpaEntity;
+import com.sigla.sigla_backend.inventory.infrastructure.out.persistence.equipmentcategory.EquipmentCategoryJpaRepository;
+import com.sigla.sigla_backend.inventory.infrastructure.out.persistence.installedsoftware.InstalledSoftwareJpaRepository;
 import com.sigla.sigla_backend.inventory.infrastructure.out.persistence.workstation.WorkstationJpaEntity;
 import com.sigla.sigla_backend.inventory.infrastructure.out.persistence.workstation.WorkstationJpaRepository;
 import com.sigla.sigla_backend.laboratory.domain.model.LaboratoryStatus;
@@ -66,6 +70,8 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
     private final FacultyJpaRepository facultyRepository;
     private final LaboratoryCategoryJpaRepository laboratoryCategoryRepository;
     private final BuildingJpaRepository buildingRepository;
+    private final EquipmentCategoryJpaRepository equipmentCategoryRepository;
+    private final InstalledSoftwareJpaRepository installedSoftwareRepository;
 
     public PublicStatusPersistenceAdapter(
             LaboratoryJpaRepository laboratoryRepository,
@@ -78,7 +84,9 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
             UserImageJpaRepository userImageRepository,
             FacultyJpaRepository facultyRepository,
             LaboratoryCategoryJpaRepository laboratoryCategoryRepository,
-            BuildingJpaRepository buildingRepository) {
+            BuildingJpaRepository buildingRepository,
+            EquipmentCategoryJpaRepository equipmentCategoryRepository,
+            InstalledSoftwareJpaRepository installedSoftwareRepository) {
         this.laboratoryRepository = laboratoryRepository;
         this.sessionRepository = sessionRepository;
         this.workstationRepository = workstationRepository;
@@ -90,6 +98,8 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
         this.facultyRepository = facultyRepository;
         this.laboratoryCategoryRepository = laboratoryCategoryRepository;
         this.buildingRepository = buildingRepository;
+        this.installedSoftwareRepository = installedSoftwareRepository;
+        this.equipmentCategoryRepository = equipmentCategoryRepository;
     }
 
     @Override
@@ -188,6 +198,7 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
                             teacherImageUrlById.get(session.getTeacherId()),
                             laboratory == null ? null : laboratory.getName(),
                             laboratory == null ? null : laboratory.getCode(),
+                            laboratory == null ? null : laboratory.getCapacity(),
                             session.getStartTime(),
                             session.getEndTime(),
                             session.getRegisteredStudentCount(),
@@ -233,6 +244,8 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
                 .filter(equipment -> equipment.getWorkstationId() == null)
                 .toList();
 
+        var equipmentCategoryNameById = equipmentCategoryNameById();
+
         return new PublicLaboratoryInventoryResponse(
                 laboratoryId,
                 workstations.size(),
@@ -243,9 +256,10 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
                 countByStatus(allEquipment, EquipmentJpaEntity::getStatus, EquipmentStatus.ACTIVE),
                 countByStatus(allEquipment, EquipmentJpaEntity::getStatus, EquipmentStatus.UNDER_MAINTENANCE),
                 workstations.stream()
-                        .map(workstation -> toWorkstationItem(workstation, equipmentByWorkstationId.get(workstation.getId())))
+                        .map(workstation -> toWorkstationItem(
+                                workstation, equipmentByWorkstationId.get(workstation.getId()), equipmentCategoryNameById))
                         .toList(),
-                devices.stream().map(this::toEquipmentItem).toList());
+                devices.stream().map(equipment -> toEquipmentItem(equipment, equipmentCategoryNameById)).toList());
     }
 
     private PublicLaboratoryStatusResponse toLaboratoryStatus(
@@ -370,7 +384,8 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
         return new PublicIncidentSummaryResponse(open, critical, inProgress);
     }
 
-    private PublicWorkstationItemResponse toWorkstationItem(WorkstationJpaEntity workstation, EquipmentJpaEntity equipment) {
+    private PublicWorkstationItemResponse toWorkstationItem(
+            WorkstationJpaEntity workstation, EquipmentJpaEntity equipment, Map<UUID, String> equipmentCategoryNameById) {
         return new PublicWorkstationItemResponse(
                 workstation.getId(),
                 workstation.getLaboratoryId(),
@@ -378,16 +393,28 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
                 workstation.getRowNumber(),
                 workstation.getColumnNumber(),
                 workstation.getStatus(),
-                equipment == null ? null : toEquipmentItem(equipment));
+                equipment == null ? null : toEquipmentItem(equipment, equipmentCategoryNameById));
     }
 
-    private PublicEquipmentItemResponse toEquipmentItem(EquipmentJpaEntity equipment) {
+    private PublicEquipmentItemResponse toEquipmentItem(EquipmentJpaEntity equipment, Map<UUID, String> equipmentCategoryNameById) {
+        var installedSoftware = installedSoftwareRepository.findByEquipmentId(equipment.getId()).stream()
+                .map(software -> new PublicInstalledSoftwareResponse(software.getName(), software.getVersion()))
+                .toList();
         return new PublicEquipmentItemResponse(
                 equipment.getId(),
+                equipment.getLaboratoryId(),
+                equipment.getWorkstationId(),
                 equipment.getCategoryId(),
+                equipmentCategoryNameById.get(equipment.getCategoryId()),
                 equipment.getCode(),
                 equipment.getName(),
-                equipment.getStatus());
+                equipment.getStatus(),
+                installedSoftware);
+    }
+
+    private Map<UUID, String> equipmentCategoryNameById() {
+        return equipmentCategoryRepository.findAll().stream()
+                .collect(Collectors.toMap(EquipmentCategoryJpaEntity::getId, EquipmentCategoryJpaEntity::getName));
     }
 
     private <T, S> int countByStatus(List<T> items, Function<T, S> statusExtractor, S status) {

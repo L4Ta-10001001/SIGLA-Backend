@@ -74,7 +74,12 @@ export function TodayScheduleTable({ sessions, nowHM }) {
                   <td className={`px-4 py-3 ${current ? "font-medium text-primary" : "text-on-surface-variant"}`}>
                     {s.teacher}
                   </td>
-                  <td className="px-4 py-3 text-on-surface-variant">{s.totalStudents}</td>
+                  <td className="px-4 py-3 text-on-surface-variant">
+                    {s.totalStudents}
+                    {s.laboratoryCapacity != null && (
+                      <span className="text-on-surface-variant/60"> / {s.laboratoryCapacity}</span>
+                    )}
+                  </td>
                   <td className="px-4 py-3">
                     {current ? (
                       <span className="flex w-max items-center gap-1 rounded bg-primary px-2 py-1 text-[11px] font-bold text-white">
@@ -122,6 +127,10 @@ export function TodayScheduleTable({ sessions, nowHM }) {
                 Lab: {s.labCode} · {s.laboratory}
               </p>
               <p className="text-[13px] text-on-surface-variant">{s.teacher}</p>
+              <p className="text-[13px] text-on-surface-variant">
+                Estudiantes: {s.totalStudents}
+                {s.laboratoryCapacity != null && ` / ${s.laboratoryCapacity}`}
+              </p>
             </div>
           )
         })}

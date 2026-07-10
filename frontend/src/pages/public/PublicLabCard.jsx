@@ -254,11 +254,11 @@ function IncidentReportModal({ lab, inventory, incidentTypes, onClose, onCreated
           equipmentId: form.equipmentId || null,
           workstationId: form.workstationId || null,
           typeId: selectedIncidentType?.id,
-          code: `PUB-${Date.now()}`,
           description: form.description.trim(),
           severity: form.severity,
           priority: form.priority,
           institutionalEmail: email,
+          reportKind: reportMode,
         },
       })
       onCreated(created)
@@ -379,7 +379,7 @@ function IncidentReportModal({ lab, inventory, incidentTypes, onClose, onCreated
 
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block">
-              <span className="mb-1 block text-xs font-semibold text-on-surface-variant">Puesto / estación</span>
+              <span className="mb-1 block text-xs font-semibold text-on-surface-variant">Puesto</span>
               <select
                 value={form.workstationId}
                 onChange={(event) => updateField("workstationId", event.target.value)}
@@ -518,6 +518,7 @@ export function PublicLabCard({ lab, categoryName, selectedDate, sessions = [], 
   const [scheduleOpen, setScheduleOpen] = useState(false)
   const [incidentFormOpen, setIncidentFormOpen] = useState(false)
   const [selectedIncident, setSelectedIncident] = useState(null)
+  const [lightboxImage, setLightboxImage] = useState(null)
   const [incidentStatusFilter, setIncidentStatusFilter] = useState("ALL")
   const [incidentPage, setIncidentPage] = useState(1)
 
@@ -538,7 +539,11 @@ export function PublicLabCard({ lab, categoryName, selectedDate, sessions = [], 
   const pct =
     session && lab.capacity ? Math.min(999, Math.round((session.attendedStudentCount / lab.capacity) * 100)) : 0
   const barPct = Math.min(100, pct)
-  const availableSeats = session ? Math.max(0, lab.capacity - session.attendedStudentCount) : null
+  // "Disponibles" counts actual usable puestos (ACTIVE workstations), not
+  // the raw room capacity — a seat under maintenance or inactive was never
+  // really available, even when nobody is using the lab right now.
+  const workingWorkstations = invSummary ? invSummary.availableWorkstations : lab.capacity
+  const availableSeats = session ? Math.max(0, workingWorkstations - session.attendedStudentCount) : null
 
   async function loadTab(which) {
     if (which === "fotos" && images == null && fetchImages) {
@@ -624,9 +629,11 @@ export function PublicLabCard({ lab, categoryName, selectedDate, sessions = [], 
   )
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-xl border border-outline-variant/30 bg-surface-container-lowest shadow-sm transition-shadow hover:shadow-md">
+    <article className="flex flex-col rounded-xl border border-outline-variant/30 bg-surface-container-lowest shadow-sm transition-shadow hover:shadow-md">
       {/* ── Cover ─────────────────────────────────────────────────────── */}
-      <div className="relative aspect-[5/2] overflow-hidden" style={!coverImage ? { backgroundColor: t.bg } : undefined}>
+      {/* Rounds/clips its own top corners instead of relying on the article's
+          overflow, which would otherwise clip the workstation tooltips below. */}
+      <div className="relative aspect-[5/2] overflow-hidden rounded-t-xl" style={!coverImage ? { backgroundColor: t.bg } : undefined}>
         {coverImage ? (
           <img
             src={coverImage.publicUrl || coverImage.url}
@@ -660,6 +667,10 @@ export function PublicLabCard({ lab, categoryName, selectedDate, sessions = [], 
             <span>{location}</span>
           </div>
         )}
+        <div className="mt-1 flex items-center gap-1.5 text-sm text-on-surface-variant">
+          <Users className="h-[18px] w-[18px] text-primary" aria-hidden="true" />
+          <span>Capacidad: {lab.capacity} {lab.capacity === 1 ? "puesto" : "puestos"}</span>
+        </div>
       </div>
 
       {/* ── Session ───────────────────────────────────────────────────── */}
@@ -751,6 +762,9 @@ export function PublicLabCard({ lab, categoryName, selectedDate, sessions = [], 
           <div className="flex flex-1 flex-col items-center justify-center py-2 text-center">
             <CheckCircle className="mb-2 h-8 w-8 text-green-600" aria-hidden="true" />
             <span className="text-base font-bold text-green-800">Libre actualmente</span>
+            <p className="mt-1 text-[11px] font-medium text-on-surface-variant">
+              {workingWorkstations} {workingWorkstations === 1 ? "puesto disponible" : "puestos disponibles"}
+            </p>
             {next ? (
               <p className="mt-2 text-xs text-on-surface-variant">
                 Próxima clase: <span className="font-bold">{next.subject}</span> ({next.startTime})
@@ -843,12 +857,18 @@ export function PublicLabCard({ lab, categoryName, selectedDate, sessions = [], 
               ) : (
                 <div className="grid grid-cols-2 gap-2">
                   {images.map((img) => (
-                    <img
+                    <button
                       key={img.id}
-                      src={img.publicUrl || img.url}
-                      alt={img.fileName || lab.name}
-                      className="h-32 w-full rounded-lg object-cover shadow-sm"
-                    />
+                      type="button"
+                      onClick={() => setLightboxImage(img)}
+                      className="block overflow-hidden rounded-lg shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    >
+                      <img
+                        src={img.publicUrl || img.url}
+                        alt={img.fileName || lab.name}
+                        className="h-32 w-full object-cover transition-transform hover:scale-105"
+                      />
+                    </button>
                   ))}
                 </div>
               ))}
@@ -888,22 +908,75 @@ export function PublicLabCard({ lab, categoryName, selectedDate, sessions = [], 
                     <div key={i} className="h-6 animate-pulse rounded bg-surface-container-highest" />
                   ))}
                 </div>
-              ) : inv.devices && inv.devices.length > 0 ? (
-                <ul className="space-y-1.5">
-                  {inv.devices.map((d) => (
-                    <li key={d.id} className="flex flex-wrap items-center gap-2 text-xs text-on-surface-variant">
-                      <Router className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
-                      <span className="font-mono text-on-surface">{d.code}</span>
-                      <span className="font-medium">{d.name}</span>
-                      {d.categoryName && <span>· {d.categoryName}</span>}
-                      <span>· {EQUIPMENT_STATUS_LABEL[d.status] || d.status}</span>
-                    </li>
-                  ))}
-                </ul>
               ) : (
-                <p className="py-4 text-center text-sm text-on-surface-variant">
-                  Esta aula no tiene equipos adicionales registrados.
-                </p>
+                (() => {
+                  // All equipment in the lab: both standalone devices (routers,
+                  // projectors, ...) and equipment mounted on a workstation
+                  // (computers) — previously only the former was shown here.
+                  const workstationEquipment = (inv.workstations || []).flatMap((w) => {
+                    const wsItems = Array.isArray(w.equipment) ? w.equipment : w.equipment ? [w.equipment] : []
+                    return wsItems.map((eq) => ({ ...eq, workstationCode: w.code }))
+                  })
+                  const allEquipment = [...workstationEquipment, ...(inv.devices || [])]
+
+                  if (allEquipment.length === 0) {
+                    return (
+                      <p className="py-4 text-center text-sm text-on-surface-variant">
+                        Esta aula no tiene equipos registrados.
+                      </p>
+                    )
+                  }
+
+                  const groups = allEquipment.reduce((acc, eq) => {
+                    const key = eq.categoryName || "Otros equipos"
+                    ;(acc[key] ||= []).push(eq)
+                    return acc
+                  }, {})
+
+                  return (
+                    <div className="space-y-4">
+                      {Object.entries(groups).map(([categoryName, items]) => (
+                        <div key={categoryName}>
+                          <p className="mb-1.5 flex items-center gap-2 text-[10px] font-bold uppercase tracking-wide text-on-surface-variant">
+                            <span className="h-px flex-1 bg-outline-variant/30" aria-hidden="true" />
+                            {categoryName} ({items.length})
+                            <span className="h-px flex-1 bg-outline-variant/30" aria-hidden="true" />
+                          </p>
+                          <ul className="space-y-2">
+                            {items.map((eq) => {
+                              const software = Array.isArray(eq.installedSoftware) ? eq.installedSoftware : []
+                              return (
+                                <li key={eq.id} className="rounded-lg border border-outline-variant/20 px-2.5 py-2">
+                                  <div className="flex flex-wrap items-center gap-2 text-xs text-on-surface-variant">
+                                    <Router className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
+                                    <span className="font-mono text-on-surface">{eq.code}</span>
+                                    <span className="font-medium">{eq.name}</span>
+                                    {eq.workstationCode && <span>· Puesto {eq.workstationCode}</span>}
+                                    <span>· {EQUIPMENT_STATUS_LABEL[eq.status] || eq.status}</span>
+                                  </div>
+                                  {software.length > 0 && (
+                                    <details className="mt-1.5 rounded-md bg-surface-container-low px-2 py-1.5">
+                                      <summary className="cursor-pointer text-xs font-semibold text-primary">
+                                        Software instalado ({software.length})
+                                      </summary>
+                                      <ul className="mt-1.5 max-h-32 space-y-1 overflow-y-auto">
+                                        {software.map((sw, i) => (
+                                          <li key={`${sw.name}-${i}`} className="text-xs text-on-surface-variant">
+                                            {sw.name} <span className="text-on-surface-variant/70">{sw.version}</span>
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    </details>
+                                  )}
+                                </li>
+                              )
+                            })}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  )
+                })()
               ))}
 
             {tab === "incidencias" &&
@@ -1019,7 +1092,7 @@ export function PublicLabCard({ lab, categoryName, selectedDate, sessions = [], 
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-3 flex items-center justify-between">
-              <h4 className="text-base font-semibold text-on-surface">Estación {selectedWs.code}</h4>
+              <h4 className="text-base font-semibold text-on-surface">Puesto {selectedWs.code}</h4>
               <button
                 type="button"
                 onClick={() => setSelectedWs(null)}
@@ -1032,17 +1105,42 @@ export function PublicLabCard({ lab, categoryName, selectedDate, sessions = [], 
               Fila {selectedWs.rowNumber} · Columna {selectedWs.columnNumber}
             </p>
             <div className="mt-3 space-y-2">
-              {(Array.isArray(selectedWs.equipment) ? selectedWs.equipment : []).map((eq) => (
-                <div key={eq.id} className="rounded-lg border border-outline-variant/30 px-3 py-2">
-                  <p className="text-sm font-medium text-on-surface">{eq.name}</p>
-                  <p className="text-xs text-on-surface-variant">
-                    {eq.code} · {EQUIPMENT_STATUS_LABEL[eq.status] || eq.status}
-                  </p>
-                </div>
-              ))}
-              {!(Array.isArray(selectedWs.equipment) && selectedWs.equipment.length) && (
-                <p className="text-sm text-on-surface-variant">Sin equipos asignados.</p>
-              )}
+              {(() => {
+                const equipmentList = Array.isArray(selectedWs.equipment)
+                  ? selectedWs.equipment
+                  : selectedWs.equipment
+                  ? [selectedWs.equipment]
+                  : []
+                if (equipmentList.length === 0) {
+                  return <p className="text-sm text-on-surface-variant">Sin equipos asignados.</p>
+                }
+                return equipmentList.map((eq) => {
+                  const software = Array.isArray(eq.installedSoftware) ? eq.installedSoftware : []
+                  return (
+                    <div key={eq.id} className="rounded-lg border border-outline-variant/30 px-3 py-2">
+                      <p className="text-sm font-medium text-on-surface">{eq.name}</p>
+                      <p className="text-xs text-on-surface-variant">
+                        {eq.code}
+                        {eq.categoryName ? ` · ${eq.categoryName}` : ""} · {EQUIPMENT_STATUS_LABEL[eq.status] || eq.status}
+                      </p>
+                      {software.length > 0 && (
+                        <details className="mt-2 rounded-md bg-surface-container-low px-2 py-1.5">
+                          <summary className="cursor-pointer text-xs font-semibold text-primary">
+                            Software instalado ({software.length})
+                          </summary>
+                          <ul className="mt-1.5 max-h-32 space-y-1 overflow-y-auto">
+                            {software.map((sw, i) => (
+                              <li key={`${sw.name}-${i}`} className="text-xs text-on-surface-variant">
+                                {sw.name} <span className="text-on-surface-variant/70">{sw.version}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </details>
+                      )}
+                    </div>
+                  )
+                })
+              })()}
             </div>
           </div>
         </div>
@@ -1072,6 +1170,27 @@ export function PublicLabCard({ lab, categoryName, selectedDate, sessions = [], 
       )}
       {selectedIncident && (
         <IncidentHistoryModal incident={selectedIncident} onClose={() => setSelectedIncident(null)} />
+      )}
+      {lightboxImage && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          onClick={() => setLightboxImage(null)}
+        >
+          <button
+            type="button"
+            onClick={() => setLightboxImage(null)}
+            className="absolute right-4 top-4 rounded-full bg-white/10 p-2 text-white hover:bg-white/20"
+            aria-label="Cerrar foto"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+          <img
+            src={lightboxImage.publicUrl || lightboxImage.url}
+            alt={lightboxImage.fileName || lab.name}
+            className="max-h-[85vh] w-full max-w-3xl rounded-xl object-contain shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
       )}
     </article>
   )

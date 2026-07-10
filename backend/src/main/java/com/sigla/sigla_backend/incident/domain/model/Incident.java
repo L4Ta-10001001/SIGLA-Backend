@@ -3,6 +3,7 @@ package com.sigla.sigla_backend.incident.domain.model;
 import com.sigla.sigla_backend.incident.domain.exception.IncidentSolutionRequiredException;
 import com.sigla.sigla_backend.incident.domain.exception.InvalidIncidentStatusTransitionException;
 import com.sigla.sigla_backend.incident.domain.valueobject.EquipmentId;
+import com.sigla.sigla_backend.incident.domain.valueobject.InstitutionalEmail;
 import com.sigla.sigla_backend.incident.domain.valueobject.IncidentCode;
 import com.sigla.sigla_backend.incident.domain.valueobject.IncidentDescription;
 import com.sigla.sigla_backend.incident.domain.valueobject.IncidentId;
@@ -28,12 +29,15 @@ public class Incident {
     private IncidentPriority priority;
     private IncidentStatus status;
     private String solution;
+    private InstitutionalEmail institutionalEmail;
+    private IncidentReportKind reportKind;
     private final DomainTimestamp createdAt;
     private DomainTimestamp updatedAt;
 
     private Incident(IncidentId id, LaboratoryId laboratoryId, EquipmentId equipmentId, WorkstationId workstationId,
                      IncidentTypeId typeId, IncidentCode code, DomainTimestamp date, IncidentDescription description,
                      IncidentSeverity severity, IncidentPriority priority, IncidentStatus status, String solution,
+                     InstitutionalEmail institutionalEmail, IncidentReportKind reportKind,
                      DomainTimestamp createdAt, DomainTimestamp updatedAt) {
         this.id = Objects.requireNonNull(id, "El identificador de la incidencia es obligatorio");
         this.laboratoryId = Objects.requireNonNull(laboratoryId, "El laboratorio de la incidencia es obligatorio");
@@ -47,13 +51,16 @@ public class Incident {
         this.priority = Objects.requireNonNull(priority, "La prioridad de la incidencia es obligatoria");
         this.status = Objects.requireNonNull(status, "El estado de la incidencia es obligatorio");
         this.solution = solution;
+        this.institutionalEmail = institutionalEmail;
+        this.reportKind = reportKind == null ? IncidentReportKind.INCIDENT : reportKind;
         this.createdAt = Objects.requireNonNull(createdAt, "La fecha de creacion de la incidencia es obligatoria");
         this.updatedAt = Objects.requireNonNull(updatedAt, "La fecha de actualizacion de la incidencia es obligatoria");
     }
 
     public static Incident create(LaboratoryId laboratoryId, EquipmentId equipmentId, WorkstationId workstationId,
                                   IncidentTypeId typeId, String code, String description,
-                                  IncidentSeverity severity, IncidentPriority priority) {
+                                  IncidentSeverity severity, IncidentPriority priority,
+                                  InstitutionalEmail institutionalEmail, IncidentReportKind reportKind) {
         var now = DomainTimestamp.now();
         return new Incident(
                 IncidentId.generate(),
@@ -68,6 +75,8 @@ public class Incident {
                 priority,
                 IncidentStatus.OPEN,
                 null,
+                institutionalEmail,
+                reportKind == null ? IncidentReportKind.INCIDENT : reportKind,
                 now,
                 now
         );
@@ -77,6 +86,7 @@ public class Incident {
                                    WorkstationId workstationId, IncidentTypeId typeId, String code,
                                    DomainTimestamp date, String description, IncidentSeverity severity,
                                    IncidentPriority priority, IncidentStatus status, String solution,
+                                   InstitutionalEmail institutionalEmail, IncidentReportKind reportKind,
                                    DomainTimestamp createdAt, DomainTimestamp updatedAt) {
         return new Incident(
                 id,
@@ -91,6 +101,8 @@ public class Incident {
                 priority,
                 status,
                 solution,
+                institutionalEmail,
+                reportKind == null ? IncidentReportKind.INCIDENT : reportKind,
                 createdAt,
                 updatedAt
         );
@@ -98,7 +110,8 @@ public class Incident {
 
     public void update(LaboratoryId laboratoryId, EquipmentId equipmentId, WorkstationId workstationId,
                        IncidentTypeId typeId, String code, String description,
-                       IncidentSeverity severity, IncidentPriority priority) {
+                       IncidentSeverity severity, IncidentPriority priority,
+                       InstitutionalEmail institutionalEmail, IncidentReportKind reportKind) {
         this.laboratoryId = Objects.requireNonNull(laboratoryId, "El laboratorio de la incidencia es obligatorio");
         this.equipmentId = equipmentId;
         this.workstationId = workstationId;
@@ -107,6 +120,8 @@ public class Incident {
         this.description = new IncidentDescription(description);
         this.severity = Objects.requireNonNull(severity, "La categoria de la incidencia es obligatoria");
         this.priority = Objects.requireNonNull(priority, "La prioridad de la incidencia es obligatoria");
+        this.institutionalEmail = institutionalEmail;
+        this.reportKind = reportKind == null ? IncidentReportKind.INCIDENT : reportKind;
         this.updatedAt = DomainTimestamp.now();
     }
 
@@ -154,6 +169,8 @@ public class Incident {
     public IncidentPriority priority() { return priority; }
     public IncidentStatus status() { return status; }
     public Optional<String> solution() { return Optional.ofNullable(solution); }
+    public Optional<InstitutionalEmail> institutionalEmail() { return Optional.ofNullable(institutionalEmail); }
+    public IncidentReportKind reportKind() { return reportKind; }
     public DomainTimestamp createdAt() { return createdAt; }
     public DomainTimestamp updatedAt() { return updatedAt; }
 }

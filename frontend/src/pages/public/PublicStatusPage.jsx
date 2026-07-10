@@ -281,13 +281,22 @@ export function PublicStatusPage() {
     [labs, statusFilter],
   )
 
+  // A laboratory has no direct academic-program relationship — only via its
+  // sessions. When a carrera is selected, scope the KPI summary to labs that
+  // have at least one session (today) for that carrera.
+  const programLabIds = useMemo(() => {
+    if (!programId) return null
+    return new Set(filteredSessions.map((s) => String(s.laboratoryId)))
+  }, [programId, filteredSessions])
+
   const kpis = useMemo(() => {
-    const total = kpiLabs.length
-    const available = kpiLabs.filter((l) => l.status === "ACTIVE" && !l.currentSession).length
-    const occupied = kpiLabs.filter((l) => Boolean(l.currentSession)).length
-    const maintenance = kpiLabs.filter((l) => l.status === "UNDER_MAINTENANCE").length
+    const scoped = programLabIds ? kpiLabs.filter((l) => programLabIds.has(String(l.id))) : kpiLabs
+    const total = scoped.length
+    const available = scoped.filter((l) => l.status === "ACTIVE" && !l.currentSession).length
+    const occupied = scoped.filter((l) => Boolean(l.currentSession)).length
+    const maintenance = scoped.filter((l) => l.status === "UNDER_MAINTENANCE").length
     return { total, available, occupied, maintenance }
-  }, [kpiLabs])
+  }, [kpiLabs, programLabIds])
 
   const countdown = Math.max(0, Math.ceil((REFRESH_MS - secondsAgo * 1000) / 1000))
   const selectedFaculty = faculties.find((f) => String(f.id) === String(facultyId))
@@ -378,7 +387,7 @@ export function PublicStatusPage() {
   }
 
   return (
-    <div className="flex min-h-full flex-col bg-surface font-sans">
+    <div className="flex min-h-full flex-col bg-surface-container font-sans">
       {isOffline && (
         <div className="sticky top-0 z-50 flex items-center justify-center gap-2 bg-error px-4 py-2 text-white shadow-md">
           <WifiOff className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -423,21 +432,21 @@ export function PublicStatusPage() {
         </div>
 
         {activeChips.length > 0 && (
-          <div className="overflow-x-auto border-t border-outline-variant/30 bg-surface-container-high/50 px-4 py-2 md:px-6">
+          <div className="overflow-x-auto bg-primary px-4 py-2 shadow-sm md:px-6">
             <div className="flex min-w-max items-center gap-2">
-              <span className="mr-2 text-[11px] font-semibold uppercase text-on-surface-variant">Filtros activos:</span>
+              <span className="mr-2 text-[11px] font-semibold uppercase text-white/90">Filtros activos:</span>
               {activeChips.map((chip) => (
                 <button
                   key={chip.key}
                   type="button"
                   onClick={chip.clear}
-                  className="flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-container-lowest px-3 py-1 text-[11px] font-medium text-primary"
+                  className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-[11px] font-semibold text-primary shadow-sm"
                 >
                   {chip.label}
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               ))}
-              <button type="button" onClick={clearAllFilters} className="ml-2 text-[11px] font-bold text-primary hover:underline">
+              <button type="button" onClick={clearAllFilters} className="ml-2 text-[11px] font-bold text-white hover:underline">
                 Limpiar todo
               </button>
             </div>

@@ -458,7 +458,7 @@ Catalogo abierto y administrable de tipos de incidencia, aplicable a cualquier t
 
 ### 11.2 Incidencia (`Incident`)
 
-Representa un problema o solicitud relacionada con un laboratorio y, opcionalmente, con un equipo o puesto de trabajo de ese mismo laboratorio.
+Representa un problema o solicitud relacionada con un laboratorio y, opcionalmente, con un equipo o puesto de trabajo de ese mismo laboratorio. Un mismo agregado modela tanto incidencias (fallas) como solicitudes (pedidos de apoyo/mantenimiento); `reportKind` distingue cual de las dos es, pero ambas comparten el mismo ciclo de vida y flujo de seguimiento.
 
 | Atributo | Traduccion tecnica | Descripcion |
 | --- | --- | --- |
@@ -474,6 +474,8 @@ Representa un problema o solicitud relacionada con un laboratorio y, opcionalmen
 | prioridad | priority | LOW, MEDIUM, HIGH o CRITICAL. |
 | estado | status | OPEN, IN_PROGRESS, RESOLVED o CLOSED. |
 | solucion | solution | Solucion registrada; obligatoria para pasar a RESOLVED. |
+| correoInstitucional | institutionalEmail | Correo de quien reporta. Obligatorio cuando el reporte se crea desde la pantalla publica; opcional en el flujo autenticado. |
+| tipoReporte | reportKind | INCIDENT (falla/dano) o REQUEST (solicitud de apoyo/mantenimiento). Por defecto INCIDENT. |
 | createdAt | createdAt | Fecha de creacion. |
 | updatedAt | updatedAt | Fecha de actualizacion. |
 

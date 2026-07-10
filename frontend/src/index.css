@@ -36,6 +36,15 @@
   --color-danger-foreground: #ffffff;
   --color-info: #0891b2;
 
+  /*
+   * "error" (Material naming, from DESIGN.md) is a separate token from
+   * --color-danger: the public kiosk screen's redesigned components
+   * (bg-error / text-error / border-error) depend on this exact name —
+   * without it those utilities resolve to no color at all.
+   */
+  --color-error: #ba1a1a;
+  --color-error-foreground: #ffffff;
+
   --radius: 0.75rem;
 
   /*

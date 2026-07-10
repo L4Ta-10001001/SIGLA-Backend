@@ -134,6 +134,9 @@ Este documento define los requerimientos funcionales del Sistema Integral de Ges
 - RF-081. Validar Asociacion de Incidencia: el sistema debe impedir asociar a una incidencia un equipo o puesto de trabajo que no pertenezca al laboratorio indicado.
 - RF-082. Gestionar Imagenes de Incidencia: el sistema debe permitir cargar, consultar y eliminar hasta tres imagenes opcionales por incidencia.
 - RF-083. Validar Imagenes: el sistema debe permitir cargar imagenes en formato `jpg`, `jpeg`, `png` o `webp`, con un tamano maximo de 5 MB por imagen.
+- RF-083A. Registrar Reporte Publico: el sistema debe permitir registrar, sin autenticacion, un reporte asociado a un laboratorio (incidencia o solicitud) desde la pantalla publica, exigiendo correo institucional y clasificacion (`INCIDENT`/`REQUEST`).
+- RF-083B. Consultar Tipos de Incidencia Publicos: el sistema debe exponer, sin autenticacion, los tipos de incidencia registrados, para clasificar reportes publicos.
+- RF-083C. Diferenciar Incidencia de Solicitud: el sistema debe permitir distinguir si un reporte registrado corresponde a una incidencia (falla o dano) o a una solicitud (pedido de apoyo o mantenimiento), compartiendo ambos el mismo flujo de seguimiento.
 
 ## Evolucion Futura
 

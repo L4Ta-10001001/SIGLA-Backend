@@ -2,6 +2,7 @@ package com.sigla.sigla_backend.incident.application.incident.dto;
 
 import com.sigla.sigla_backend.incident.domain.model.Incident;
 import com.sigla.sigla_backend.incident.domain.model.IncidentPriority;
+import com.sigla.sigla_backend.incident.domain.model.IncidentReportKind;
 import com.sigla.sigla_backend.incident.domain.model.IncidentSeverity;
 import com.sigla.sigla_backend.incident.domain.model.IncidentStatus;
 
@@ -21,6 +22,8 @@ public record IncidentResponse(
         IncidentPriority priority,
         IncidentStatus status,
         String solution,
+        String institutionalEmail,
+        IncidentReportKind reportKind,
         Instant createdAt,
         Instant updatedAt
 ) {
@@ -38,6 +41,8 @@ public record IncidentResponse(
                 incident.priority(),
                 incident.status(),
                 incident.solution().orElse(null),
+                incident.institutionalEmail().map(email -> email.value()).orElse(null),
+                incident.reportKind(),
                 incident.createdAt().value(),
                 incident.updatedAt().value()
         );

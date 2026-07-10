@@ -1,5 +1,6 @@
 package com.sigla.sigla_backend.inventory.infrastructure.in.web.workstation;
 
+import com.sigla.sigla_backend.inventory.domain.exception.LaboratoryCapacityExceededException;
 import com.sigla.sigla_backend.inventory.domain.exception.LaboratoryNotValidException;
 import com.sigla.sigla_backend.inventory.domain.exception.WorkstationAlreadyExistsException;
 import com.sigla.sigla_backend.inventory.domain.exception.WorkstationNotFoundException;
@@ -34,6 +35,11 @@ public class WorkstationExceptionHandler {
     @ExceptionHandler(LaboratoryNotValidException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidLaboratory(LaboratoryNotValidException exception) {
         return build(HttpStatus.BAD_REQUEST, exception.getMessage(), List.of());
+    }
+
+    @ExceptionHandler(LaboratoryCapacityExceededException.class)
+    public ResponseEntity<ApiErrorResponse> handleCapacityExceeded(LaboratoryCapacityExceededException exception) {
+        return build(HttpStatus.CONFLICT, exception.getMessage(), List.of());
     }
 
     @ExceptionHandler(IllegalArgumentException.class)
