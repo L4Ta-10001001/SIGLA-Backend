@@ -7,7 +7,9 @@ import com.sigla.sigla_backend.laboratory.domain.model.LaboratoryStatus;
 public record PublicLaboratoryStatusResponse(
         UUID id,
         UUID facultyId,
+        String facultyName,
         UUID categoryId,
+        String categoryName,
         String code,
         String name,
         int capacity,

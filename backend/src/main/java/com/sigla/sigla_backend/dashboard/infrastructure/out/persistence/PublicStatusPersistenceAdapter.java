@@ -11,6 +11,8 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Component;
 
+import com.sigla.sigla_backend.academic.infrastructure.out.persistence.faculty.FacultyJpaEntity;
+import com.sigla.sigla_backend.academic.infrastructure.out.persistence.faculty.FacultyJpaRepository;
 import com.sigla.sigla_backend.academic.infrastructure.out.persistence.subject.SubjectJpaEntity;
 import com.sigla.sigla_backend.academic.infrastructure.out.persistence.subject.SubjectJpaRepository;
 import com.sigla.sigla_backend.auth.infrastructure.out.persistence.user.UserJpaEntity;
@@ -39,6 +41,8 @@ import com.sigla.sigla_backend.inventory.infrastructure.out.persistence.equipmen
 import com.sigla.sigla_backend.inventory.infrastructure.out.persistence.workstation.WorkstationJpaEntity;
 import com.sigla.sigla_backend.inventory.infrastructure.out.persistence.workstation.WorkstationJpaRepository;
 import com.sigla.sigla_backend.laboratory.domain.model.LaboratoryStatus;
+import com.sigla.sigla_backend.laboratory.infrastructure.out.persistence.category.LaboratoryCategoryJpaEntity;
+import com.sigla.sigla_backend.laboratory.infrastructure.out.persistence.category.LaboratoryCategoryJpaRepository;
 import com.sigla.sigla_backend.laboratory.infrastructure.out.persistence.laboratory.LaboratoryJpaEntity;
 import com.sigla.sigla_backend.laboratory.infrastructure.out.persistence.laboratory.LaboratoryJpaRepository;
 import com.sigla.sigla_backend.scheduling.domain.model.SessionStatus;
@@ -56,6 +60,8 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
     private final SubjectJpaRepository subjectRepository;
     private final UserJpaRepository userRepository;
     private final UserImageJpaRepository userImageRepository;
+    private final FacultyJpaRepository facultyRepository;
+    private final LaboratoryCategoryJpaRepository laboratoryCategoryRepository;
 
     public PublicStatusPersistenceAdapter(
             LaboratoryJpaRepository laboratoryRepository,
@@ -65,7 +71,9 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
             IncidentRepository incidentRepository,
             SubjectJpaRepository subjectRepository,
             UserJpaRepository userRepository,
-            UserImageJpaRepository userImageRepository) {
+            UserImageJpaRepository userImageRepository,
+            FacultyJpaRepository facultyRepository,
+            LaboratoryCategoryJpaRepository laboratoryCategoryRepository) {
         this.laboratoryRepository = laboratoryRepository;
         this.sessionRepository = sessionRepository;
         this.workstationRepository = workstationRepository;
@@ -74,6 +82,8 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
         this.subjectRepository = subjectRepository;
         this.userRepository = userRepository;
         this.userImageRepository = userImageRepository;
+        this.facultyRepository = facultyRepository;
+        this.laboratoryCategoryRepository = laboratoryCategoryRepository;
     }
 
     @Override
@@ -87,6 +97,8 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
         var subjectNameById = subjectNameById();
         var teacherNameById = teacherNameById();
         var teacherImageUrlById = teacherImageUrlById();
+        var facultyNameById = facultyNameById();
+        var categoryNameById = categoryNameById();
 
         return laboratoryRepository.findAll().stream()
                 .sorted(Comparator.comparing(LaboratoryJpaEntity::getCode))
@@ -98,6 +110,8 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
                         subjectNameById,
                         teacherNameById,
                         teacherImageUrlById,
+                        facultyNameById.get(laboratory.getFacultyId()),
+                        categoryNameById.get(laboratory.getCategoryId()),
                         now))
                 .toList();
     }
@@ -175,6 +189,8 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
             Map<UUID, String> subjectNameById,
             Map<UUID, String> teacherNameById,
             Map<UUID, String> teacherImageUrlById,
+            String facultyName,
+            String categoryName,
             LocalTime now) {
 
         var currentSession = resolveCurrentSession(laboratory, todaySessions, now);
@@ -183,7 +199,9 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
         return new PublicLaboratoryStatusResponse(
                 laboratory.getId(),
                 laboratory.getFacultyId(),
+                facultyName,
                 laboratory.getCategoryId(),
+                categoryName,
                 laboratory.getCode(),
                 laboratory.getName(),
                 laboratory.getCapacity(),
@@ -311,5 +329,15 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
     private Map<UUID, String> teacherImageUrlById() {
         return userImageRepository.findAll().stream()
                 .collect(Collectors.toMap(UserImageJpaEntity::getUserId, UserImageJpaEntity::getPublicUrl));
+    }
+
+    private Map<UUID, String> facultyNameById() {
+        return facultyRepository.findAll().stream()
+                .collect(Collectors.toMap(FacultyJpaEntity::getId, FacultyJpaEntity::getName));
+    }
+
+    private Map<UUID, String> categoryNameById() {
+        return laboratoryCategoryRepository.findAll().stream()
+                .collect(Collectors.toMap(LaboratoryCategoryJpaEntity::getId, LaboratoryCategoryJpaEntity::getName));
     }
 }

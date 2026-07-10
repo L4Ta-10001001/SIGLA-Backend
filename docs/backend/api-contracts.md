@@ -930,7 +930,9 @@ Los endpoints bajo `/api/v1/public` no requieren autenticacion (`permitAll`), a 
 {
   "id": "uuid",
   "facultyId": "uuid",
+  "facultyName": "string",
   "categoryId": "uuid",
+  "categoryName": "string",
   "code": "string",
   "name": "string",
   "capacity": 30,
@@ -971,7 +973,7 @@ Los endpoints bajo `/api/v1/public` no requieren autenticacion (`permitAll`), a 
 }
 ```
 
-`currentSession` es `null` si el laboratorio esta `UNDER_MAINTENANCE` o `CLOSED`, o si no hay ninguna sesion de hoy en curso. `inventorySummary` es `null` si el laboratorio no tiene puestos de trabajo registrados (por ejemplo, un aula teorica). `incidentSummary` siempre se devuelve, con ceros si no hay incidencias. `attendedStudentCount` y `teacherAttendance` reflejan la asistencia real registrada para la sesion en curso (los mismos valores que gestiona el panel autenticado de sesiones).
+`currentSession` es `null` si el laboratorio esta `UNDER_MAINTENANCE` o `CLOSED`, o si no hay ninguna sesion de hoy en curso. `inventorySummary` es `null` si el laboratorio no tiene puestos de trabajo registrados (por ejemplo, un aula teorica). `incidentSummary` siempre se devuelve, con ceros si no hay incidencias. `attendedStudentCount` y `teacherAttendance` reflejan la asistencia real registrada para la sesion en curso (los mismos valores que gestiona el panel autenticado de sesiones). `facultyName` y `categoryName` viajan resueltos junto a sus respectivos id, para que el cliente no necesite cruzarlos por separado contra `/public/faculties` o `/public/laboratory-categories`.
 
 ### PublicSessionTodayResponse
 
