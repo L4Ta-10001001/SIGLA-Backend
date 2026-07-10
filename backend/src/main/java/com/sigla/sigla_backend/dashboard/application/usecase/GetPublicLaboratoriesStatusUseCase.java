@@ -26,10 +26,16 @@ public class GetPublicLaboratoriesStatusUseCase {
     }
 
     @Transactional(readOnly = true)
-    public PagedResponse<PublicLaboratoryStatusResponse> execute(Integer page, Integer size, UUID facultyId, String search) {
+    public PagedResponse<PublicLaboratoryStatusResponse> execute(
+            LocalDate date, Integer page, Integer size, UUID facultyId, String search) {
+        var today = LocalDate.now(clock);
+        var resolvedDate = date == null ? today : date;
         var resolvedPage = page == null || page < 0 ? 0 : page;
         var resolvedSize = size == null || size <= 0 ? DEFAULT_PAGE_SIZE : size;
+        // "currentSession"/"nextSession" only make sense as a live indicator for today;
+        // for any other date there is no "now" to compare against, so they stay null.
+        var now = resolvedDate.equals(today) ? LocalTime.now(clock) : null;
         return publicStatusQueryRepository.getLaboratoriesStatus(
-                LocalDate.now(clock), LocalTime.now(clock), resolvedPage, resolvedSize, facultyId, search);
+                resolvedDate, now, resolvedPage, resolvedSize, facultyId, search);
     }
 }

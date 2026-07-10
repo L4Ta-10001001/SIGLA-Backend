@@ -65,11 +65,12 @@ public class PublicController {
 
     @GetMapping("/laboratories/status")
     public ResponseEntity<PagedResponse<PublicLaboratoryStatusResponse>> getLaboratoriesStatus(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
             @RequestParam(required = false) Integer page,
             @RequestParam(required = false) Integer size,
             @RequestParam(required = false) UUID facultyId,
             @RequestParam(required = false) String search) {
-        return ResponseEntity.ok(getPublicLaboratoriesStatusUseCase.execute(page, size, facultyId, search));
+        return ResponseEntity.ok(getPublicLaboratoriesStatusUseCase.execute(date, page, size, facultyId, search));
     }
 
     @GetMapping("/sessions")

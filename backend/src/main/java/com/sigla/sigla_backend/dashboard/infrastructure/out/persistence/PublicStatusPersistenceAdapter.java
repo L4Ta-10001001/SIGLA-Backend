@@ -276,6 +276,11 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
 
     private SessionJpaEntity resolveCurrentSession(
             LaboratoryJpaEntity laboratory, List<SessionJpaEntity> todaySessions, LocalTime now) {
+        // "now" is only supplied when the requested date is today; for any other
+        // date there is no live "in progress" concept to compute.
+        if (now == null) {
+            return null;
+        }
         if (laboratory.getStatus() == LaboratoryStatus.UNDER_MAINTENANCE
                 || laboratory.getStatus() == LaboratoryStatus.CLOSED) {
             return null;
@@ -291,6 +296,9 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
 
     private SessionJpaEntity resolveNextSession(
             List<SessionJpaEntity> todaySessions, SessionJpaEntity currentSession, LocalTime now) {
+        if (now == null) {
+            return null;
+        }
         return todaySessions.stream()
                 .filter(session -> session.getStatus() == SessionStatus.SCHEDULED)
                 .filter(session -> session.getStartTime().isAfter(now))
