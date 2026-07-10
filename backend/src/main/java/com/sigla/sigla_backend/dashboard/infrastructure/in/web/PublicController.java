@@ -29,6 +29,8 @@ import com.sigla.sigla_backend.dashboard.application.usecase.ListPublicSessionsU
 import com.sigla.sigla_backend.incident.application.incident.dto.IncidentResponse;
 import com.sigla.sigla_backend.laboratory.application.category.dto.LaboratoryCategoryResponse;
 import com.sigla.sigla_backend.laboratory.application.category.usecase.ListLaboratoryCategoriesUseCase;
+import com.sigla.sigla_backend.laboratory.application.image.dto.LaboratoryImageResponse;
+import com.sigla.sigla_backend.laboratory.application.image.usecase.ListLaboratoryImagesUseCase;
 import com.sigla.sigla_backend.shared.application.dto.PagedResponse;
 
 @RestController
@@ -43,6 +45,7 @@ public class PublicController {
     private final ListSubjectsUseCase listSubjectsUseCase;
     private final ListAcademicProgramsByFacultyUseCase listAcademicProgramsByFacultyUseCase;
     private final ListLaboratoryCategoriesUseCase listLaboratoryCategoriesUseCase;
+    private final ListLaboratoryImagesUseCase listLaboratoryImagesUseCase;
 
     public PublicController(
             GetPublicLaboratoriesStatusUseCase getPublicLaboratoriesStatusUseCase,
@@ -52,7 +55,8 @@ public class PublicController {
             ListFacultiesUseCase listFacultiesUseCase,
             ListSubjectsUseCase listSubjectsUseCase,
             ListAcademicProgramsByFacultyUseCase listAcademicProgramsByFacultyUseCase,
-            ListLaboratoryCategoriesUseCase listLaboratoryCategoriesUseCase) {
+            ListLaboratoryCategoriesUseCase listLaboratoryCategoriesUseCase,
+            ListLaboratoryImagesUseCase listLaboratoryImagesUseCase) {
         this.getPublicLaboratoriesStatusUseCase = getPublicLaboratoriesStatusUseCase;
         this.listPublicSessionsUseCase = listPublicSessionsUseCase;
         this.getPublicLaboratoryInventoryUseCase = getPublicLaboratoryInventoryUseCase;
@@ -61,6 +65,7 @@ public class PublicController {
         this.listSubjectsUseCase = listSubjectsUseCase;
         this.listAcademicProgramsByFacultyUseCase = listAcademicProgramsByFacultyUseCase;
         this.listLaboratoryCategoriesUseCase = listLaboratoryCategoriesUseCase;
+        this.listLaboratoryImagesUseCase = listLaboratoryImagesUseCase;
     }
 
     @GetMapping("/laboratories/status")
@@ -94,6 +99,11 @@ public class PublicController {
     @GetMapping("/laboratories/{labId}/incidents")
     public ResponseEntity<List<IncidentResponse>> getLaboratoryActiveIncidents(@PathVariable UUID labId) {
         return ResponseEntity.ok(listPublicActiveIncidentsByLaboratoryUseCase.execute(labId));
+    }
+
+    @GetMapping("/laboratories/{labId}/images")
+    public ResponseEntity<List<LaboratoryImageResponse>> getLaboratoryImages(@PathVariable UUID labId) {
+        return ResponseEntity.ok(listLaboratoryImagesUseCase.execute(labId));
     }
 
     @GetMapping("/faculties")
