@@ -13,7 +13,14 @@ public interface PublicStatusQueryRepository {
 
     List<PublicLaboratoryStatusResponse> getLaboratoriesStatus(LocalDate today, LocalTime now);
 
-    List<PublicSessionTodayResponse> getSessionsToday(LocalDate today);
+    List<PublicSessionTodayResponse> getSessions(
+            LocalDate date,
+            LocalTime startTime,
+            LocalTime endTime,
+            UUID laboratoryId,
+            UUID facultyId,
+            UUID academicProgramId,
+            String search);
 
     PublicLaboratoryInventoryResponse getLaboratoryInventory(UUID laboratoryId);
 }

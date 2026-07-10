@@ -117,14 +117,34 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
     }
 
     @Override
-    public List<PublicSessionTodayResponse> getSessionsToday(LocalDate today) {
+    public List<PublicSessionTodayResponse> getSessions(
+            LocalDate date,
+            LocalTime startTime,
+            LocalTime endTime,
+            UUID laboratoryId,
+            UUID facultyId,
+            UUID academicProgramId,
+            String search) {
         var laboratoryById = laboratoryRepository.findAll().stream()
                 .collect(Collectors.toMap(LaboratoryJpaEntity::getId, Function.identity()));
+        var subjectById = subjectRepository.findAll().stream()
+                .collect(Collectors.toMap(SubjectJpaEntity::getId, Function.identity()));
         var subjectNameById = subjectNameById();
         var teacherNameById = teacherNameById();
         var teacherImageUrlById = teacherImageUrlById();
+        var searchTerm = search == null || search.isBlank() ? null : search.trim().toLowerCase();
 
-        return sessionRepository.findAllByDate(today).stream()
+        var sessions = date != null ? sessionRepository.findAllByDate(date) : sessionRepository.findAll();
+
+        return sessions.stream()
+                .filter(session -> startTime == null || session.getEndTime().isAfter(startTime))
+                .filter(session -> endTime == null || session.getStartTime().isBefore(endTime))
+                .filter(session -> laboratoryId == null || session.getLaboratoryId().equals(laboratoryId))
+                .filter(session -> facultyId == null || matchesFaculty(laboratoryById.get(session.getLaboratoryId()), facultyId))
+                .filter(session -> academicProgramId == null
+                        || matchesAcademicProgram(subjectById.get(session.getSubjectId()), academicProgramId))
+                .filter(session -> searchTerm == null
+                        || matchesSearch(laboratoryById.get(session.getLaboratoryId()), subjectById.get(session.getSubjectId()), searchTerm))
                 .sorted(Comparator.comparing(SessionJpaEntity::getStartTime))
                 .map(session -> {
                     var laboratory = laboratoryById.get(session.getLaboratoryId());
@@ -144,6 +164,23 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
                             session.getStatus());
                 })
                 .toList();
+    }
+
+    private boolean matchesFaculty(LaboratoryJpaEntity laboratory, UUID facultyId) {
+        return laboratory != null && facultyId.equals(laboratory.getFacultyId());
+    }
+
+    private boolean matchesAcademicProgram(SubjectJpaEntity subject, UUID academicProgramId) {
+        return subject != null && academicProgramId.equals(subject.getAcademicProgramId());
+    }
+
+    private boolean matchesSearch(LaboratoryJpaEntity laboratory, SubjectJpaEntity subject, String searchTerm) {
+        if (laboratory != null
+                && (laboratory.getName().toLowerCase().contains(searchTerm)
+                        || laboratory.getCode().toLowerCase().contains(searchTerm))) {
+            return true;
+        }
+        return subject != null && subject.getName().toLowerCase().contains(searchTerm);
     }
 
     @Override

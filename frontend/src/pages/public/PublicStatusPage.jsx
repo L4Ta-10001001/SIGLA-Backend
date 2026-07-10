@@ -113,7 +113,7 @@ export function PublicStatusPage() {
     try {
       const [labsData, sessionsData] = await Promise.all([
         publicFetch("/public/laboratories/status"),
-        publicFetch("/public/sessions/today"),
+        publicFetch("/public/sessions"),
       ])
       setAllLabs(Array.isArray(labsData) ? labsData : [])
       setSessions(Array.isArray(sessionsData) ? sessionsData : [])

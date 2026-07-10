@@ -673,7 +673,7 @@ function route(method, path, query, body) {
     }
   }
   if (p === "/dashboard/sessions/today" && method === "GET") {
-    return route("GET", "/public/sessions/today", {}, null)
+    return route("GET", "/public/sessions", {}, null)
   }
   if (p === "/dashboard/laboratories/occupancy" && method === "GET") {
     const today = todayISO()
@@ -1164,7 +1164,7 @@ function route(method, path, query, body) {
     })
   }
 
-  if (p === "/public/sessions/today" && method === "GET") {
+  if (p === "/public/sessions" && method === "GET") {
     const today = todayISO()
     return db.sessions
       .filter((s) => s.date === today)
