@@ -29,6 +29,7 @@ import com.sigla.sigla_backend.dashboard.application.usecase.ListPublicSessionsU
 import com.sigla.sigla_backend.incident.application.incident.dto.IncidentResponse;
 import com.sigla.sigla_backend.laboratory.application.category.dto.LaboratoryCategoryResponse;
 import com.sigla.sigla_backend.laboratory.application.category.usecase.ListLaboratoryCategoriesUseCase;
+import com.sigla.sigla_backend.shared.application.dto.PagedResponse;
 
 @RestController
 @RequestMapping("/api/v1/public")
@@ -63,8 +64,12 @@ public class PublicController {
     }
 
     @GetMapping("/laboratories/status")
-    public ResponseEntity<List<PublicLaboratoryStatusResponse>> getLaboratoriesStatus() {
-        return ResponseEntity.ok(getPublicLaboratoriesStatusUseCase.execute());
+    public ResponseEntity<PagedResponse<PublicLaboratoryStatusResponse>> getLaboratoriesStatus(
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size,
+            @RequestParam(required = false) UUID facultyId,
+            @RequestParam(required = false) String search) {
+        return ResponseEntity.ok(getPublicLaboratoriesStatusUseCase.execute(page, size, facultyId, search));
     }
 
     @GetMapping("/sessions")

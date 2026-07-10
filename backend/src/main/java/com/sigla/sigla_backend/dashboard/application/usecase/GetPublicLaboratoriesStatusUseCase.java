@@ -3,16 +3,19 @@ package com.sigla.sigla_backend.dashboard.application.usecase;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.List;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.sigla.sigla_backend.dashboard.application.dto.PublicLaboratoryStatusResponse;
 import com.sigla.sigla_backend.dashboard.application.query.PublicStatusQueryRepository;
+import com.sigla.sigla_backend.shared.application.dto.PagedResponse;
 
 @Service
 public class GetPublicLaboratoriesStatusUseCase {
+
+    public static final int DEFAULT_PAGE_SIZE = 12;
 
     private final PublicStatusQueryRepository publicStatusQueryRepository;
     private final Clock clock;
@@ -23,7 +26,10 @@ public class GetPublicLaboratoriesStatusUseCase {
     }
 
     @Transactional(readOnly = true)
-    public List<PublicLaboratoryStatusResponse> execute() {
-        return publicStatusQueryRepository.getLaboratoriesStatus(LocalDate.now(clock), LocalTime.now(clock));
+    public PagedResponse<PublicLaboratoryStatusResponse> execute(Integer page, Integer size, UUID facultyId, String search) {
+        var resolvedPage = page == null || page < 0 ? 0 : page;
+        var resolvedSize = size == null || size <= 0 ? DEFAULT_PAGE_SIZE : size;
+        return publicStatusQueryRepository.getLaboratoriesStatus(
+                LocalDate.now(clock), LocalTime.now(clock), resolvedPage, resolvedSize, facultyId, search);
     }
 }

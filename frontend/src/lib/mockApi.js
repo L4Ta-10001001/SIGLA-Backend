@@ -1114,6 +1114,12 @@ function route(method, path, query, body) {
     const today = todayISO()
     let labs = db.laboratories
     if (query.facultyId) labs = labs.filter((l) => eqId(l.facultyId, query.facultyId))
+    if (query.search) {
+      const term = String(query.search).toLowerCase()
+      labs = labs.filter(
+        (l) => l.name.toLowerCase().includes(term) || l.code.toLowerCase().includes(term),
+      )
+    }
     const todaySessions = db.sessions.filter((s) => s.date === today)
 
     const buildSession = (s, withStudents) => {
@@ -1129,12 +1135,14 @@ function route(method, path, query, body) {
       }
       if (withStudents) {
         base.totalStudents = s.registeredStudentCount ?? 0
+        base.attendedStudentCount = s.attendedStudentCount ?? 0
         base.sessionStatus = s.status
+        base.teacherAttendance = s.teacherAttendance ?? "NOT_RECORDED"
       }
       return base
     }
 
-    return labs.map((lab) => {
+    const content = labs.map((lab) => {
       const labSessions = todaySessions
         .filter((s) => eqId(s.laboratoryId, lab.id) && s.status !== "CANCELLED")
         .sort((a, b) => a.startTime.localeCompare(b.startTime))
@@ -1151,7 +1159,9 @@ function route(method, path, query, body) {
       return {
         id: lab.id,
         facultyId: lab.facultyId,
+        facultyName: db.faculties.find((f) => eqId(f.id, lab.facultyId))?.name ?? null,
         categoryId: lab.categoryId,
+        categoryName: db.laboratoryCategories.find((c) => eqId(c.id, lab.categoryId))?.name ?? null,
         code: lab.code,
         name: lab.name,
         capacity: lab.capacity,
@@ -1162,6 +1172,21 @@ function route(method, path, query, body) {
         incidentSummary: incidentSummaryFor(lab.id),
       }
     })
+
+    const page = Number(query.page) || 0
+    const size = Number(query.size) || 12
+    const totalElements = content.length
+    const totalPages = size <= 0 ? 0 : Math.ceil(totalElements / size)
+    const fromIndex = Math.min(page * size, totalElements)
+    const toIndex = Math.min(fromIndex + size, totalElements)
+
+    return {
+      content: content.slice(fromIndex, toIndex),
+      page,
+      size,
+      totalElements,
+      totalPages,
+    }
   }
 
   if (p === "/public/sessions" && method === "GET") {

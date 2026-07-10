@@ -48,6 +48,7 @@ import com.sigla.sigla_backend.laboratory.infrastructure.out.persistence.laborat
 import com.sigla.sigla_backend.scheduling.domain.model.SessionStatus;
 import com.sigla.sigla_backend.scheduling.infrastructure.out.persistence.session.SessionJpaEntity;
 import com.sigla.sigla_backend.scheduling.infrastructure.out.persistence.session.SessionJpaRepository;
+import com.sigla.sigla_backend.shared.application.dto.PagedResponse;
 
 @Component
 public class PublicStatusPersistenceAdapter implements PublicStatusQueryRepository {
@@ -87,12 +88,33 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
     }
 
     @Override
-    public List<PublicLaboratoryStatusResponse> getLaboratoriesStatus(LocalDate today, LocalTime now) {
+    public PagedResponse<PublicLaboratoryStatusResponse> getLaboratoriesStatus(
+            LocalDate today, LocalTime now, int page, int size, UUID facultyId, String search) {
+        var searchTerm = search == null || search.isBlank() ? null : search.trim().toLowerCase();
+
+        var filteredLaboratories = laboratoryRepository.findAll().stream()
+                .filter(laboratory -> facultyId == null || facultyId.equals(laboratory.getFacultyId()))
+                .filter(laboratory -> searchTerm == null
+                        || laboratory.getName().toLowerCase().contains(searchTerm)
+                        || laboratory.getCode().toLowerCase().contains(searchTerm))
+                .sorted(Comparator.comparing(LaboratoryJpaEntity::getCode))
+                .toList();
+
+        var totalElements = filteredLaboratories.size();
+        var totalPages = size <= 0 ? 0 : (int) Math.ceil((double) totalElements / size);
+        var fromIndex = Math.min(page * size, totalElements);
+        var toIndex = Math.min(fromIndex + size, totalElements);
+        var pageOfLaboratories = filteredLaboratories.subList(fromIndex, toIndex);
+
+        var laboratoryIdsInPage = pageOfLaboratories.stream().map(LaboratoryJpaEntity::getId).collect(Collectors.toSet());
         var sessionsByLaboratoryId = sessionRepository.findAllByDate(today).stream()
+                .filter(session -> laboratoryIdsInPage.contains(session.getLaboratoryId()))
                 .collect(Collectors.groupingBy(SessionJpaEntity::getLaboratoryId));
         var workstationsByLaboratoryId = workstationRepository.findAll().stream()
+                .filter(workstation -> laboratoryIdsInPage.contains(workstation.getLaboratoryId()))
                 .collect(Collectors.groupingBy(WorkstationJpaEntity::getLaboratoryId));
         var incidentsByLaboratoryId = incidentRepository.findAll().stream()
+                .filter(incident -> laboratoryIdsInPage.contains(incident.laboratoryId().value()))
                 .collect(Collectors.groupingBy(incident -> incident.laboratoryId().value()));
         var subjectNameById = subjectNameById();
         var teacherNameById = teacherNameById();
@@ -100,8 +122,7 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
         var facultyNameById = facultyNameById();
         var categoryNameById = categoryNameById();
 
-        return laboratoryRepository.findAll().stream()
-                .sorted(Comparator.comparing(LaboratoryJpaEntity::getCode))
+        var content = pageOfLaboratories.stream()
                 .map(laboratory -> toLaboratoryStatus(
                         laboratory,
                         sessionsByLaboratoryId.getOrDefault(laboratory.getId(), List.of()),
@@ -114,6 +135,8 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
                         categoryNameById.get(laboratory.getCategoryId()),
                         now))
                 .toList();
+
+        return new PagedResponse<>(content, page, size, totalElements, totalPages);
     }
 
     @Override
