@@ -32,6 +32,15 @@ public class LaboratoryJpaEntity {
     @Column(nullable = false)
     private LaboratoryStatus status;
 
+    @Column(name = "building_id")
+    private UUID buildingId;
+
+    @Column
+    private Integer floor;
+
+    @Column(name = "location_description", length = 300)
+    private String locationDescription;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -43,6 +52,7 @@ public class LaboratoryJpaEntity {
     public LaboratoryJpaEntity(UUID id, UUID facultyId, UUID categoryId, String code, String name,
                                 int capacity,
                                 LaboratoryStatus status,
+                                UUID buildingId, Integer floor, String locationDescription,
                                 Instant createdAt, Instant updatedAt) {
         this.id = id;
         this.facultyId = facultyId;
@@ -51,6 +61,9 @@ public class LaboratoryJpaEntity {
         this.name = name;
         this.capacity = capacity;
         this.status = status;
+        this.buildingId = buildingId;
+        this.floor = floor;
+        this.locationDescription = locationDescription;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -62,6 +75,9 @@ public class LaboratoryJpaEntity {
     public String getName()             { return name; }
     public int getCapacity()            { return capacity; }
     public LaboratoryStatus getStatus() { return status; }
+    public UUID getBuildingId()         { return buildingId; }
+    public Integer getFloor()           { return floor; }
+    public String getLocationDescription() { return locationDescription; }
     public Instant getCreatedAt()       { return createdAt; }
     public Instant getUpdatedAt()       { return updatedAt; }
 }

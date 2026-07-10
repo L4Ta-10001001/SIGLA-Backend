@@ -7,5 +7,8 @@ public record CreateLaboratoryCommand(
         UUID categoryId,
         String code,
         String name,
-        int capacity
+        int capacity,
+        UUID buildingId,
+        Integer floor,
+        String locationDescription
 ) {}

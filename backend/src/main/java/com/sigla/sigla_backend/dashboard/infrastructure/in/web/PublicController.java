@@ -1,12 +1,16 @@
 package com.sigla.sigla_backend.dashboard.infrastructure.in.web;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.sigla.sigla_backend.academic.application.faculty.dto.FacultyResponse;
@@ -21,51 +25,70 @@ import com.sigla.sigla_backend.dashboard.application.dto.PublicSessionTodayRespo
 import com.sigla.sigla_backend.dashboard.application.usecase.GetPublicLaboratoriesStatusUseCase;
 import com.sigla.sigla_backend.dashboard.application.usecase.GetPublicLaboratoryInventoryUseCase;
 import com.sigla.sigla_backend.dashboard.application.usecase.ListPublicActiveIncidentsByLaboratoryUseCase;
-import com.sigla.sigla_backend.dashboard.application.usecase.ListPublicSessionsTodayUseCase;
+import com.sigla.sigla_backend.dashboard.application.usecase.ListPublicSessionsUseCase;
 import com.sigla.sigla_backend.incident.application.incident.dto.IncidentResponse;
 import com.sigla.sigla_backend.laboratory.application.category.dto.LaboratoryCategoryResponse;
 import com.sigla.sigla_backend.laboratory.application.category.usecase.ListLaboratoryCategoriesUseCase;
+import com.sigla.sigla_backend.laboratory.application.image.dto.LaboratoryImageResponse;
+import com.sigla.sigla_backend.laboratory.application.image.usecase.ListLaboratoryImagesUseCase;
+import com.sigla.sigla_backend.shared.application.dto.PagedResponse;
 
 @RestController
 @RequestMapping("/api/v1/public")
 public class PublicController {
 
     private final GetPublicLaboratoriesStatusUseCase getPublicLaboratoriesStatusUseCase;
-    private final ListPublicSessionsTodayUseCase listPublicSessionsTodayUseCase;
+    private final ListPublicSessionsUseCase listPublicSessionsUseCase;
     private final GetPublicLaboratoryInventoryUseCase getPublicLaboratoryInventoryUseCase;
     private final ListPublicActiveIncidentsByLaboratoryUseCase listPublicActiveIncidentsByLaboratoryUseCase;
     private final ListFacultiesUseCase listFacultiesUseCase;
     private final ListSubjectsUseCase listSubjectsUseCase;
     private final ListAcademicProgramsByFacultyUseCase listAcademicProgramsByFacultyUseCase;
     private final ListLaboratoryCategoriesUseCase listLaboratoryCategoriesUseCase;
+    private final ListLaboratoryImagesUseCase listLaboratoryImagesUseCase;
 
     public PublicController(
             GetPublicLaboratoriesStatusUseCase getPublicLaboratoriesStatusUseCase,
-            ListPublicSessionsTodayUseCase listPublicSessionsTodayUseCase,
+            ListPublicSessionsUseCase listPublicSessionsUseCase,
             GetPublicLaboratoryInventoryUseCase getPublicLaboratoryInventoryUseCase,
             ListPublicActiveIncidentsByLaboratoryUseCase listPublicActiveIncidentsByLaboratoryUseCase,
             ListFacultiesUseCase listFacultiesUseCase,
             ListSubjectsUseCase listSubjectsUseCase,
             ListAcademicProgramsByFacultyUseCase listAcademicProgramsByFacultyUseCase,
-            ListLaboratoryCategoriesUseCase listLaboratoryCategoriesUseCase) {
+            ListLaboratoryCategoriesUseCase listLaboratoryCategoriesUseCase,
+            ListLaboratoryImagesUseCase listLaboratoryImagesUseCase) {
         this.getPublicLaboratoriesStatusUseCase = getPublicLaboratoriesStatusUseCase;
-        this.listPublicSessionsTodayUseCase = listPublicSessionsTodayUseCase;
+        this.listPublicSessionsUseCase = listPublicSessionsUseCase;
         this.getPublicLaboratoryInventoryUseCase = getPublicLaboratoryInventoryUseCase;
         this.listPublicActiveIncidentsByLaboratoryUseCase = listPublicActiveIncidentsByLaboratoryUseCase;
         this.listFacultiesUseCase = listFacultiesUseCase;
         this.listSubjectsUseCase = listSubjectsUseCase;
         this.listAcademicProgramsByFacultyUseCase = listAcademicProgramsByFacultyUseCase;
         this.listLaboratoryCategoriesUseCase = listLaboratoryCategoriesUseCase;
+        this.listLaboratoryImagesUseCase = listLaboratoryImagesUseCase;
     }
 
     @GetMapping("/laboratories/status")
-    public ResponseEntity<List<PublicLaboratoryStatusResponse>> getLaboratoriesStatus() {
-        return ResponseEntity.ok(getPublicLaboratoriesStatusUseCase.execute());
+    public ResponseEntity<PagedResponse<PublicLaboratoryStatusResponse>> getLaboratoriesStatus(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer size,
+            @RequestParam(required = false) UUID facultyId,
+            @RequestParam(required = false) String search) {
+        return ResponseEntity.ok(getPublicLaboratoriesStatusUseCase.execute(date, page, size, facultyId, search));
     }
 
-    @GetMapping("/sessions/today")
-    public ResponseEntity<List<PublicSessionTodayResponse>> getSessionsToday() {
-        return ResponseEntity.ok(listPublicSessionsTodayUseCase.execute());
+    @GetMapping("/sessions")
+    public ResponseEntity<List<PublicSessionTodayResponse>> getSessions(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam(required = false) LocalTime startTime,
+            @RequestParam(required = false) LocalTime endTime,
+            @RequestParam(required = false) UUID laboratoryId,
+            @RequestParam(required = false) UUID facultyId,
+            @RequestParam(required = false) UUID academicProgramId,
+            @RequestParam(required = false) String search) {
+        return ResponseEntity.ok(listPublicSessionsUseCase.execute(
+                date, startTime, endTime, laboratoryId, facultyId, academicProgramId, search));
     }
 
     @GetMapping("/laboratories/{labId}/inventory")
@@ -76,6 +99,11 @@ public class PublicController {
     @GetMapping("/laboratories/{labId}/incidents")
     public ResponseEntity<List<IncidentResponse>> getLaboratoryActiveIncidents(@PathVariable UUID labId) {
         return ResponseEntity.ok(listPublicActiveIncidentsByLaboratoryUseCase.execute(labId));
+    }
+
+    @GetMapping("/laboratories/{labId}/images")
+    public ResponseEntity<List<LaboratoryImageResponse>> getLaboratoryImages(@PathVariable UUID labId) {
+        return ResponseEntity.ok(listLaboratoryImagesUseCase.execute(labId));
     }
 
     @GetMapping("/faculties")

@@ -363,6 +363,39 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
+### BuildingResponse
+
+```json
+{
+  "id": "uuid",
+  "name": "string",
+  "description": "string | null",
+  "totalFloors": 4,
+  "createdAt": "timestamp",
+  "updatedAt": "timestamp"
+}
+```
+
+| Metodo | Endpoint                 | Descripcion                | Entrada                          | Respuesta                                |
+| ------ | ------------------------ | --------------------------- | --------------------------------- | ----------------------------------------- |
+| POST   | `/api/v1/buildings`      | Crea un edificio.           | `CreateBuildingRequest`           | `201 Created` + `BuildingResponse`        |
+| GET    | `/api/v1/buildings`      | Lista edificios.            | No requiere body.                 | `200 OK` + `BuildingResponse[]`           |
+| GET    | `/api/v1/buildings/{id}` | Obtiene un edificio por id. | Path: `id` UUID.                  | `200 OK` + `BuildingResponse`             |
+| PUT    | `/api/v1/buildings/{id}` | Actualiza un edificio.      | Path: `id` UUID + `UpdateBuildingRequest` | `200 OK` + `BuildingResponse`      |
+| DELETE | `/api/v1/buildings/{id}` | Elimina un edificio.        | Path: `id` UUID.                  | `200 OK` + `"Edificio eliminado correctamente"` |
+
+No se puede eliminar un edificio con laboratorios asociados. `totalFloors` es opcional; si se define, el `floor` de cada laboratorio asociado a ese edificio no puede superarlo.
+
+### CreateBuildingRequest / UpdateBuildingRequest
+
+```json
+{
+  "name": "string",
+  "description": "string | null",
+  "totalFloors": 4
+}
+```
+
 ### LaboratoryResponse
 
 ```json
@@ -374,10 +407,15 @@ Los controladores devuelven una estructura de error equivalente a:
   "name": "string",
   "capacity": 30,
   "status": "ACTIVE | UNDER_MAINTENANCE | CLOSED",
+  "buildingId": "uuid | null",
+  "floor": 2,
+  "locationDescription": "string | null",
   "createdAt": "timestamp",
   "updatedAt": "timestamp"
 }
 ```
+
+`buildingId`, `floor` y `locationDescription` son opcionales. Si se envia `floor`, debe ser coherente con `totalFloors` del edificio indicado (cuando este definido).
 
 | Metodo | Endpoint                                     | Descripcion                          | Entrada                                              | Respuesta                                                    |
 | ------ | -------------------------------------------- | ------------------------------------ | ---------------------------------------------------- | ------------------------------------------------------------ |
@@ -414,7 +452,10 @@ Los controladores devuelven una estructura de error equivalente a:
   "categoryId": "uuid",
   "code": "string",
   "name": "string",
-  "capacity": 30
+  "capacity": 30,
+  "buildingId": "uuid | null",
+  "floor": 2,
+  "locationDescription": "string | null"
 }
 ```
 
@@ -930,11 +971,16 @@ Los endpoints bajo `/api/v1/public` no requieren autenticacion (`permitAll`), a 
 {
   "id": "uuid",
   "facultyId": "uuid",
+  "facultyName": "string",
   "categoryId": "uuid",
+  "categoryName": "string",
   "code": "string",
   "name": "string",
   "capacity": 30,
   "status": "ACTIVE | UNDER_MAINTENANCE | CLOSED",
+  "buildingName": "string | null",
+  "floor": 2,
+  "locationDescription": "string | null",
   "currentSession": {
     "subjectId": "uuid",
     "subject": "string",
@@ -944,7 +990,9 @@ Los endpoints bajo `/api/v1/public` no requieren autenticacion (`permitAll`), a 
     "startTime": "HH:mm:ss",
     "endTime": "HH:mm:ss",
     "totalStudents": 30,
-    "sessionStatus": "SCHEDULED | IN_PROGRESS | FINISHED | CANCELLED"
+    "attendedStudentCount": 24,
+    "sessionStatus": "SCHEDULED | IN_PROGRESS | FINISHED | CANCELLED",
+    "teacherAttendance": "ARRIVED | LATE | ABSENT | NOT_RECORDED"
   } | null,
   "nextSession": {
     "subjectId": "uuid",
@@ -969,7 +1017,9 @@ Los endpoints bajo `/api/v1/public` no requieren autenticacion (`permitAll`), a 
 }
 ```
 
-`currentSession` es `null` si el laboratorio esta `UNDER_MAINTENANCE` o `CLOSED`, o si no hay ninguna sesion de hoy en curso. `inventorySummary` es `null` si el laboratorio no tiene puestos de trabajo registrados (por ejemplo, un aula teorica). `incidentSummary` siempre se devuelve, con ceros si no hay incidencias.
+`currentSession` es `null` si el laboratorio esta `UNDER_MAINTENANCE` o `CLOSED`, o si no hay ninguna sesion en curso. `inventorySummary` es `null` si el laboratorio no tiene puestos de trabajo registrados (por ejemplo, un aula teorica). `incidentSummary` siempre se devuelve, con ceros si no hay incidencias. `attendedStudentCount` y `teacherAttendance` reflejan la asistencia real registrada para la sesion en curso (los mismos valores que gestiona el panel autenticado de sesiones). `facultyName` y `categoryName` viajan resueltos junto a sus respectivos id, para que el cliente no necesite cruzarlos por separado contra `/public/faculties` o `/public/laboratory-categories`.
+
+El parametro opcional `date` permite consultar el estado de los laboratorios en una fecha distinta a hoy; si se omite, se usa la fecha actual. `currentSession` y `nextSession` representan un indicador **en vivo** (que sesion esta pasando ahora mismo) y por lo tanto solo se calculan cuando `date` es hoy — para cualquier otra fecha (pasada o futura) ambos quedan en `null`, sin inventar un sustituto. Para consultar que sesiones hay programadas en una fecha especifica (incluyendo quien ocupa un horario puntual), usar `/api/v1/public/sessions?date=` en su lugar, que si esta disenado para cualquier fecha.
 
 ### PublicSessionTodayResponse
 
@@ -1036,11 +1086,30 @@ Los endpoints bajo `/api/v1/public` no requieren autenticacion (`permitAll`), a 
 
 | Metodo | Endpoint                                                 | Descripcion                                                                                 | Entrada                 | Respuesta                                      |
 | ------ | -------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ----------------------- | ---------------------------------------------- |
-| GET    | `/api/v1/public/laboratories/status`                     | Estado de todos los laboratorios: sesion actual/proxima e inventario/incidencias resumidos. | No requiere body.       | `200 OK` + `PublicLaboratoryStatusResponse[]`  |
-| GET    | `/api/v1/public/sessions/today`                          | Sesiones de hoy con nombres de materia/docente resueltos.                                   | No requiere body.       | `200 OK` + `PublicSessionTodayResponse[]`      |
+| GET    | `/api/v1/public/laboratories/status`                     | Estado paginado de los laboratorios: sesion actual/proxima e inventario/incidencias resumidos. | Query opcional: `date`, `page`, `size`, `facultyId`, `search`. | `200 OK` + `PagedResponse<PublicLaboratoryStatusResponse>` |
+| GET    | `/api/v1/public/sessions`                                | Sesiones con nombres de materia/docente resueltos, filtrables por fecha y horario.           | Query opcional: `date`, `startTime`, `endTime`, `laboratoryId`, `facultyId`, `academicProgramId`, `search`. | `200 OK` + `PublicSessionTodayResponse[]`      |
 | GET    | `/api/v1/public/laboratories/{labId}/inventory`          | Inventario completo (puestos y equipos) de un laboratorio.                                  | Path: `labId` UUID.     | `200 OK` + `PublicLaboratoryInventoryResponse` |
 | GET    | `/api/v1/public/laboratories/{labId}/incidents`          | Incidencias activas (`OPEN`, `IN_PROGRESS`) del laboratorio.                                | Path: `labId` UUID.     | `200 OK` + `IncidentResponse[]`                |
+| GET    | `/api/v1/public/laboratories/{labId}/images`              | Imagenes del laboratorio (delega en el mismo use case que `/laboratories/{id}/images`, sin requerir autenticacion). | Path: `labId` UUID.     | `200 OK` + `LaboratoryImageResponse[]`         |
 | GET    | `/api/v1/public/faculties`                               | Lista facultades (delega en el mismo use case que `/faculties`).                            | No requiere body.       | `200 OK` + `FacultyResponse[]`                 |
 | GET    | `/api/v1/public/subjects`                                | Lista materias (delega en el mismo use case que `/subjects`).                               | No requiere body.       | `200 OK` + `SubjectResponse[]`                 |
 | GET    | `/api/v1/public/faculties/{facultyId}/academic-programs` | Lista carreras por facultad.                                                                | Path: `facultyId` UUID. | `200 OK` + `AcademicProgramResponse[]`         |
 | GET    | `/api/v1/public/laboratory-categories`                   | Lista categorias de laboratorio.                                                            | No requiere body.       | `200 OK` + `LaboratoryCategoryResponse[]`      |
+
+### PagedResponse&lt;T&gt;
+
+Sobre de paginacion generico, reutilizable por cualquier endpoint paginado del backend:
+
+```json
+{
+  "content": [],
+  "page": 0,
+  "size": 12,
+  "totalElements": 0,
+  "totalPages": 0
+}
+```
+
+`/api/v1/public/laboratories/status` lo usa con `T = PublicLaboratoryStatusResponse`. `page` es 0-indexado; `size` por defecto es `12` si no se especifica (o si se envia un valor invalido); `facultyId` filtra por la facultad del laboratorio; `search` compara contra nombre/codigo del laboratorio, sin distinguir mayusculas/minusculas.
+
+Todos los filtros de `/api/v1/public/sessions` son opcionales y combinables entre si; sin ninguno, devuelve todas las sesiones registradas. `startTime`/`endTime` filtran por solapamiento de horario (una sesion que empieza antes de `endTime` y termina despues de `startTime` coincide, aunque no arranque exactamente en ese instante) — es la misma logica que el backend ya usa para detectar conflictos de horario en `scheduling`. `facultyId` filtra por la facultad del laboratorio de la sesion; `academicProgramId` filtra por la carrera de la materia de la sesion; `search` compara contra el nombre/codigo del laboratorio o el nombre de la materia, sin distinguir mayusculas/minusculas. Esta es la fuente de verdad para consultar ocupacion en cualquier fecha (pasada, hoy o futura) — a diferencia de `BaseSchedule`, que es solo la plantilla semanal recurrente y no refleja cancelaciones ni sesiones manuales.

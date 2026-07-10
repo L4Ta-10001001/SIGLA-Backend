@@ -53,6 +53,7 @@ Esta tabla sirve como referencia para evitar ambiguedades durante la implementac
 | Docente_Materia | TeacherSubject | Asignacion entre docente y materia. |
 | Periodo Academico | AcademicPeriod | Ciclo academico usado para planificacion. |
 | Laboratorio | Laboratory | Espacio fisico academico. |
+| Edificio | Building | Catalogo de edificios usado para ubicar fisicamente los laboratorios. |
 | Horario Base | BaseSchedule | Plantilla semanal de planificacion. |
 | Sesion | Session | Clase real ejecutada en una fecha especifica. |
 | Asistencia Docente | TeacherAttendance | Registro de asistencia del docente en una sesion. |
@@ -233,6 +234,9 @@ La clasificacion del laboratorio se modela mediante una categoria extensible par
 | nombre | Nombre del laboratorio. |
 | capacidadMaxima | Numero maximo de estudiantes permitido. |
 | estado | Estado del laboratorio: ACTIVO, EN_MANTENIMIENTO o CERRADO. |
+| edificioId | Referencia opcional al edificio donde se ubica el laboratorio. |
+| piso | Piso opcional dentro del edificio; debe ser coherente con la cantidad de pisos del edificio, si esta definida. |
+| referenciaUbicacion | Descripcion libre y opcional de la ubicacion (ej. "junto a la escalera principal, ala norte"). |
 | createdAt | Fecha de creacion. |
 | updatedAt | Fecha de actualizacion. |
 
@@ -242,6 +246,7 @@ Relaciones:
 | --- | --- |
 | Laboratorio N:1 Facultad | Un laboratorio pertenece administrativamente a una facultad. |
 | Laboratorio N:1 Categoria de Laboratorio | Un laboratorio pertenece a una categoria extensible. |
+| Laboratorio N:0..1 Edificio | Un laboratorio puede ubicarse opcionalmente en un edificio registrado. |
 | Laboratorio 1:N HorarioBase | Un laboratorio puede estar asociado a varios horarios base. |
 | Laboratorio 1:N Sesion | Un laboratorio puede estar asociado a varias sesiones. |
 | Laboratorio 1:N Puesto | Un laboratorio puede contener varios puestos de trabajo. |
@@ -249,7 +254,26 @@ Relaciones:
 | Laboratorio 1:N Incidencia | Un laboratorio puede tener varias incidencias registradas. |
 | Laboratorio 1:0..3 ImagenLaboratorio | Un laboratorio puede tener hasta tres imagenes asociadas. |
 
-### 7.2 ImagenLaboratorio (`LaboratoryImage`)
+### 7.2 Edificio (`Building`)
+
+Catalogo administrable de edificios del campus, pensado para ubicar fisicamente los laboratorios. No limita la cantidad de edificios ni de pisos a un conjunto cerrado.
+
+| Atributo | Nombre tecnico en ingles | Descripcion |
+| --- | --- | --- |
+| id | id | Identificador unico del edificio. |
+| nombre | name | Nombre del edificio, unico dentro del sistema. |
+| descripcion | description | Descripcion opcional del edificio. |
+| cantidadPisos | totalFloors | Cantidad opcional de pisos del edificio; sirve para validar el piso asignado a cada laboratorio. |
+| createdAt | createdAt | Fecha de creacion. |
+| updatedAt | updatedAt | Fecha de actualizacion. |
+
+Relaciones:
+
+| Relacion | Descripcion |
+| --- | --- |
+| Edificio 1:N Laboratorio | Un edificio puede tener varios laboratorios ubicados en el. |
+
+### 7.3 ImagenLaboratorio (`LaboratoryImage`)
 
 Representa la metadata de una imagen del laboratorio almacenada externamente en Supabase Storage.
 
@@ -526,7 +550,7 @@ Representa una consulta realizada al asistente inteligente.
 | --- | --- |
 | Autenticacion | Usuario, ImagenUsuario |
 | Gestion Academica | Facultad, Carrera, Materia, Docente_Materia, PeriodoAcademico |
-| Gestion de Laboratorios | Laboratorio, ImagenLaboratorio |
+| Gestion de Laboratorios | Laboratorio, Edificio, ImagenLaboratorio |
 | Gestion de Horarios | HorarioBase |
 | Gestion de Sesiones | Sesion |
 | Gestion de Inventario | Puesto, Categoria de Equipo, Equipo, SoftwareInstalado |

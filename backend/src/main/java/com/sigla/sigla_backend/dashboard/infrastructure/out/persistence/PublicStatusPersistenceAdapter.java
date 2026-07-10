@@ -11,6 +11,8 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Component;
 
+import com.sigla.sigla_backend.academic.infrastructure.out.persistence.faculty.FacultyJpaEntity;
+import com.sigla.sigla_backend.academic.infrastructure.out.persistence.faculty.FacultyJpaRepository;
 import com.sigla.sigla_backend.academic.infrastructure.out.persistence.subject.SubjectJpaEntity;
 import com.sigla.sigla_backend.academic.infrastructure.out.persistence.subject.SubjectJpaRepository;
 import com.sigla.sigla_backend.auth.infrastructure.out.persistence.user.UserJpaEntity;
@@ -39,11 +41,16 @@ import com.sigla.sigla_backend.inventory.infrastructure.out.persistence.equipmen
 import com.sigla.sigla_backend.inventory.infrastructure.out.persistence.workstation.WorkstationJpaEntity;
 import com.sigla.sigla_backend.inventory.infrastructure.out.persistence.workstation.WorkstationJpaRepository;
 import com.sigla.sigla_backend.laboratory.domain.model.LaboratoryStatus;
+import com.sigla.sigla_backend.laboratory.infrastructure.out.persistence.building.BuildingJpaEntity;
+import com.sigla.sigla_backend.laboratory.infrastructure.out.persistence.building.BuildingJpaRepository;
+import com.sigla.sigla_backend.laboratory.infrastructure.out.persistence.category.LaboratoryCategoryJpaEntity;
+import com.sigla.sigla_backend.laboratory.infrastructure.out.persistence.category.LaboratoryCategoryJpaRepository;
 import com.sigla.sigla_backend.laboratory.infrastructure.out.persistence.laboratory.LaboratoryJpaEntity;
 import com.sigla.sigla_backend.laboratory.infrastructure.out.persistence.laboratory.LaboratoryJpaRepository;
 import com.sigla.sigla_backend.scheduling.domain.model.SessionStatus;
 import com.sigla.sigla_backend.scheduling.infrastructure.out.persistence.session.SessionJpaEntity;
 import com.sigla.sigla_backend.scheduling.infrastructure.out.persistence.session.SessionJpaRepository;
+import com.sigla.sigla_backend.shared.application.dto.PagedResponse;
 
 @Component
 public class PublicStatusPersistenceAdapter implements PublicStatusQueryRepository {
@@ -56,6 +63,9 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
     private final SubjectJpaRepository subjectRepository;
     private final UserJpaRepository userRepository;
     private final UserImageJpaRepository userImageRepository;
+    private final FacultyJpaRepository facultyRepository;
+    private final LaboratoryCategoryJpaRepository laboratoryCategoryRepository;
+    private final BuildingJpaRepository buildingRepository;
 
     public PublicStatusPersistenceAdapter(
             LaboratoryJpaRepository laboratoryRepository,
@@ -65,7 +75,10 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
             IncidentRepository incidentRepository,
             SubjectJpaRepository subjectRepository,
             UserJpaRepository userRepository,
-            UserImageJpaRepository userImageRepository) {
+            UserImageJpaRepository userImageRepository,
+            FacultyJpaRepository facultyRepository,
+            LaboratoryCategoryJpaRepository laboratoryCategoryRepository,
+            BuildingJpaRepository buildingRepository) {
         this.laboratoryRepository = laboratoryRepository;
         this.sessionRepository = sessionRepository;
         this.workstationRepository = workstationRepository;
@@ -74,22 +87,48 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
         this.subjectRepository = subjectRepository;
         this.userRepository = userRepository;
         this.userImageRepository = userImageRepository;
+        this.facultyRepository = facultyRepository;
+        this.laboratoryCategoryRepository = laboratoryCategoryRepository;
+        this.buildingRepository = buildingRepository;
     }
 
     @Override
-    public List<PublicLaboratoryStatusResponse> getLaboratoriesStatus(LocalDate today, LocalTime now) {
+    public PagedResponse<PublicLaboratoryStatusResponse> getLaboratoriesStatus(
+            LocalDate today, LocalTime now, int page, int size, UUID facultyId, String search) {
+        var searchTerm = search == null || search.isBlank() ? null : search.trim().toLowerCase();
+
+        var filteredLaboratories = laboratoryRepository.findAll().stream()
+                .filter(laboratory -> facultyId == null || facultyId.equals(laboratory.getFacultyId()))
+                .filter(laboratory -> searchTerm == null
+                        || laboratory.getName().toLowerCase().contains(searchTerm)
+                        || laboratory.getCode().toLowerCase().contains(searchTerm))
+                .sorted(Comparator.comparing(LaboratoryJpaEntity::getCode))
+                .toList();
+
+        var totalElements = filteredLaboratories.size();
+        var totalPages = size <= 0 ? 0 : (int) Math.ceil((double) totalElements / size);
+        var fromIndex = Math.min(page * size, totalElements);
+        var toIndex = Math.min(fromIndex + size, totalElements);
+        var pageOfLaboratories = filteredLaboratories.subList(fromIndex, toIndex);
+
+        var laboratoryIdsInPage = pageOfLaboratories.stream().map(LaboratoryJpaEntity::getId).collect(Collectors.toSet());
         var sessionsByLaboratoryId = sessionRepository.findAllByDate(today).stream()
+                .filter(session -> laboratoryIdsInPage.contains(session.getLaboratoryId()))
                 .collect(Collectors.groupingBy(SessionJpaEntity::getLaboratoryId));
         var workstationsByLaboratoryId = workstationRepository.findAll().stream()
+                .filter(workstation -> laboratoryIdsInPage.contains(workstation.getLaboratoryId()))
                 .collect(Collectors.groupingBy(WorkstationJpaEntity::getLaboratoryId));
         var incidentsByLaboratoryId = incidentRepository.findAll().stream()
+                .filter(incident -> laboratoryIdsInPage.contains(incident.laboratoryId().value()))
                 .collect(Collectors.groupingBy(incident -> incident.laboratoryId().value()));
         var subjectNameById = subjectNameById();
         var teacherNameById = teacherNameById();
         var teacherImageUrlById = teacherImageUrlById();
+        var facultyNameById = facultyNameById();
+        var categoryNameById = categoryNameById();
+        var buildingNameById = buildingNameById();
 
-        return laboratoryRepository.findAll().stream()
-                .sorted(Comparator.comparing(LaboratoryJpaEntity::getCode))
+        var content = pageOfLaboratories.stream()
                 .map(laboratory -> toLaboratoryStatus(
                         laboratory,
                         sessionsByLaboratoryId.getOrDefault(laboratory.getId(), List.of()),
@@ -98,19 +137,44 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
                         subjectNameById,
                         teacherNameById,
                         teacherImageUrlById,
+                        facultyNameById.get(laboratory.getFacultyId()),
+                        categoryNameById.get(laboratory.getCategoryId()),
+                        laboratory.getBuildingId() == null ? null : buildingNameById.get(laboratory.getBuildingId()),
                         now))
                 .toList();
+
+        return new PagedResponse<>(content, page, size, totalElements, totalPages);
     }
 
     @Override
-    public List<PublicSessionTodayResponse> getSessionsToday(LocalDate today) {
+    public List<PublicSessionTodayResponse> getSessions(
+            LocalDate date,
+            LocalTime startTime,
+            LocalTime endTime,
+            UUID laboratoryId,
+            UUID facultyId,
+            UUID academicProgramId,
+            String search) {
         var laboratoryById = laboratoryRepository.findAll().stream()
                 .collect(Collectors.toMap(LaboratoryJpaEntity::getId, Function.identity()));
+        var subjectById = subjectRepository.findAll().stream()
+                .collect(Collectors.toMap(SubjectJpaEntity::getId, Function.identity()));
         var subjectNameById = subjectNameById();
         var teacherNameById = teacherNameById();
         var teacherImageUrlById = teacherImageUrlById();
+        var searchTerm = search == null || search.isBlank() ? null : search.trim().toLowerCase();
 
-        return sessionRepository.findAllByDate(today).stream()
+        var sessions = date != null ? sessionRepository.findAllByDate(date) : sessionRepository.findAll();
+
+        return sessions.stream()
+                .filter(session -> startTime == null || session.getEndTime().isAfter(startTime))
+                .filter(session -> endTime == null || session.getStartTime().isBefore(endTime))
+                .filter(session -> laboratoryId == null || session.getLaboratoryId().equals(laboratoryId))
+                .filter(session -> facultyId == null || matchesFaculty(laboratoryById.get(session.getLaboratoryId()), facultyId))
+                .filter(session -> academicProgramId == null
+                        || matchesAcademicProgram(subjectById.get(session.getSubjectId()), academicProgramId))
+                .filter(session -> searchTerm == null
+                        || matchesSearch(laboratoryById.get(session.getLaboratoryId()), subjectById.get(session.getSubjectId()), searchTerm))
                 .sorted(Comparator.comparing(SessionJpaEntity::getStartTime))
                 .map(session -> {
                     var laboratory = laboratoryById.get(session.getLaboratoryId());
@@ -130,6 +194,23 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
                             session.getStatus());
                 })
                 .toList();
+    }
+
+    private boolean matchesFaculty(LaboratoryJpaEntity laboratory, UUID facultyId) {
+        return laboratory != null && facultyId.equals(laboratory.getFacultyId());
+    }
+
+    private boolean matchesAcademicProgram(SubjectJpaEntity subject, UUID academicProgramId) {
+        return subject != null && academicProgramId.equals(subject.getAcademicProgramId());
+    }
+
+    private boolean matchesSearch(LaboratoryJpaEntity laboratory, SubjectJpaEntity subject, String searchTerm) {
+        if (laboratory != null
+                && (laboratory.getName().toLowerCase().contains(searchTerm)
+                        || laboratory.getCode().toLowerCase().contains(searchTerm))) {
+            return true;
+        }
+        return subject != null && subject.getName().toLowerCase().contains(searchTerm);
     }
 
     @Override
@@ -175,6 +256,9 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
             Map<UUID, String> subjectNameById,
             Map<UUID, String> teacherNameById,
             Map<UUID, String> teacherImageUrlById,
+            String facultyName,
+            String categoryName,
+            String buildingName,
             LocalTime now) {
 
         var currentSession = resolveCurrentSession(laboratory, todaySessions, now);
@@ -183,11 +267,16 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
         return new PublicLaboratoryStatusResponse(
                 laboratory.getId(),
                 laboratory.getFacultyId(),
+                facultyName,
                 laboratory.getCategoryId(),
+                categoryName,
                 laboratory.getCode(),
                 laboratory.getName(),
                 laboratory.getCapacity(),
                 laboratory.getStatus(),
+                buildingName,
+                laboratory.getFloor(),
+                laboratory.getLocationDescription(),
                 currentSession == null ? null
                         : toCurrentSessionResponse(currentSession, subjectNameById, teacherNameById, teacherImageUrlById),
                 nextSession == null ? null
@@ -198,6 +287,11 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
 
     private SessionJpaEntity resolveCurrentSession(
             LaboratoryJpaEntity laboratory, List<SessionJpaEntity> todaySessions, LocalTime now) {
+        // "now" is only supplied when the requested date is today; for any other
+        // date there is no live "in progress" concept to compute.
+        if (now == null) {
+            return null;
+        }
         if (laboratory.getStatus() == LaboratoryStatus.UNDER_MAINTENANCE
                 || laboratory.getStatus() == LaboratoryStatus.CLOSED) {
             return null;
@@ -213,6 +307,9 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
 
     private SessionJpaEntity resolveNextSession(
             List<SessionJpaEntity> todaySessions, SessionJpaEntity currentSession, LocalTime now) {
+        if (now == null) {
+            return null;
+        }
         return todaySessions.stream()
                 .filter(session -> session.getStatus() == SessionStatus.SCHEDULED)
                 .filter(session -> session.getStartTime().isAfter(now))
@@ -235,7 +332,9 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
                 session.getStartTime(),
                 session.getEndTime(),
                 session.getRegisteredStudentCount(),
-                session.getStatus());
+                session.getAttendedStudentCount(),
+                session.getStatus(),
+                session.getTeacherAttendance());
     }
 
     private PublicNextSessionResponse toNextSessionResponse(
@@ -309,5 +408,20 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
     private Map<UUID, String> teacherImageUrlById() {
         return userImageRepository.findAll().stream()
                 .collect(Collectors.toMap(UserImageJpaEntity::getUserId, UserImageJpaEntity::getPublicUrl));
+    }
+
+    private Map<UUID, String> facultyNameById() {
+        return facultyRepository.findAll().stream()
+                .collect(Collectors.toMap(FacultyJpaEntity::getId, FacultyJpaEntity::getName));
+    }
+
+    private Map<UUID, String> categoryNameById() {
+        return laboratoryCategoryRepository.findAll().stream()
+                .collect(Collectors.toMap(LaboratoryCategoryJpaEntity::getId, LaboratoryCategoryJpaEntity::getName));
+    }
+
+    private Map<UUID, String> buildingNameById() {
+        return buildingRepository.findAll().stream()
+                .collect(Collectors.toMap(BuildingJpaEntity::getId, BuildingJpaEntity::getName));
     }
 }

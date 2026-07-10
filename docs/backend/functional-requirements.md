@@ -44,6 +44,8 @@ Este documento define los requerimientos funcionales del Sistema Integral de Ges
 - RF-028. Filtrar Laboratorios: el sistema debe permitir filtrar laboratorios por categoria, estado, facultad, nombre o codigo.
 - RF-029. Validar Disponibilidad de Laboratorio: el sistema debe impedir asignar laboratorios que no se encuentren en estado `ACTIVO`.
 - RF-029A. Gestionar Imagenes de Laboratorio: el sistema debe permitir cargar, consultar y eliminar hasta tres imagenes opcionales por laboratorio.
+- RF-029B. Gestionar Edificios: el sistema debe permitir registrar, consultar, actualizar y eliminar edificios, indicando nombre, descripcion opcional y cantidad de pisos opcional.
+- RF-029C. Asociar Ubicacion a Laboratorio: el sistema debe permitir asociar opcionalmente un laboratorio a un edificio, un piso y una referencia de ubicacion en texto libre.
 
 ## Gestion de Horarios
 

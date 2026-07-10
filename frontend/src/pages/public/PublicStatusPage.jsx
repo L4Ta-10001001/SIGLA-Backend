@@ -111,11 +111,14 @@ export function PublicStatusPage() {
   async function loadData() {
     setSpinning(true)
     try {
-      const [labsData, sessionsData] = await Promise.all([
-        publicFetch("/public/laboratories/status"),
-        publicFetch("/public/sessions/today"),
+      // TODO: /public/laboratories/status is now paginated (default size=12); a
+      // large `size` keeps today's "show everything" behavior until the grid
+      // gets a proper "load more" control.
+      const [labsPage, sessionsData] = await Promise.all([
+        publicFetch("/public/laboratories/status?size=100"),
+        publicFetch("/public/sessions"),
       ])
-      setAllLabs(Array.isArray(labsData) ? labsData : [])
+      setAllLabs(Array.isArray(labsPage?.content) ? labsPage.content : [])
       setSessions(Array.isArray(sessionsData) ? sessionsData : [])
       setError(false)
       const stamp = new Date()

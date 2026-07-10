@@ -14,6 +14,9 @@ public record LaboratoryResponse(
         String name,
         int capacity,
         LaboratoryStatus status,
+        UUID buildingId,
+        Integer floor,
+        String locationDescription,
         Instant createdAt,
         Instant updatedAt
 ) {
@@ -26,6 +29,9 @@ public record LaboratoryResponse(
                 laboratory.name().value(),
                 laboratory.capacity(),
                 laboratory.status(),
+                laboratory.buildingId().map(id -> id.value()).orElse(null),
+                laboratory.floor().orElse(null),
+                laboratory.locationDescription().orElse(null),
                 laboratory.createdAt().value(),
                 laboratory.updatedAt().value()
         );

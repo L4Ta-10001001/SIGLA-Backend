@@ -28,6 +28,8 @@ Este documento define las reglas de negocio principales del Sistema Integral de 
 - RN-012. Solo los laboratorios con estado `ACTIVO` podran utilizarse para programar horarios o sesiones.
 - RN-013. La capacidad maxima del laboratorio debera ser mayor que cero.
 - RN-054. Todo laboratorio debera pertenecer administrativamente a una facultad existente.
+- RN-065. Un laboratorio podra asociarse opcionalmente a un edificio registrado; si se indica un piso, este debera ser coherente con la cantidad de pisos definida para ese edificio (cuando dicha cantidad este definida).
+- RN-066. Un edificio no podra eliminarse si posee laboratorios asociados.
 
 ## Horarios Base
 
