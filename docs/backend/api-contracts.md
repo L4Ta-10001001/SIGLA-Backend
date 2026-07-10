@@ -944,7 +944,9 @@ Los endpoints bajo `/api/v1/public` no requieren autenticacion (`permitAll`), a 
     "startTime": "HH:mm:ss",
     "endTime": "HH:mm:ss",
     "totalStudents": 30,
-    "sessionStatus": "SCHEDULED | IN_PROGRESS | FINISHED | CANCELLED"
+    "attendedStudentCount": 24,
+    "sessionStatus": "SCHEDULED | IN_PROGRESS | FINISHED | CANCELLED",
+    "teacherAttendance": "ARRIVED | LATE | ABSENT | NOT_RECORDED"
   } | null,
   "nextSession": {
     "subjectId": "uuid",
@@ -969,7 +971,7 @@ Los endpoints bajo `/api/v1/public` no requieren autenticacion (`permitAll`), a 
 }
 ```
 
-`currentSession` es `null` si el laboratorio esta `UNDER_MAINTENANCE` o `CLOSED`, o si no hay ninguna sesion de hoy en curso. `inventorySummary` es `null` si el laboratorio no tiene puestos de trabajo registrados (por ejemplo, un aula teorica). `incidentSummary` siempre se devuelve, con ceros si no hay incidencias.
+`currentSession` es `null` si el laboratorio esta `UNDER_MAINTENANCE` o `CLOSED`, o si no hay ninguna sesion de hoy en curso. `inventorySummary` es `null` si el laboratorio no tiene puestos de trabajo registrados (por ejemplo, un aula teorica). `incidentSummary` siempre se devuelve, con ceros si no hay incidencias. `attendedStudentCount` y `teacherAttendance` reflejan la asistencia real registrada para la sesion en curso (los mismos valores que gestiona el panel autenticado de sesiones).
 
 ### PublicSessionTodayResponse
 

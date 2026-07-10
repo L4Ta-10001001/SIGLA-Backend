@@ -235,7 +235,9 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
                 session.getStartTime(),
                 session.getEndTime(),
                 session.getRegisteredStudentCount(),
-                session.getStatus());
+                session.getAttendedStudentCount(),
+                session.getStatus(),
+                session.getTeacherAttendance());
     }
 
     private PublicNextSessionResponse toNextSessionResponse(

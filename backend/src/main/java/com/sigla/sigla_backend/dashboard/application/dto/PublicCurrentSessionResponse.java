@@ -4,6 +4,7 @@ import java.time.LocalTime;
 import java.util.UUID;
 
 import com.sigla.sigla_backend.scheduling.domain.model.SessionStatus;
+import com.sigla.sigla_backend.scheduling.domain.model.TeacherAttendance;
 
 public record PublicCurrentSessionResponse(
         UUID subjectId,
@@ -14,5 +15,7 @@ public record PublicCurrentSessionResponse(
         LocalTime startTime,
         LocalTime endTime,
         int totalStudents,
-        SessionStatus sessionStatus) {
+        int attendedStudentCount,
+        SessionStatus sessionStatus,
+        TeacherAttendance teacherAttendance) {
 }
