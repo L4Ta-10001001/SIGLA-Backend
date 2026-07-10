@@ -112,6 +112,7 @@ Administrar los recursos fisicos utilizados para el desarrollo de las actividade
 Modelo del dominio:
 
 - Laboratorio.
+- Edificio.
 - ImagenLaboratorio.
 
 Responsabilidades:
@@ -121,6 +122,7 @@ Responsabilidades:
 - Gestion de capacidad.
 - Gestion de estados.
 - Validacion de disponibilidad.
+- Gestion de edificios y ubicacion fisica (edificio, piso, referencia) de los laboratorios.
 - Gestion de imagenes del laboratorio.
 
 Dependencias:

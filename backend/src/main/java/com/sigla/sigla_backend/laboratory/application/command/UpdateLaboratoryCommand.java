@@ -8,5 +8,8 @@ public record UpdateLaboratoryCommand(
         UUID categoryId,
         String code,
         String name,
-        int capacity
+        int capacity,
+        UUID buildingId,
+        Integer floor,
+        String locationDescription
 ) {}

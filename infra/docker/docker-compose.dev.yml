@@ -60,7 +60,7 @@ services:
       - -c
       - |
         echo "Esperando a que Flyway cree las tablas requeridas..."
-        until psql -h postgres -U ${DB_USERNAME} -d ${DB_NAME} -tAc "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('faculties', 'academic_programs', 'academic_periods', 'subjects', 'users', 'teacher_subject_assignments', 'laboratory_categories', 'laboratories', 'base_schedules', 'sessions', 'workstations', 'equipment_categories', 'equipment', 'installed_software', 'incident_types', 'incidents', 'user_images', 'laboratory_images', 'incident_images');" | grep -q 19; do
+        until psql -h postgres -U ${DB_USERNAME} -d ${DB_NAME} -tAc "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public' AND table_name IN ('faculties', 'academic_programs', 'academic_periods', 'subjects', 'users', 'teacher_subject_assignments', 'laboratory_categories', 'laboratories', 'base_schedules', 'sessions', 'workstations', 'equipment_categories', 'equipment', 'installed_software', 'incident_types', 'incidents', 'user_images', 'laboratory_images', 'incident_images', 'buildings');" | grep -q 20; do
           sleep 2
         done
 

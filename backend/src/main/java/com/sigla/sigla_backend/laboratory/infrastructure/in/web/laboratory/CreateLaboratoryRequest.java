@@ -23,5 +23,13 @@ public record CreateLaboratoryRequest(
         String name,
 
         @Min(value = 1, message = "La capacidad maxima del laboratorio debe ser mayor que cero")
-        int capacity
+        int capacity,
+
+        UUID buildingId,
+
+        @Min(value = 1, message = "El piso del laboratorio debe ser mayor que cero")
+        Integer floor,
+
+        @Size(max = 300, message = "La referencia de ubicacion del laboratorio no debe superar 300 caracteres")
+        String locationDescription
 ) {}

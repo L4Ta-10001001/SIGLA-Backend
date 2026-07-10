@@ -49,6 +49,7 @@ Esta tabla sirve como referencia para mantener consistencia entre el modelo docu
 | Docente_Materia | TeacherSubject | teacher_subjects |
 | Periodo Academico | AcademicPeriod | academic_periods |
 | Laboratorio | Laboratory | laboratories |
+| Edificio | Building | buildings |
 | Horario Base | BaseSchedule | base_schedules |
 | Sesion | Session | sessions |
 | Asistencia Docente | TeacherAttendance | teacher_attendance |
@@ -191,6 +192,18 @@ erDiagram
         string tipo "COMPUTO | REDES | INDUSTRIAL | TEORICO | OTRO"
         int capacidad_maxima
         string estado "ACTIVO | EN_MANTENIMIENTO | CERRADO"
+        UUID edificio_id FK "opcional"
+        int piso "opcional"
+        string referencia_ubicacion "opcional"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    EDIFICIO {
+        UUID id PK
+        string nombre UK
+        string descripcion "opcional"
+        int cantidad_pisos "opcional"
         timestamp created_at
         timestamp updated_at
     }
@@ -316,6 +329,7 @@ erDiagram
 
     FACULTAD ||--o{ CARRERA : posee
     FACULTAD ||--o{ LABORATORIO : administra
+    EDIFICIO ||--o{ LABORATORIO : ubica
     CARRERA ||--o{ MATERIA : contiene
     USUARIO ||--o{ DOCENTE_MATERIA : tiene
     MATERIA ||--o{ DOCENTE_MATERIA : asignada

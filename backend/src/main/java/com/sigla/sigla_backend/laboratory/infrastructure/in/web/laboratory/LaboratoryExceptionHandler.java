@@ -1,8 +1,10 @@
 package com.sigla.sigla_backend.laboratory.infrastructure.in.web.laboratory;
 
+import com.sigla.sigla_backend.laboratory.domain.exception.BuildingNotValidException;
 import com.sigla.sigla_backend.laboratory.domain.exception.FacultyNotValidException;
 import com.sigla.sigla_backend.laboratory.domain.exception.LaboratoryCategoryNotValidException;
 import com.sigla.sigla_backend.laboratory.domain.exception.LaboratoryCodeAlreadyExistsException;
+import com.sigla.sigla_backend.laboratory.domain.exception.LaboratoryFloorNotValidException;
 import com.sigla.sigla_backend.laboratory.domain.exception.LaboratoryHasEquipmentException;
 import com.sigla.sigla_backend.laboratory.domain.exception.LaboratoryHasSchedulesException;
 import com.sigla.sigla_backend.laboratory.domain.exception.LaboratoryHasWorkstationsException;
@@ -65,6 +67,16 @@ public class LaboratoryExceptionHandler {
 
     @ExceptionHandler(LaboratoryCategoryNotValidException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidCategory(LaboratoryCategoryNotValidException exception) {
+        return build(HttpStatus.BAD_REQUEST, exception.getMessage(), List.of());
+    }
+
+    @ExceptionHandler(BuildingNotValidException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidBuilding(BuildingNotValidException exception) {
+        return build(HttpStatus.BAD_REQUEST, exception.getMessage(), List.of());
+    }
+
+    @ExceptionHandler(LaboratoryFloorNotValidException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidFloor(LaboratoryFloorNotValidException exception) {
         return build(HttpStatus.BAD_REQUEST, exception.getMessage(), List.of());
     }
 

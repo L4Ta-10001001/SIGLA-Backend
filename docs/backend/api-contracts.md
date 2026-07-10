@@ -363,6 +363,39 @@ Los controladores devuelven una estructura de error equivalente a:
 }
 ```
 
+### BuildingResponse
+
+```json
+{
+  "id": "uuid",
+  "name": "string",
+  "description": "string | null",
+  "totalFloors": 4,
+  "createdAt": "timestamp",
+  "updatedAt": "timestamp"
+}
+```
+
+| Metodo | Endpoint                 | Descripcion                | Entrada                          | Respuesta                                |
+| ------ | ------------------------ | --------------------------- | --------------------------------- | ----------------------------------------- |
+| POST   | `/api/v1/buildings`      | Crea un edificio.           | `CreateBuildingRequest`           | `201 Created` + `BuildingResponse`        |
+| GET    | `/api/v1/buildings`      | Lista edificios.            | No requiere body.                 | `200 OK` + `BuildingResponse[]`           |
+| GET    | `/api/v1/buildings/{id}` | Obtiene un edificio por id. | Path: `id` UUID.                  | `200 OK` + `BuildingResponse`             |
+| PUT    | `/api/v1/buildings/{id}` | Actualiza un edificio.      | Path: `id` UUID + `UpdateBuildingRequest` | `200 OK` + `BuildingResponse`      |
+| DELETE | `/api/v1/buildings/{id}` | Elimina un edificio.        | Path: `id` UUID.                  | `200 OK` + `"Edificio eliminado correctamente"` |
+
+No se puede eliminar un edificio con laboratorios asociados. `totalFloors` es opcional; si se define, el `floor` de cada laboratorio asociado a ese edificio no puede superarlo.
+
+### CreateBuildingRequest / UpdateBuildingRequest
+
+```json
+{
+  "name": "string",
+  "description": "string | null",
+  "totalFloors": 4
+}
+```
+
 ### LaboratoryResponse
 
 ```json
@@ -374,10 +407,15 @@ Los controladores devuelven una estructura de error equivalente a:
   "name": "string",
   "capacity": 30,
   "status": "ACTIVE | UNDER_MAINTENANCE | CLOSED",
+  "buildingId": "uuid | null",
+  "floor": 2,
+  "locationDescription": "string | null",
   "createdAt": "timestamp",
   "updatedAt": "timestamp"
 }
 ```
+
+`buildingId`, `floor` y `locationDescription` son opcionales. Si se envia `floor`, debe ser coherente con `totalFloors` del edificio indicado (cuando este definido).
 
 | Metodo | Endpoint                                     | Descripcion                          | Entrada                                              | Respuesta                                                    |
 | ------ | -------------------------------------------- | ------------------------------------ | ---------------------------------------------------- | ------------------------------------------------------------ |
@@ -414,7 +452,10 @@ Los controladores devuelven una estructura de error equivalente a:
   "categoryId": "uuid",
   "code": "string",
   "name": "string",
-  "capacity": 30
+  "capacity": 30,
+  "buildingId": "uuid | null",
+  "floor": 2,
+  "locationDescription": "string | null"
 }
 ```
 
@@ -937,6 +978,9 @@ Los endpoints bajo `/api/v1/public` no requieren autenticacion (`permitAll`), a 
   "name": "string",
   "capacity": 30,
   "status": "ACTIVE | UNDER_MAINTENANCE | CLOSED",
+  "buildingName": "string | null",
+  "floor": 2,
+  "locationDescription": "string | null",
   "currentSession": {
     "subjectId": "uuid",
     "subject": "string",
