@@ -15,7 +15,7 @@
  */
 
 const DB_KEY = "labora_mock_db"
-  const DB_VERSION = 6 // bump to force a reseed when the seed shape changes
+  const DB_VERSION = 7 // bump to force a reseed when the seed shape changes
 
 // ── date helpers ───────────────────────────────────────────────────────────
 function todayISO() {
@@ -406,12 +406,12 @@ function seed() {
       { id: "period-2", name: "2025-I", startDate: "2025-04-01", endDate: "2025-08-31", status: "ACTIVE", ...stamp },
     ],
     laboratories: [
-      { id: "lab-1", facultyId: "fac-1", categoryId: LAB_CAT.COMPUTING, code: "LAB-101", name: "Programming Room 1", capacity: 30, status: "ACTIVE", ...stamp },
-      { id: "lab-2", facultyId: "fac-1", categoryId: LAB_CAT.COMPUTING, code: "LAB-102", name: "Programming Room 2", capacity: 25, status: "ACTIVE", ...stamp },
-      { id: "lab-3", facultyId: "fac-1", categoryId: LAB_CAT.NETWORKS, code: "LAB-201", name: "Networking and Telecommunications Room", capacity: 20, status: "ACTIVE", ...stamp },
-      { id: "lab-4", facultyId: "fac-1", categoryId: LAB_CAT.INDUSTRIAL, code: "LAB-202", name: "IT Infrastructure Room", capacity: 18, status: "UNDER_MAINTENANCE", ...stamp },
-      { id: "lab-5", facultyId: "fac-2", categoryId: LAB_CAT.THEORETICAL, code: "AULA-301", name: "Main Lecture Hall", capacity: 40, status: "ACTIVE", ...stamp },
-      { id: "lab-6", facultyId: "fac-1", categoryId: LAB_CAT.COMPUTING, code: "LAB-103", name: "Database Room", capacity: 28, status: "CLOSED", ...stamp },
+      { id: "lab-1", facultyId: "fac-1", categoryId: LAB_CAT.COMPUTING, code: "LAB-101", name: "Programming Room 1", capacity: 30, status: "ACTIVE", buildingName: "Edificio TIC", floor: 0, locationDescription: "Bloque B, Planta Baja. Acceso por la puerta sur frente a la Facultad de Geología.", ...stamp },
+      { id: "lab-2", facultyId: "fac-1", categoryId: LAB_CAT.COMPUTING, code: "LAB-102", name: "Programming Room 2", capacity: 25, status: "ACTIVE", buildingName: "Edificio Principal", floor: 2, locationDescription: "Ala norte, junto a la biblioteca de facultad.", ...stamp },
+      { id: "lab-3", facultyId: "fac-1", categoryId: LAB_CAT.NETWORKS, code: "LAB-201", name: "Networking and Telecommunications Room", capacity: 20, status: "ACTIVE", buildingName: "Edificio TIC", floor: 1, locationDescription: "Bloque B, junto al laboratorio de infraestructura.", ...stamp },
+      { id: "lab-4", facultyId: "fac-1", categoryId: LAB_CAT.INDUSTRIAL, code: "LAB-202", name: "IT Infrastructure Room", capacity: 18, status: "UNDER_MAINTENANCE", buildingName: "Edificio TIC", floor: 1, locationDescription: "Bloque B, ala este.", ...stamp },
+      { id: "lab-5", facultyId: "fac-2", categoryId: LAB_CAT.THEORETICAL, code: "AULA-301", name: "Main Lecture Hall", capacity: 40, status: "ACTIVE", buildingName: "Edificio Principal", floor: 3, locationDescription: "Ala sur, frente al auditorio.", ...stamp },
+      { id: "lab-6", facultyId: "fac-1", categoryId: LAB_CAT.COMPUTING, code: "LAB-103", name: "Database Room", capacity: 28, status: "CLOSED", buildingName: "Edificio Principal", floor: 2, locationDescription: "Ala norte, contiguo al LAB-102.", ...stamp },
     ],
     baseSchedules: [
       { id: "bs-1", academicPeriodId: "period-2", laboratoryId: "lab-1", teacherId: "user-1", subjectId: "subj-1", weekDay: "MONDAY", startTime: "08:00:00", endTime: "10:00:00", registeredStudentCount: 30, ...stamp },
@@ -585,6 +585,8 @@ function publicIncident(i) {
     status: i.status,
     date: i.date,
     createdAt: i.createdAt,
+    updatedAt: i.updatedAt,
+    institutionalEmail: i.institutionalEmail,
   }
 }
 
@@ -1092,6 +1094,32 @@ function route(method, path, query, body) {
   if (p === "/public/faculties" && method === "GET") return db.faculties
   if (p === "/public/subjects" && method === "GET") return db.subjects
   if (p === "/public/laboratory-categories" && method === "GET") return db.laboratoryCategories
+  if (p === "/public/incident-types" && method === "GET") return db.incidentTypes
+  if (p === "/public/incidents" && method === "POST") {
+    if (!labOf(body.laboratoryId)) notFound()
+    const year = new Date().getFullYear()
+    const nextNum = db.incidents.length + 1
+    const ts = nowISO()
+    const record = {
+      id: uid("inc"),
+      code: body.code || `PUB-${year}-${String(nextNum).padStart(3, "0")}`,
+      laboratoryId: body.laboratoryId,
+      workstationId: body.workstationId || null,
+      equipmentId: body.equipmentId || null,
+      typeId: body.typeId || INC_TYPE.INCIDENT,
+      institutionalEmail: body.institutionalEmail || null,
+      date: ts,
+      description: body.description || "",
+      severity: body.severity || "MINOR",
+      priority: body.priority || "MEDIUM",
+      status: "OPEN",
+      solution: null,
+      createdAt: ts,
+      updatedAt: ts,
+    }
+    db.incidents.push(record)
+    return publicIncident(record)
+  }
   m = p.match(/^\/public\/faculties\/([^/]+)\/academic-programs$/)
   if (m && method === "GET") {
     return db.academicPrograms.filter((ap) => eqId(ap.facultyId, m[1]))
@@ -1109,9 +1137,15 @@ function route(method, path, query, body) {
       .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))
       .map(publicIncident)
   }
+  m = p.match(/^\/public\/laboratories\/([^/]+)\/images$/)
+  if (m && method === "GET") {
+    if (!labOf(m[1])) notFound()
+    // No demo images seeded yet; the card shows its category placeholder instead.
+    return []
+  }
   if (p === "/public/laboratories/status" && method === "GET") {
-    const now = nowHM()
-    const today = todayISO()
+    const today = query.date || todayISO()
+    const now = today === todayISO() ? nowHM() : "00:00"
     let labs = db.laboratories
     if (query.facultyId) labs = labs.filter((l) => eqId(l.facultyId, query.facultyId))
     if (query.search) {
@@ -1166,6 +1200,9 @@ function route(method, path, query, body) {
         name: lab.name,
         capacity: lab.capacity,
         status: lab.status,
+        buildingName: lab.buildingName ?? null,
+        floor: lab.floor ?? null,
+        locationDescription: lab.locationDescription ?? null,
         currentSession: buildSession(current, true),
         nextSession: buildSession(next, false),
         inventorySummary: inventorySummaryFor(lab.id),
@@ -1190,7 +1227,7 @@ function route(method, path, query, body) {
   }
 
   if (p === "/public/sessions" && method === "GET") {
-    const today = todayISO()
+    const today = query.date || todayISO()
     return db.sessions
       .filter((s) => s.date === today)
       .sort((a, b) => a.startTime.localeCompare(b.startTime))

@@ -15,19 +15,30 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api/v1"
 const USE_MOCK = import.meta.env.VITE_USE_MOCK ? import.meta.env.VITE_USE_MOCK !== "false" : true
 
 /**
- * Fetch a public resource. No JWT is attached.
+ * Request a public resource. No JWT is attached.
  * @param {string} path e.g. "/public/laboratories/status"
+ * @param {{ method?: string, body?: unknown, headers?: Record<string, string> }} options
  */
-export async function publicFetch(path) {
+export async function publicRequest(path, options = {}) {
+  const method = options.method || "GET"
   if (USE_MOCK) {
-    return mockApiFetch(path, { method: "GET" })
+    return mockApiFetch(path, {
+      ...options,
+      method,
+      body: options.body && typeof options.body !== "string" ? JSON.stringify(options.body) : options.body,
+    })
   }
 
   let response
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
-      method: "GET",
-      headers: { Accept: "application/json" },
+      method,
+      headers: {
+        Accept: "application/json",
+        ...(options.body ? { "Content-Type": "application/json" } : {}),
+        ...(options.headers || {}),
+      },
+      body: options.body && typeof options.body !== "string" ? JSON.stringify(options.body) : options.body,
     })
   } catch (networkError) {
     const err = new Error("No se pudo conectar con el servidor.")
@@ -55,4 +66,12 @@ export async function publicFetch(path) {
   if (response.status === 204) return null
   const text = await response.text()
   return text ? JSON.parse(text) : null
+}
+
+/**
+ * Fetch a public resource. No JWT is attached.
+ * @param {string} path e.g. "/public/laboratories/status"
+ */
+export async function publicFetch(path) {
+  return publicRequest(path, { method: "GET" })
 }

@@ -146,3 +146,32 @@ export function relativeTime(iso) {
   if (days === 1) return "hace 1 día"
   return `hace ${days} días`
 }
+
+// ── Public kiosk card helpers ─────────────────────────────────────────────
+
+/** True when a session's attended students exceed the room's capacity. */
+export function isOvercapacity(lab) {
+  const attended = lab?.currentSession?.attendedStudentCount
+  return typeof attended === "number" && attended > (lab?.capacity ?? Infinity)
+}
+
+/** "Edificio X • Piso Y" / "Edificio X" / "Piso Y" / null when nothing is set. */
+export function formatLocation(lab) {
+  const parts = []
+  if (lab?.buildingName) parts.push(lab.buildingName)
+  if (lab?.floor != null) parts.push(lab.floor === 0 ? "Planta Baja" : `Piso ${lab.floor}`)
+  return parts.length ? parts.join(" • ") : null
+}
+
+// ── Teacher attendance → colors + Spanish label (public kiosk badge) ────────
+// Backend enum: ARRIVED | LATE | ABSENT | NOT_RECORDED
+export const TEACHER_ATTENDANCE_META = {
+  ARRIVED: { label: "PRESENTE", bg: "#DCFCE7", fg: "#166534", border: "#BBF7D0" },
+  LATE: { label: "TARDE", bg: "#FEF3C7", fg: "#92400E", border: "#FDE68A" },
+  ABSENT: { label: "AUSENTE", bg: "#FEE2E2", fg: "#991B1B", border: "#FECACA" },
+  NOT_RECORDED: { label: "SIN REGISTRO", bg: "#F3F4F6", fg: "#4B5563", border: "#E5E7EB" },
+}
+
+export function teacherAttendanceMeta(status) {
+  return TEACHER_ATTENDANCE_META[status] || TEACHER_ATTENDANCE_META.NOT_RECORDED
+}

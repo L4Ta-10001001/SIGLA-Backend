@@ -24,9 +24,9 @@ function isPast(session, nowHM) {
 export function TodayScheduleTable({ sessions, nowHM }) {
   if (!sessions || sessions.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center gap-2 rounded-xl bg-white py-12 text-center shadow-[0_4px_12px_rgba(0,0,0,0.08)]">
-        <CalendarX className="h-10 w-10 text-[#6B7280]" aria-hidden="true" />
-        <p className="text-sm text-[#6B7280]">No hay sesiones programadas para hoy.</p>
+      <div className="flex flex-col items-center justify-center gap-2 rounded-xl bg-surface-container-lowest py-12 text-center shadow-sm">
+        <CalendarX className="h-10 w-10 text-on-surface-variant" aria-hidden="true" />
+        <p className="text-sm text-on-surface-variant">No hay sesiones programadas para hoy.</p>
       </div>
     )
   }
@@ -34,50 +34,56 @@ export function TodayScheduleTable({ sessions, nowHM }) {
   return (
     <>
       {/* Desktop: table */}
-      <div className="hidden overflow-hidden rounded-xl bg-white shadow-[0_4px_12px_rgba(0,0,0,0.08)] md:block">
-        <table className="w-full border-collapse text-sm">
+      <div className="hidden overflow-hidden rounded-xl bg-surface-container-lowest shadow-sm md:block">
+        <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="bg-[#003B7A] text-left text-white">
-              <th className="px-4 py-3 font-semibold">Hora</th>
-              <th className="px-4 py-3 font-semibold">Laboratorio</th>
-              <th className="px-4 py-3 font-semibold">Materia</th>
-              <th className="px-4 py-3 font-semibold">Docente</th>
-              <th className="px-4 py-3 font-semibold">Estudiantes</th>
-              <th className="px-4 py-3 font-semibold">Estado</th>
+            <tr className="border-b border-outline-variant text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
+              <th className="px-4 py-3">Hora</th>
+              <th className="px-4 py-3">Laboratorio</th>
+              <th className="px-4 py-3">Materia</th>
+              <th className="px-4 py-3">Docente</th>
+              <th className="px-4 py-3">Estudiantes</th>
+              <th className="px-4 py-3">Estado</th>
             </tr>
           </thead>
-          <tbody>
-            {sessions.map((s, i) => {
+          <tbody className="divide-y divide-outline-variant/30">
+            {sessions.map((s) => {
               const past = isPast(s, nowHM)
               const current = s.status === "IN_PROGRESS"
               return (
                 <tr
                   key={s.id}
-                  className={`border-t border-[#E5E7EB] ${
-                    i % 2 === 1 ? "bg-[#F8FAFC]" : "bg-white"
-                  } ${past ? "opacity-50" : ""} ${current ? "bg-[#D97706]/10" : ""}`}
+                  className={`transition-colors ${
+                    current ? "border-l-4 border-primary bg-primary/5" : "hover:bg-surface-container-low"
+                  } ${past ? "opacity-50" : ""}`}
                 >
-                  <td className="whitespace-nowrap px-4 py-3 font-medium text-[#1F2937]">
+                  <td className="whitespace-nowrap px-4 py-3 font-mono font-medium text-on-surface-variant">
                     <div className="flex items-center gap-2">
-                      <span>
+                      <span className={current ? "font-bold text-primary" : ""}>
                         {s.startTime}&ndash;{s.endTime}
                       </span>
-                      {current && (
-                        <span className="rounded bg-[#C8102E] px-1.5 py-0.5 text-[10px] font-bold text-white">
-                          → AHORA
-                        </span>
-                      )}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-[#374151]">
-                    <span className="font-medium text-[#1F2937]">{s.labCode}</span>
-                    <span className="block text-xs text-[#6B7280]">{s.laboratory}</span>
+                  <td className={`px-4 py-3 ${current ? "font-bold text-primary" : "font-medium text-on-surface"}`}>
+                    {s.laboratory}
+                    <span className="block text-xs font-normal text-on-surface-variant">{s.labCode}</span>
                   </td>
-                  <td className="px-4 py-3 text-[#374151]">{s.subject}</td>
-                  <td className="px-4 py-3 text-[#374151]">{s.teacher}</td>
-                  <td className="px-4 py-3 text-[#374151]">{s.totalStudents}</td>
+                  <td className={`px-4 py-3 ${current ? "font-semibold text-on-surface" : "text-on-surface-variant"}`}>
+                    {s.subject}
+                  </td>
+                  <td className={`px-4 py-3 ${current ? "font-medium text-primary" : "text-on-surface-variant"}`}>
+                    {s.teacher}
+                  </td>
+                  <td className="px-4 py-3 text-on-surface-variant">{s.totalStudents}</td>
                   <td className="px-4 py-3">
-                    <StatusBadge value={s.status} />
+                    {current ? (
+                      <span className="flex w-max items-center gap-1 rounded bg-primary px-2 py-1 text-[11px] font-bold text-white">
+                        <span className="h-1.5 w-1.5 animate-ping rounded-full bg-white" />
+                        EN CURSO
+                      </span>
+                    ) : (
+                      <StatusBadge value={s.status} />
+                    )}
                   </td>
                 </tr>
               )
@@ -94,26 +100,28 @@ export function TodayScheduleTable({ sessions, nowHM }) {
           return (
             <div
               key={s.id}
-              className={`rounded-xl bg-white p-4 shadow-[0_4px_12px_rgba(0,0,0,0.08)] ${
-                past ? "opacity-50" : ""
-              } ${current ? "ring-2 ring-[#C8102E]" : ""}`}
+              className={`rounded-xl bg-surface-container-lowest p-4 shadow-sm ${
+                current ? "border-l-4 border-primary bg-primary/5" : ""
+              } ${past ? "opacity-50" : ""}`}
             >
               <div className="flex items-center justify-between gap-2">
-                <p className="flex items-center gap-2 font-bold text-[#1F2937]">
+                <p className={`flex items-center gap-2 font-mono font-bold ${current ? "text-primary" : "text-on-surface"}`}>
                   {s.startTime}&ndash;{s.endTime}
-                  {current && (
-                    <span className="rounded bg-[#C8102E] px-1.5 py-0.5 text-[10px] font-bold text-white">
-                      → AHORA
-                    </span>
-                  )}
                 </p>
-                <StatusBadge value={s.status} />
+                {current ? (
+                  <span className="flex items-center gap-1 rounded bg-primary px-1.5 py-0.5 text-[10px] font-bold text-white">
+                    <span className="h-1.5 w-1.5 animate-ping rounded-full bg-white" />
+                    EN CURSO
+                  </span>
+                ) : (
+                  <StatusBadge value={s.status} />
+                )}
               </div>
-              <p className="mt-1 text-sm font-semibold text-[#1F2937]">{s.subject}</p>
-              <p className="text-[13px] text-[#6B7280]">
+              <p className="mt-1 text-sm font-semibold text-on-surface">{s.subject}</p>
+              <p className="text-[13px] text-on-surface-variant">
                 Lab: {s.labCode} · {s.laboratory}
               </p>
-              <p className="text-[13px] text-[#374151]">{s.teacher}</p>
+              <p className="text-[13px] text-on-surface-variant">{s.teacher}</p>
             </div>
           )
         })}
