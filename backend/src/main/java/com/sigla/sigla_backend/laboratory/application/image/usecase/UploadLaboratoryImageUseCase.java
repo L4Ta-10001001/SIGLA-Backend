@@ -39,7 +39,8 @@ public class UploadLaboratoryImageUseCase {
         laboratoryRepository.findById(LaboratoryId.of(laboratoryId))
                 .orElseThrow(() -> new LaboratoryNotFoundException("El laboratorio solicitado no existe"));
 
-        if (laboratoryImageRepository.countByLaboratoryId(laboratoryId) >= MAX_IMAGES) {
+        var existingCount = laboratoryImageRepository.countByLaboratoryId(laboratoryId);
+        if (existingCount >= MAX_IMAGES) {
             throw new LaboratoryImageLimitExceededException("El laboratorio solo puede tener hasta 3 imagenes");
         }
 
@@ -52,7 +53,8 @@ public class UploadLaboratoryImageUseCase {
                 storedImage.sizeBytes(),
                 storedImage.storagePath(),
                 storedImage.publicUrl(),
-                Instant.now()));
+                Instant.now(),
+                existingCount == 0));
 
         return toResponse(entity);
     }
@@ -60,6 +62,6 @@ public class UploadLaboratoryImageUseCase {
     private LaboratoryImageResponse toResponse(LaboratoryImageJpaEntity entity) {
         return new LaboratoryImageResponse(entity.getId(), entity.getLaboratoryId(), entity.getFileName(),
                 entity.getContentType(), entity.getSizeBytes(), entity.getStoragePath(),
-                entity.getPublicUrl(), entity.getCreatedAt());
+                entity.getPublicUrl(), entity.getCreatedAt(), entity.isCover());
     }
 }

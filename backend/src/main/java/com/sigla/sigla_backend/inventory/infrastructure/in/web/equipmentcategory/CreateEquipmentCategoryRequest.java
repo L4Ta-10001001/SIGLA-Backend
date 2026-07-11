@@ -16,5 +16,7 @@ public record CreateEquipmentCategoryRequest(
         String description,
 
         @NotNull(message = "El tipo de la categoria de equipo es obligatorio")
-        EquipmentCategoryType type
+        EquipmentCategoryType type,
+
+        boolean supportsSoftware
 ) {}

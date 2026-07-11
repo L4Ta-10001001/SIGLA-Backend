@@ -11,6 +11,7 @@ public record EquipmentCategoryResponse(
         String name,
         String description,
         EquipmentCategoryType type,
+        boolean supportsSoftware,
         Instant createdAt,
         Instant updatedAt
 ) {
@@ -20,6 +21,7 @@ public record EquipmentCategoryResponse(
                 category.name().value(),
                 category.description().value(),
                 category.type(),
+                category.supportsSoftware(),
                 category.createdAt().value(),
                 category.updatedAt().value()
         );

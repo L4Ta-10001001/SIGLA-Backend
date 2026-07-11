@@ -21,12 +21,13 @@ const USE_MOCK = import.meta.env.VITE_USE_MOCK ? import.meta.env.VITE_USE_MOCK !
  */
 export async function publicRequest(path, options = {}) {
   const method = options.method || "GET"
+  const isFormData = typeof FormData !== "undefined" && options.body instanceof FormData
+  const body = isFormData || !options.body || typeof options.body === "string"
+    ? options.body
+    : JSON.stringify(options.body)
+
   if (USE_MOCK) {
-    return mockApiFetch(path, {
-      ...options,
-      method,
-      body: options.body && typeof options.body !== "string" ? JSON.stringify(options.body) : options.body,
-    })
+    return mockApiFetch(path, { ...options, method, body })
   }
 
   let response
@@ -35,10 +36,10 @@ export async function publicRequest(path, options = {}) {
       method,
       headers: {
         Accept: "application/json",
-        ...(options.body ? { "Content-Type": "application/json" } : {}),
+        ...(options.body && !isFormData ? { "Content-Type": "application/json" } : {}),
         ...(options.headers || {}),
       },
-      body: options.body && typeof options.body !== "string" ? JSON.stringify(options.body) : options.body,
+      body,
     })
   } catch (networkError) {
     const err = new Error("No se pudo conectar con el servidor.")

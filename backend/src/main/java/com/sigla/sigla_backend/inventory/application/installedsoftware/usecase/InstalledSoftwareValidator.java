@@ -2,7 +2,6 @@ package com.sigla.sigla_backend.inventory.application.installedsoftware.usecase;
 
 import com.sigla.sigla_backend.inventory.domain.exception.EquipmentNotComputerException;
 import com.sigla.sigla_backend.inventory.domain.exception.EquipmentNotValidException;
-import com.sigla.sigla_backend.inventory.domain.model.EquipmentCategoryType;
 import com.sigla.sigla_backend.inventory.domain.repository.EquipmentCategoryRepository;
 import com.sigla.sigla_backend.inventory.domain.repository.EquipmentRepository;
 import com.sigla.sigla_backend.inventory.domain.valueobject.EquipmentId;
@@ -30,7 +29,7 @@ public class InstalledSoftwareValidator {
         var category = categoryRepository.findById(equipment.categoryId())
                 .orElseThrow(() -> new EquipmentNotValidException(equipmentUuid));
 
-        if (category.type() != EquipmentCategoryType.COMPUTER) {
+        if (!category.supportsSoftware()) {
             throw new EquipmentNotComputerException(equipmentUuid);
         }
 

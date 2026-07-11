@@ -1,11 +1,23 @@
+import { useState } from "react"
 import { api } from "../../lib/api"
 import { useAsync, asList } from "../../lib/useAsync"
+import { Field, Select } from "../../components/Field"
 import { CrudTab } from "./CrudTab"
 
 export function SubjectsTab() {
   const { data } = useAsync(() => api.get("/academic-programs"), [])
   const programs = asList(data)
   const programName = (id) => programs.find((c) => c.id === id)?.name || "—"
+
+  const { data: facultiesData } = useAsync(() => api.get("/faculties"), [])
+  const faculties = asList(facultiesData)
+
+  const [facultyFilter, setFacultyFilter] = useState("")
+  const [programFilter, setProgramFilter] = useState("")
+
+  const filteredPrograms = facultyFilter
+    ? programs.filter((p) => String(p.facultyId) === String(facultyFilter))
+    : programs
 
   return (
     <CrudTab
@@ -20,6 +32,57 @@ export function SubjectsTab() {
       })}
       toPayload={(f) => ({ ...f, semester: Number(f.semester) || 1 })}
       getName={(r) => r.name}
+      filterFn={(r) => {
+        if (programFilter) return String(r.academicProgramId) === String(programFilter)
+        if (facultyFilter) {
+          const program = programs.find((p) => String(p.id) === String(r.academicProgramId))
+          return program && String(program.facultyId) === String(facultyFilter)
+        }
+        return true
+      }}
+      filters={
+        <>
+          <div className="sm:w-56">
+            <Field label="Facultad">
+              <Select
+                value={facultyFilter}
+                onChange={(e) => {
+                  const value = e.target.value
+                  setFacultyFilter(value)
+                  if (value && programFilter) {
+                    const program = programs.find((p) => String(p.id) === String(programFilter))
+                    if (!program || String(program.facultyId) !== String(value)) setProgramFilter("")
+                  }
+                }}
+                aria-label="Filtrar por facultad"
+              >
+                <option value="">Todas las facultades</option>
+                {faculties.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
+          <div className="sm:w-56">
+            <Field label="Carrera">
+              <Select
+                value={programFilter}
+                onChange={(e) => setProgramFilter(e.target.value)}
+                aria-label="Filtrar por carrera"
+              >
+                <option value="">Todas las carreras</option>
+                {filteredPrograms.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
+        </>
+      }
       fields={[
         { name: "name", label: "Nombre", required: true, placeholder: "Ej. Programación I" },
         {

@@ -10,10 +10,19 @@ import java.util.UUID;
 public class EquipmentCategoryWebMapper {
 
     public CreateEquipmentCategoryCommand toCommand(CreateEquipmentCategoryRequest request) {
-        return new CreateEquipmentCategoryCommand(request.name(), request.description(), request.type());
+        return new CreateEquipmentCategoryCommand(
+                request.name(),
+                request.description(),
+                request.type(),
+                request.supportsSoftware());
     }
 
     public UpdateEquipmentCategoryCommand toCommand(UUID id, UpdateEquipmentCategoryRequest request) {
-        return new UpdateEquipmentCategoryCommand(id, request.name(), request.description(), request.type());
+        return new UpdateEquipmentCategoryCommand(
+                id,
+                request.name(),
+                request.description(),
+                request.type(),
+                request.supportsSoftware());
     }
 }

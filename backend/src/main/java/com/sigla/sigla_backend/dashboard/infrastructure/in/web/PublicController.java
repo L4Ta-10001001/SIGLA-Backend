@@ -14,8 +14,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.sigla.sigla_backend.academic.application.faculty.dto.FacultyResponse;
 import com.sigla.sigla_backend.academic.application.faculty.usecase.ListFacultiesUseCase;
@@ -33,6 +35,8 @@ import com.sigla.sigla_backend.dashboard.application.usecase.ListPublicSessionsU
 import com.sigla.sigla_backend.incident.application.incident.command.CreateIncidentCommand;
 import com.sigla.sigla_backend.incident.application.incident.dto.IncidentResponse;
 import com.sigla.sigla_backend.incident.application.incident.usecase.CreateIncidentUseCase;
+import com.sigla.sigla_backend.incident.application.incidentimage.dto.IncidentImageResponse;
+import com.sigla.sigla_backend.incident.application.incidentimage.usecase.UploadIncidentImageUseCase;
 import com.sigla.sigla_backend.incident.application.incidenttype.dto.IncidentTypeResponse;
 import com.sigla.sigla_backend.incident.application.incidenttype.usecase.ListIncidentTypesUseCase;
 import com.sigla.sigla_backend.laboratory.application.category.dto.LaboratoryCategoryResponse;
@@ -40,6 +44,7 @@ import com.sigla.sigla_backend.laboratory.application.category.usecase.ListLabor
 import com.sigla.sigla_backend.laboratory.application.image.dto.LaboratoryImageResponse;
 import com.sigla.sigla_backend.laboratory.application.image.usecase.ListLaboratoryImagesUseCase;
 import com.sigla.sigla_backend.shared.application.dto.PagedResponse;
+import com.sigla.sigla_backend.shared.infrastructure.in.web.MultipartImageMapper;
 
 @RestController
 @RequestMapping("/api/v1/public")
@@ -56,6 +61,7 @@ public class PublicController {
     private final ListLaboratoryImagesUseCase listLaboratoryImagesUseCase;
     private final ListIncidentTypesUseCase listIncidentTypesUseCase;
     private final CreateIncidentUseCase createIncidentUseCase;
+    private final UploadIncidentImageUseCase uploadIncidentImageUseCase;
 
     public PublicController(
             GetPublicLaboratoriesStatusUseCase getPublicLaboratoriesStatusUseCase,
@@ -68,7 +74,8 @@ public class PublicController {
             ListLaboratoryCategoriesUseCase listLaboratoryCategoriesUseCase,
             ListLaboratoryImagesUseCase listLaboratoryImagesUseCase,
             ListIncidentTypesUseCase listIncidentTypesUseCase,
-            CreateIncidentUseCase createIncidentUseCase) {
+            CreateIncidentUseCase createIncidentUseCase,
+            UploadIncidentImageUseCase uploadIncidentImageUseCase) {
         this.getPublicLaboratoriesStatusUseCase = getPublicLaboratoriesStatusUseCase;
         this.listPublicSessionsUseCase = listPublicSessionsUseCase;
         this.getPublicLaboratoryInventoryUseCase = getPublicLaboratoryInventoryUseCase;
@@ -80,6 +87,7 @@ public class PublicController {
         this.listLaboratoryImagesUseCase = listLaboratoryImagesUseCase;
         this.listIncidentTypesUseCase = listIncidentTypesUseCase;
         this.createIncidentUseCase = createIncidentUseCase;
+        this.uploadIncidentImageUseCase = uploadIncidentImageUseCase;
     }
 
     @GetMapping("/laboratories/status")
@@ -130,6 +138,14 @@ public class PublicController {
                 request.reportKind()
         ));
 
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/incidents/{incidentId}/images")
+    public ResponseEntity<IncidentImageResponse> uploadIncidentImage(
+            @PathVariable UUID incidentId,
+            @RequestPart("file") MultipartFile file) {
+        var response = uploadIncidentImageUseCase.execute(incidentId, MultipartImageMapper.toImageUpload(file));
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

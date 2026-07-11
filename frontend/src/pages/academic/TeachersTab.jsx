@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { Plus, X, UserCheck, UserX } from "lucide-react"
 import { api } from "../../lib/api"
 import { useAsync, asList } from "../../lib/useAsync"
@@ -23,6 +23,44 @@ export function TeachersTab() {
   const { data: subjectsData } = useAsync(() => api.get("/subjects"), [])
   const subjects = asList(subjectsData)
   const subjectName = useCallback((id) => subjects.find((s) => s.id === id)?.name || id, [subjects])
+
+  const { data: facultiesData } = useAsync(() => api.get("/faculties"), [])
+  const faculties = asList(facultiesData)
+  const { data: programsData } = useAsync(() => api.get("/academic-programs"), [])
+  const programs = asList(programsData)
+  const { data: allAssignmentsData } = useAsync(() => api.get("/teacher-subject-assignments"), [])
+  const allAssignments = asList(allAssignmentsData)
+
+  const [facultyFilter, setFacultyFilter] = useState("")
+  const [programFilter, setProgramFilter] = useState("")
+
+  const filteredPrograms = facultyFilter
+    ? programs.filter((p) => String(p.facultyId) === String(facultyFilter))
+    : programs
+
+  // teacherId -> Set(academicProgramId) derived from active teacher-subject assignments.
+  const teacherPrograms = useMemo(() => {
+    const map = new Map()
+    for (const a of allAssignments) {
+      if (a.status !== "ACTIVE") continue
+      const progId = subjects.find((s) => s.id === a.subjectId)?.academicProgramId
+      if (!progId) continue
+      const set = map.get(a.teacherId) || new Set()
+      set.add(String(progId))
+      map.set(a.teacherId, set)
+    }
+    return map
+  }, [allAssignments, subjects])
+
+  const filteredTeachers = teachers.filter((t) => {
+    if (programFilter) return teacherPrograms.get(t.id)?.has(String(programFilter))
+    if (facultyFilter) {
+      const progIds = teacherPrograms.get(t.id)
+      if (!progIds) return false
+      return programs.some((p) => progIds.has(String(p.id)) && String(p.facultyId) === String(facultyFilter))
+    }
+    return true
+  })
 
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState(null)
@@ -251,8 +289,54 @@ export function TeachersTab() {
           </Button>
         }
       />
+      <CardBody className="flex flex-col gap-3 border-b border-border sm:flex-row sm:items-end">
+        <div className="sm:w-56">
+          <Field label="Facultad">
+            <Select
+              value={facultyFilter}
+              onChange={(e) => {
+                const value = e.target.value
+                setFacultyFilter(value)
+                if (value && programFilter) {
+                  const program = programs.find((p) => String(p.id) === String(programFilter))
+                  if (!program || String(program.facultyId) !== String(value)) setProgramFilter("")
+                }
+              }}
+              aria-label="Filtrar por facultad"
+            >
+              <option value="">Todas las facultades</option>
+              {faculties.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </div>
+        <div className="sm:w-56">
+          <Field label="Carrera">
+            <Select
+              value={programFilter}
+              onChange={(e) => setProgramFilter(e.target.value)}
+              aria-label="Filtrar por carrera"
+            >
+              <option value="">Todas las carreras</option>
+              {filteredPrograms.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </div>
+      </CardBody>
       <CardBody className="p-0">
-        <DataTable columns={columns} data={teachers} loading={loading} emptyMessage="No hay docentes registrados." />
+        <DataTable
+          columns={columns}
+          data={filteredTeachers}
+          loading={loading}
+          emptyMessage="No hay docentes registrados."
+        />
       </CardBody>
 
       <Modal

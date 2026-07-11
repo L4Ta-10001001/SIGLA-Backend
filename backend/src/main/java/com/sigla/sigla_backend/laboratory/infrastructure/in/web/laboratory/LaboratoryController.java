@@ -4,6 +4,7 @@ import com.sigla.sigla_backend.laboratory.application.dto.LaboratoryResponse;
 import com.sigla.sigla_backend.laboratory.application.image.dto.LaboratoryImageResponse;
 import com.sigla.sigla_backend.laboratory.application.image.usecase.DeleteLaboratoryImageUseCase;
 import com.sigla.sigla_backend.laboratory.application.image.usecase.ListLaboratoryImagesUseCase;
+import com.sigla.sigla_backend.laboratory.application.image.usecase.SetLaboratoryCoverImageUseCase;
 import com.sigla.sigla_backend.laboratory.application.image.usecase.UploadLaboratoryImageUseCase;
 import com.sigla.sigla_backend.laboratory.application.usecase.*;
 import com.sigla.sigla_backend.laboratory.domain.model.LaboratoryStatus;
@@ -30,6 +31,7 @@ public class LaboratoryController {
     private final UploadLaboratoryImageUseCase uploadImageUseCase;
     private final ListLaboratoryImagesUseCase listImagesUseCase;
     private final DeleteLaboratoryImageUseCase deleteImageUseCase;
+    private final SetLaboratoryCoverImageUseCase setCoverImageUseCase;
     private final LaboratoryWebMapper webMapper;
 
     public LaboratoryController(CreateLaboratoryUseCase createUseCase,
@@ -41,6 +43,7 @@ public class LaboratoryController {
                                 UploadLaboratoryImageUseCase uploadImageUseCase,
                                 ListLaboratoryImagesUseCase listImagesUseCase,
                                 DeleteLaboratoryImageUseCase deleteImageUseCase,
+                                SetLaboratoryCoverImageUseCase setCoverImageUseCase,
                                 LaboratoryWebMapper webMapper) {
         this.createUseCase = createUseCase;
         this.getUseCase = getUseCase;
@@ -51,6 +54,7 @@ public class LaboratoryController {
         this.uploadImageUseCase = uploadImageUseCase;
         this.listImagesUseCase = listImagesUseCase;
         this.deleteImageUseCase = deleteImageUseCase;
+        this.setCoverImageUseCase = setCoverImageUseCase;
         this.webMapper = webMapper;
     }
 
@@ -110,5 +114,12 @@ public class LaboratoryController {
     public ResponseEntity<String> deleteImage(@PathVariable UUID id, @PathVariable UUID imageId) {
         deleteImageUseCase.execute(id, imageId);
         return ResponseEntity.ok("Imagen de laboratorio eliminada correctamente");
+    }
+
+    @PatchMapping("/{id}/images/{imageId}/cover")
+    public ResponseEntity<List<LaboratoryImageResponse>> setCoverImage(
+            @PathVariable UUID id,
+            @PathVariable UUID imageId) {
+        return ResponseEntity.ok(setCoverImageUseCase.execute(id, imageId));
     }
 }

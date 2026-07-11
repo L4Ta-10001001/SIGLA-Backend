@@ -21,6 +21,8 @@ import { Field, Input, Select } from "../../components/Field"
  *  - toForm(record): initial form values for editing
  *  - emptyForm: object
  *  - getName(record): for delete confirmation message
+ *  - filters: optional React node rendered as a filter bar above the table
+ *  - filterFn(record): optional predicate applied to the rows before rendering
  */
 export function CrudTab({
   title,
@@ -33,10 +35,12 @@ export function CrudTab({
   toForm,
   toPayload,
   getName = (r) => r.name,
+  filters,
+  filterFn,
 }) {
   const toast = useToast()
   const { data, loading, refetch } = useAsync(() => api.get(endpoint), [])
-  const rows = asList(data)
+  const rows = filterFn ? asList(data).filter(filterFn) : asList(data)
 
   const [modalOpen, setModalOpen] = useState(false)
   const [editing, setEditing] = useState(null)
@@ -120,6 +124,7 @@ export function CrudTab({
           </Button>
         }
       />
+      {filters && <CardBody className="flex flex-col gap-3 border-b border-border sm:flex-row sm:items-end">{filters}</CardBody>}
       <CardBody className="p-0">
         <DataTable columns={allColumns} data={rows} loading={loading} emptyMessage={`No hay ${title.toLowerCase()}.`} />
       </CardBody>

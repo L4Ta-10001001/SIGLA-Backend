@@ -29,6 +29,9 @@ public class EquipmentCategoryJpaEntity {
     @Column(nullable = false)
     private EquipmentCategoryType type;
 
+    @Column(name = "supports_software", nullable = false)
+    private boolean supportsSoftware;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
@@ -38,11 +41,12 @@ public class EquipmentCategoryJpaEntity {
     protected EquipmentCategoryJpaEntity() {}
 
     public EquipmentCategoryJpaEntity(UUID id, String name, String description, EquipmentCategoryType type,
-                                      Instant createdAt, Instant updatedAt) {
+                                      boolean supportsSoftware, Instant createdAt, Instant updatedAt) {
         this.id = id;
         this.name = name;
         this.description = description;
         this.type = type;
+        this.supportsSoftware = supportsSoftware;
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
@@ -51,6 +55,7 @@ public class EquipmentCategoryJpaEntity {
     public String getName() { return name; }
     public String getDescription() { return description; }
     public EquipmentCategoryType getType() { return type; }
+    public boolean isSupportsSoftware() { return supportsSoftware; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
 }

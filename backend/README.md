@@ -56,8 +56,6 @@ Detalle funcional completo por módulo: [README de la raíz](../README.md#módul
 | `DB_PASSWORD` | Contraseña de la base de datos | — (requerida) |
 | `JWT_SECRET` | Clave para firmar los JWT | — (requerida) |
 | `JWT_EXPIRATION_SECONDS` | Expiración del JWT en segundos | `86400` |
-| `SIGLA_ADMIN_USERNAME` | Usuario administrador inicial | `admin` |
-| `SIGLA_ADMIN_PASSWORD` | Contraseña del administrador inicial | — (requerida) |
 | `CORS_ALLOWED_ORIGINS` | Orígenes permitidos, separados por coma | `http://localhost:5173,http://localhost:3000` |
 | `SUPABASE_URL` | URL del proyecto Supabase (almacenamiento de imágenes) | vacío |
 | `SUPABASE_SERVICE_ROLE_KEY` | Service role key de Supabase | vacío |

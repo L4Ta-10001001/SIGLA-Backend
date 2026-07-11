@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import {
   Wrench,
   Lock,
@@ -11,6 +11,7 @@ import {
   MapPin,
   Router,
   ImageOff,
+  ImagePlus,
   ArrowRight,
   CalendarDays,
   Clock,
@@ -205,6 +206,8 @@ function LabScheduleModal({ lab, sessions, selectedDate, nowHM, onClose }) {
   )
 }
 
+const MAX_REPORT_PHOTOS = 3
+
 function IncidentReportModal({ lab, inventory, incidentTypes, onClose, onCreated }) {
   const [reportMode, setReportMode] = useState("INCIDENT")
   const [form, setForm] = useState({
@@ -215,6 +218,7 @@ function IncidentReportModal({ lab, inventory, incidentTypes, onClose, onCreated
     severity: "MINOR",
     priority: "MEDIUM",
   })
+  const [photos, setPhotos] = useState([]) // [{ file, previewUrl }]
   const [submitting, setSubmitting] = useState(false)
   const [message, setMessage] = useState("")
   const isRequest = reportMode === "REQUEST"
@@ -231,6 +235,31 @@ function IncidentReportModal({ lab, inventory, incidentTypes, onClose, onCreated
       ...(field === "workstationId" ? { equipmentId: "" } : {}),
     }))
     setMessage("")
+  }
+
+  // Revoke the object URLs used for local previews once the modal unmounts.
+  useEffect(() => {
+    return () => {
+      photos.forEach((p) => URL.revokeObjectURL(p.previewUrl))
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  function addPhotos(event) {
+    const files = Array.from(event.target.files || [])
+    event.target.value = ""
+    if (!files.length) return
+    setPhotos((prev) =>
+      [...prev, ...files.map((file) => ({ file, previewUrl: URL.createObjectURL(file) }))].slice(0, MAX_REPORT_PHOTOS),
+    )
+  }
+
+  function removePhoto(index) {
+    setPhotos((prev) => {
+      const removed = prev[index]
+      if (removed) URL.revokeObjectURL(removed.previewUrl)
+      return prev.filter((_, i) => i !== index)
+    })
   }
 
   async function submit(event) {
@@ -261,6 +290,19 @@ function IncidentReportModal({ lab, inventory, incidentTypes, onClose, onCreated
           reportKind: reportMode,
         },
       })
+
+      if (photos.length > 0 && created?.id) {
+        for (const { file } of photos) {
+          try {
+            const fd = new FormData()
+            fd.append("file", file)
+            await publicRequest(`/public/incidents/${created.id}/images`, { method: "POST", body: fd })
+          } catch {
+            // Best-effort: the report itself was already registered successfully.
+          }
+        }
+      }
+
       onCreated(created)
       setMessage(isRequest ? "Solicitud registrada correctamente." : "Incidencia registrada correctamente.")
       setTimeout(onClose, 700)
@@ -274,7 +316,7 @@ function IncidentReportModal({ lab, inventory, incidentTypes, onClose, onCreated
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-4 backdrop-blur-sm sm:items-center" onClick={onClose}>
       <form
-        className="w-full max-w-lg rounded-xl bg-surface-container-lowest p-4 shadow-xl"
+        className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-surface-container-lowest p-4 shadow-xl"
         onClick={(event) => event.stopPropagation()}
         onSubmit={submit}
       >
@@ -430,6 +472,37 @@ function IncidentReportModal({ lab, inventory, incidentTypes, onClose, onCreated
               required
             />
           </label>
+
+          <div className="block">
+            <span className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-on-surface-variant">
+              <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
+              Fotos (opcional, máx. {MAX_REPORT_PHOTOS})
+            </span>
+            {photos.length > 0 && (
+              <div className="mb-2 grid grid-cols-3 gap-2">
+                {photos.map((p, index) => (
+                  <div key={p.previewUrl} className="group relative aspect-square overflow-hidden rounded-lg border border-outline-variant">
+                    <img src={p.previewUrl} alt={p.file.name} className="h-full w-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => removePhoto(index)}
+                      className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                      aria-label="Quitar foto"
+                    >
+                      <X className="h-3 w-3" aria-hidden="true" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            {photos.length < MAX_REPORT_PHOTOS && (
+              <label className="flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-outline-variant bg-surface-container-low text-xs font-semibold text-on-surface-variant hover:bg-surface-container-high">
+                <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
+                Agregar foto
+                <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={addPhotos} />
+              </label>
+            )}
+          </div>
 
           {message && (
             <p className={`rounded-lg px-3 py-2 text-xs font-semibold ${message.includes("correctamente") ? "bg-green-50 text-green-700" : "bg-error/10 text-error"}`}>
@@ -616,7 +689,10 @@ export function PublicLabCard({ lab, categoryName, selectedDate, sessions = [], 
     }
   }
 
-  const coverImage = Array.isArray(images) && images.length > 0 ? images[0] : null
+  // Eager: comes straight from the bulk status response, so the cover photo
+  // shows immediately without waiting for the "Fotos" tab to be expanded.
+  // Falls back to the lazily-fetched gallery if that field isn't present yet.
+  const coverImageUrl = lab.coverImageUrl || (Array.isArray(images) && images.length > 0 ? (images[0].publicUrl || images[0].url) : null)
   const nowHM = new Date().toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit", hour12: false })
   const visibleIncidents = Array.isArray(incidents)
     ? incidents.filter((incident) => incidentStatusFilter === "ALL" || incident.status === incidentStatusFilter)
@@ -633,10 +709,10 @@ export function PublicLabCard({ lab, categoryName, selectedDate, sessions = [], 
       {/* ── Cover ─────────────────────────────────────────────────────── */}
       {/* Rounds/clips its own top corners instead of relying on the article's
           overflow, which would otherwise clip the workstation tooltips below. */}
-      <div className="relative aspect-[5/2] overflow-hidden rounded-t-xl" style={!coverImage ? { backgroundColor: t.bg } : undefined}>
-        {coverImage ? (
+      <div className="relative aspect-[5/2] overflow-hidden rounded-t-xl" style={!coverImageUrl ? { backgroundColor: t.bg } : undefined}>
+        {coverImageUrl ? (
           <img
-            src={coverImage.publicUrl || coverImage.url}
+            src={coverImageUrl}
             alt={lab.name}
             className="h-full w-full object-cover"
           />

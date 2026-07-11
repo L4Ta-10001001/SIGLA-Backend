@@ -103,7 +103,7 @@ Este documento define los requerimientos funcionales del Sistema Integral de Ges
 - RF-053. Cambiar Estado de Puesto de Trabajo: el sistema debe permitir actualizar el estado de un puesto de trabajo.
 - RF-054. Eliminar Puesto de Trabajo: el sistema debe permitir eliminar puestos de trabajo registrados.
 - RF-055. Consultar Puestos por Laboratorio: el sistema debe permitir consultar los puestos de trabajo pertenecientes a un laboratorio.
-- RF-056. Registrar Categoria de Equipo: el sistema debe permitir registrar categorias de equipo indicando nombre, descripcion y tipo (`COMPUTER`, `NETWORK_DEVICE`, `PERIPHERAL`, `INDUSTRIAL_MACHINERY`, `MEDICAL_DEVICE` u `OTHER`).
+- RF-056. Registrar Categoria de Equipo: el sistema debe permitir registrar categorias de equipo indicando nombre, descripcion, tipo (`COMPUTER`, `NETWORK_DEVICE`, `PERIPHERAL`, `INDUSTRIAL_MACHINERY`, `MEDICAL_DEVICE` u `OTHER`) y si soporta software instalado.
 - RF-057. Consultar Categorias de Equipo: el sistema debe permitir consultar categorias de equipo registradas.
 - RF-058. Actualizar Categoria de Equipo: el sistema debe permitir modificar categorias de equipo.
 - RF-059. Eliminar Categoria de Equipo: el sistema debe permitir eliminar categorias que no tengan equipos asociados.
@@ -118,7 +118,7 @@ Este documento define los requerimientos funcionales del Sistema Integral de Ges
 - RF-068. Consultar Software Instalado por Equipo: el sistema debe permitir consultar el software instalado de un equipo especifico.
 - RF-069. Actualizar Software Instalado: el sistema debe permitir modificar la informacion de software instalado.
 - RF-070. Eliminar Software Instalado: el sistema debe permitir eliminar registros de software instalado.
-- RF-071. Validar Equipo de Computo: el sistema debe impedir registrar software instalado en equipos cuya categoria no sea de tipo `COMPUTER`.
+- RF-071. Validar Soporte de Software: el sistema debe impedir registrar software instalado en equipos cuya categoria no tenga soporte de software habilitado.
 
 ## Gestion de Incidencias
 

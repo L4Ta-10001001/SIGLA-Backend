@@ -8,5 +8,6 @@ public record UpdateEquipmentCategoryCommand(
         UUID id,
         String name,
         String description,
-        EquipmentCategoryType type
+        EquipmentCategoryType type,
+        boolean supportsSoftware
 ) {}

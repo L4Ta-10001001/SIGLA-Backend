@@ -67,7 +67,8 @@ Este documento define las reglas de negocio principales del Sistema Integral de 
 - RN-032B. Si un equipo se asocia a un puesto de trabajo, el puesto debera pertenecer al mismo laboratorio del equipo.
 - RN-032C. Todo equipo debera pertenecer a una categoria de equipo registrada.
 - RN-032D. Toda categoria de equipo debera clasificarse con un tipo valido: `COMPUTER`, `NETWORK_DEVICE`, `PERIPHERAL`, `INDUSTRIAL_MACHINERY`, `MEDICAL_DEVICE` u `OTHER`.
-- RN-033. El software instalado solo podra registrarse para equipos cuya categoria sea de tipo `COMPUTER`.
+- RN-032E. Toda categoria de equipo debera indicar si soporta administracion de software instalado mediante `supportsSoftware`.
+- RN-033. El software instalado solo podra registrarse para equipos cuya categoria tenga soporte de software habilitado.
 - RN-034. Los equipos deberan mantener un estado operativo valido: `ACTIVE`, `INACTIVE`, `DAMAGED` o `UNDER_MAINTENANCE`.
 - RN-035. No podra eliminarse un laboratorio que posea puestos o equipos registrados.
 
@@ -89,6 +90,8 @@ Este documento define las reglas de negocio principales del Sistema Integral de 
 - RN-062. Una incidencia podra tener como maximo tres imagenes de evidencia.
 - RN-063. Cada imagen debera pesar como maximo 5 MB.
 - RN-064. Los formatos permitidos para imagenes seran `jpg`, `jpeg`, `png` y `webp`.
+- RN-069. Como maximo una de las imagenes de un laboratorio podra marcarse como portada (`isCover`); esta es la que se muestra como fondo de la tarjeta del laboratorio en la pantalla publica. La primera imagen cargada se marca como portada automaticamente; un administrador podra cambiarla posteriormente.
+- RN-070. Un reporte publico de incidencia o solicitud (`POST /api/v1/public/incidents`) podra incluir hasta tres imagenes de evidencia, cargadas despues de crear el reporte mediante `POST /api/v1/public/incidents/{incidentId}/images`, sujeto al mismo limite y validaciones que el endpoint autenticado.
 
 ## Integridad
 

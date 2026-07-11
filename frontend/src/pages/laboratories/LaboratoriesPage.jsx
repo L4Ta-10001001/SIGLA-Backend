@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react"
-import { Plus, Search } from "lucide-react"
+import { Plus, Search, ImagePlus, X } from "lucide-react"
 import { api } from "../../lib/api"
 import { useAsync, asList } from "../../lib/useAsync"
 import { useToast } from "../../context/ToastContext"
@@ -12,6 +12,7 @@ import { RowActions } from "../../components/RowActions"
 import { Modal } from "../../components/Modal"
 import { ConfirmDialog } from "../../components/ConfirmDialog"
 import { Field, Input, Select } from "../../components/Field"
+import { ImageGallery } from "../../components/ImageGallery"
 
 const STATES = [
   { value: "ACTIVE", label: "Activo" },
@@ -34,6 +35,7 @@ export function LaboratoriesPage() {
   const categories = asList(categoriesData)
   const categoryName = (id) => categories.find((c) => c.id === id)?.name || "—"
 
+  const [facultyFilter, setFacultyFilter] = useState("")
   const [categoryFilter, setCategoryFilter] = useState("")
   const [stateFilter, setStateFilter] = useState("")
   const [search, setSearch] = useState("")
@@ -44,9 +46,14 @@ export function LaboratoriesPage() {
   const [saving, setSaving] = useState(false)
   const [toDelete, setToDelete] = useState(null)
   const [deleting, setDeleting] = useState(false)
+  const [labImages, setLabImages] = useState([])
+  const [loadingImages, setLoadingImages] = useState(false)
+  const [stagedPhotos, setStagedPhotos] = useState([]) // [{ file, previewUrl }] — create mode only, uploaded after the lab exists
+  const MAX_PHOTOS = 3
 
   const filtered = useMemo(() => {
     return labs.filter((l) => {
+      if (facultyFilter && String(l.facultyId) !== String(facultyFilter)) return false
       if (categoryFilter && String(l.categoryId) !== String(categoryFilter)) return false
       if (stateFilter && l.status !== stateFilter) return false
       if (search) {
@@ -55,12 +62,31 @@ export function LaboratoriesPage() {
       }
       return true
     })
-  }, [labs, categoryFilter, stateFilter, search])
+  }, [labs, facultyFilter, categoryFilter, stateFilter, search])
 
   function openCreate() {
+    stagedPhotos.forEach((p) => URL.revokeObjectURL(p.previewUrl))
     setEditing(null)
     setForm(empty)
+    setStagedPhotos([])
     setModalOpen(true)
+  }
+
+  function addStagedPhotos(e) {
+    const files = Array.from(e.target.files || [])
+    e.target.value = ""
+    if (!files.length) return
+    setStagedPhotos((prev) =>
+      [...prev, ...files.map((file) => ({ file, previewUrl: URL.createObjectURL(file) }))].slice(0, MAX_PHOTOS),
+    )
+  }
+
+  function removeStagedPhoto(index) {
+    setStagedPhotos((prev) => {
+      const removed = prev[index]
+      if (removed) URL.revokeObjectURL(removed.previewUrl)
+      return prev.filter((_, i) => i !== index)
+    })
   }
 
   function openEdit(l) {
@@ -74,6 +100,30 @@ export function LaboratoriesPage() {
       facultyId: l.facultyId || "",
     })
     setModalOpen(true)
+    setLabImages([])
+    setLoadingImages(true)
+    api
+      .get(`/laboratories/${l.id}/images`)
+      .then((imgs) => setLabImages(asList(imgs)))
+      .catch(() => setLabImages([]))
+      .finally(() => setLoadingImages(false))
+  }
+
+  async function handleImageUpload(file) {
+    const fd = new FormData()
+    fd.append("file", file)
+    const created = await api.post(`/laboratories/${editing.id}/images`, fd)
+    setLabImages((prev) => [...prev, created])
+  }
+
+  async function handleImageDelete(imageId) {
+    await api.del(`/laboratories/${editing.id}/images/${imageId}`)
+    setLabImages((prev) => prev.filter((img) => img.id !== imageId))
+  }
+
+  async function handleSetCover(imageId) {
+    const updated = await api.patch(`/laboratories/${editing.id}/images/${imageId}/cover`)
+    setLabImages(asList(updated))
   }
 
   function set(field, val) {
@@ -89,7 +139,16 @@ export function LaboratoriesPage() {
         await api.put(`/laboratories/${editing.id}`, payload)
         toast.success("Laboratorio actualizado correctamente.")
       } else {
-        await api.post("/laboratories", payload)
+        const created = await api.post("/laboratories", payload)
+        for (const { file } of stagedPhotos) {
+          try {
+            const fd = new FormData()
+            fd.append("file", file)
+            await api.post(`/laboratories/${created.id}/images`, fd)
+          } catch {
+            // Best-effort: the laboratory itself was already created successfully.
+          }
+        }
         toast.success("Laboratorio creado correctamente.")
       }
       setModalOpen(false)
@@ -155,6 +214,14 @@ export function LaboratoriesPage() {
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
+            <Select value={facultyFilter} onChange={(e) => setFacultyFilter(e.target.value)} className="sm:w-48">
+              <option value="">Todas las facultades</option>
+              {faculties.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.name}
+                </option>
+              ))}
+            </Select>
             <Select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="sm:w-44">
               <option value="">Todas las categorías</option>
               {categories.map((c) => (
@@ -237,6 +304,63 @@ export function LaboratoriesPage() {
             </Field>
           </div>
         </form>
+
+        <div className="mt-5 border-t border-border pt-4">
+          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Fotos del laboratorio
+          </h4>
+          <p className="mb-2 text-xs text-muted-foreground">
+            La primera foto (marcada como portada) se usa como fondo de la tarjeta del laboratorio.
+          </p>
+          {editing ? (
+            loadingImages ? (
+              <p className="text-sm text-muted-foreground">Cargando fotos…</p>
+            ) : (
+              <ImageGallery
+                images={labImages}
+                onUpload={handleImageUpload}
+                onDelete={handleImageDelete}
+                onSetCover={handleSetCover}
+                max={MAX_PHOTOS}
+              />
+            )
+          ) : (
+            <div className="space-y-2">
+              {stagedPhotos.length > 0 && (
+                <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                  {stagedPhotos.map((p, index) => (
+                    <div key={p.previewUrl} className="group relative aspect-square overflow-hidden rounded-lg border border-border">
+                      <img src={p.previewUrl} alt={p.file.name} className="h-full w-full object-cover" />
+                      {index === 0 && (
+                        <span className="absolute bottom-1 left-1 rounded-full bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                          Portada
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => removeStagedPhoto(index)}
+                        className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                        aria-label="Quitar foto"
+                      >
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {stagedPhotos.length < MAX_PHOTOS && (
+                <label className="flex h-10 w-full max-w-xs cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-border bg-card text-xs font-medium text-foreground hover:bg-muted">
+                  <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
+                  Agregar foto
+                  <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={addStagedPhotos} />
+                </label>
+              )}
+              <p className="text-xs text-muted-foreground">
+                Se cargarán al guardar · {stagedPhotos.length}/{MAX_PHOTOS} fotos
+              </p>
+            </div>
+          )}
+        </div>
       </Modal>
 
       <ConfirmDialog

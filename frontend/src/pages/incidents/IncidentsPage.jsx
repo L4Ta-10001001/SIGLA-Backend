@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { Plus, ChevronDown, Play, Check } from "lucide-react"
 import { api } from "../../lib/api"
 import { useAsync, asList } from "../../lib/useAsync"
@@ -8,6 +8,7 @@ import { PageHeader } from "../../components/PageHeader"
 import { Card, CardBody } from "../../components/Card"
 import { Button } from "../../components/Button"
 import { Field, Select, Textarea } from "../../components/Field"
+import { ImageGallery } from "../../components/ImageGallery"
 import { IncidentFormModal } from "./IncidentFormModal"
 import { priorityMeta, severityMeta, INCIDENT_STATUS_LABEL, relativeTime } from "../../lib/labUi"
 
@@ -72,6 +73,30 @@ function IncidentRow({ incident, labName, typeName, onChanged }) {
   const [solutionText, setSolutionText] = useState(incident.solution || "")
   const [statusDraft, setStatusDraft] = useState(incident.status)
   const [busy, setBusy] = useState(false)
+  const [images, setImages] = useState(null)
+  const [loadingImages, setLoadingImages] = useState(false)
+
+  useEffect(() => {
+    if (!expanded || images !== null) return
+    setLoadingImages(true)
+    api
+      .get(`/incidents/${incident.id}/images`)
+      .then((imgs) => setImages(asList(imgs)))
+      .catch(() => setImages([]))
+      .finally(() => setLoadingImages(false))
+  }, [expanded, images, incident.id])
+
+  async function handleImageUpload(file) {
+    const fd = new FormData()
+    fd.append("file", file)
+    const created = await api.post(`/incidents/${incident.id}/images`, fd)
+    setImages((prev) => [...(prev || []), created])
+  }
+
+  async function handleImageDelete(imageId) {
+    await api.del(`/incidents/${incident.id}/images/${imageId}`)
+    setImages((prev) => (prev || []).filter((img) => img.id !== imageId))
+  }
 
   async function patchStatus(status, solution) {
     setBusy(true)
@@ -155,6 +180,18 @@ function IncidentRow({ incident, labName, typeName, onChanged }) {
 
       {expanded && (
         <div className="space-y-4 border-t border-border bg-muted/30 p-4">
+          {/* Photo evidence */}
+          <div>
+            <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Fotos de evidencia
+            </h4>
+            {loadingImages || images === null ? (
+              <p className="text-sm text-muted-foreground">Cargando fotos…</p>
+            ) : (
+              <ImageGallery images={images} onUpload={handleImageUpload} onDelete={handleImageDelete} max={3} />
+            )}
+          </div>
+
           {/* Solution note */}
           <div>
             <Field label="Solución / nota de resolución">

@@ -519,7 +519,7 @@ Restriccion adicional:
 
 ## 11. Modelo de Inventario
 
-El inventario administra puestos de trabajo, categorias de equipo, equipos asociados a laboratorios y el software instalado en equipos de categoria `COMPUTER`.
+El inventario administra puestos de trabajo, categorias de equipo, equipos asociados a laboratorios y el software instalado en equipos cuya categoria soporte software.
 
 ### Entidad Puesto (`Workstation`)
 
@@ -553,6 +553,7 @@ Tabla fisica: `equipment_categories`.
 | nombre | name | VARCHAR(100) | UNIQUE, NOT NULL |
 | descripcion | description | VARCHAR(255) | NOT NULL |
 | tipo | type | VARCHAR(30) | NOT NULL, CHECK IN ('COMPUTER', 'NETWORK_DEVICE', 'PERIPHERAL', 'INDUSTRIAL_MACHINERY', 'MEDICAL_DEVICE', 'OTHER') |
+| soporta_software | supports_software | BOOLEAN | NOT NULL |
 | created_at | created_at | TIMESTAMP | NOT NULL |
 | updated_at | updated_at | TIMESTAMP | NOT NULL |
 
@@ -596,7 +597,7 @@ Restricciones adicionales:
 
 | Restriccion | Descripcion |
 | --- | --- |
-| RN-033 | Solo puede registrarse software instalado para equipos cuya categoria sea de tipo `COMPUTER`; se valida a nivel de aplicacion consultando `equipment_categories.type`. |
+| RN-033 | Solo puede registrarse software instalado para equipos cuya categoria tenga `supports_software = true`; se valida a nivel de aplicacion consultando `equipment_categories.supports_software`. |
 
 ## 12. Modelo de Incidencias
 
@@ -683,6 +684,9 @@ Tabla fisica: `laboratory_images`.
 | storage_path | storagePath | VARCHAR(500) | Ruta en Supabase Storage |
 | public_url | publicUrl | VARCHAR(1000) | URL publica o firmada |
 | created_at | createdAt | TIMESTAMP | NOT NULL |
+| is_cover | isCover | BOOLEAN | NOT NULL, DEFAULT FALSE. Como maximo una imagen por laboratorio puede ser portada (indice unico parcial `uk_laboratory_images_cover` sobre `laboratory_id` filtrado por `is_cover = TRUE`). |
+
+Migracion: `V20__add_cover_flag_to_laboratory_images.sql` agrega `is_cover` sobre la tabla creada en `V16`.
 
 ### Entidad Incident_Image
 

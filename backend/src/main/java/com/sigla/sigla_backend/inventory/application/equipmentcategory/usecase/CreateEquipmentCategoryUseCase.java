@@ -25,6 +25,10 @@ public class CreateEquipmentCategoryUseCase {
         }
 
         return EquipmentCategoryResponse.from(repository.save(
-                EquipmentCategory.create(command.name(), command.description(), command.type())));
+                EquipmentCategory.create(
+                        command.name(),
+                        command.description(),
+                        command.type(),
+                        command.supportsSoftware())));
     }
 }

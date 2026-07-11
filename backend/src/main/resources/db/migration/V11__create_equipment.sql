@@ -2,6 +2,7 @@ CREATE TABLE IF NOT EXISTS equipment_categories (
     id           UUID PRIMARY KEY,
     name         VARCHAR(100) NOT NULL,
     description  VARCHAR(255) NOT NULL,
+    supports_software BOOLEAN NOT NULL DEFAULT FALSE,
     created_at   TIMESTAMP WITH TIME ZONE NOT NULL,
     updated_at   TIMESTAMP WITH TIME ZONE NOT NULL
 );

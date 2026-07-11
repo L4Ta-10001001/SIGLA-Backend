@@ -19,7 +19,7 @@ public class ListLaboratoryImagesUseCase {
     }
 
     public List<LaboratoryImageResponse> execute(UUID laboratoryId) {
-        return laboratoryImageRepository.findByLaboratoryId(laboratoryId).stream()
+        return laboratoryImageRepository.findByLaboratoryIdOrderByCoverDescCreatedAtAsc(laboratoryId).stream()
                 .map(this::toResponse)
                 .toList();
     }
@@ -27,6 +27,6 @@ public class ListLaboratoryImagesUseCase {
     private LaboratoryImageResponse toResponse(LaboratoryImageJpaEntity entity) {
         return new LaboratoryImageResponse(entity.getId(), entity.getLaboratoryId(), entity.getFileName(),
                 entity.getContentType(), entity.getSizeBytes(), entity.getStoragePath(),
-                entity.getPublicUrl(), entity.getCreatedAt());
+                entity.getPublicUrl(), entity.getCreatedAt(), entity.isCover());
     }
 }

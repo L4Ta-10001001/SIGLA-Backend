@@ -14,6 +14,7 @@ public final class EquipmentCategoryPersistenceMapper {
                 category.name().value(),
                 category.description().value(),
                 category.type(),
+                category.supportsSoftware(),
                 category.createdAt().value(),
                 category.updatedAt().value()
         );
@@ -25,6 +26,7 @@ public final class EquipmentCategoryPersistenceMapper {
                 entity.getName(),
                 entity.getDescription(),
                 entity.getType(),
+                entity.isSupportsSoftware(),
                 DomainTimestamp.from(entity.getCreatedAt()),
                 DomainTimestamp.from(entity.getUpdatedAt())
         );

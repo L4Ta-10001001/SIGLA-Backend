@@ -15,7 +15,7 @@
  */
 
 const DB_KEY = "labora_mock_db"
-  const DB_VERSION = 7 // bump to force a reseed when the seed shape changes
+  const DB_VERSION = 9 // bump to force a reseed when the seed shape changes
 
 // ── date helpers ───────────────────────────────────────────────────────────
 function todayISO() {
@@ -360,10 +360,10 @@ function seed() {
       { id: LAB_CAT.OTHER, name: "OTHER", description: "Otros espacios", ...stamp },
     ],
     equipmentCategories: [
-      { id: EQ_CAT.COMPUTER, name: "Computador de escritorio", description: "Estaciones de trabajo", type: "COMPUTER", ...stamp },
-      { id: EQ_CAT.NETWORK, name: "Dispositivo de red", description: "Switches, routers y APs", type: "NETWORK_DEVICE", ...stamp },
-      { id: EQ_CAT.PROJECTOR, name: "Proyector", description: "Proyectores y periféricos", type: "PERIPHERAL", ...stamp },
-      { id: EQ_CAT.PERIPHERAL, name: "Periférico", description: "Teclados, ratones, monitores y otros", type: "PERIPHERAL", ...stamp },
+      { id: EQ_CAT.COMPUTER, name: "Computador de escritorio", description: "Estaciones de trabajo", type: "COMPUTER", supportsSoftware: true, ...stamp },
+      { id: EQ_CAT.NETWORK, name: "Dispositivo de red", description: "Switches, routers y APs", type: "NETWORK_DEVICE", supportsSoftware: false, ...stamp },
+      { id: EQ_CAT.PROJECTOR, name: "Proyector", description: "Proyectores y periféricos", type: "PERIPHERAL", supportsSoftware: false, ...stamp },
+      { id: EQ_CAT.PERIPHERAL, name: "Periférico", description: "Teclados, ratones, monitores y otros", type: "PERIPHERAL", supportsSoftware: false, ...stamp },
     ],
     incidentTypes: [
       { id: INC_TYPE.INCIDENT, name: "Incidencia", description: "Falla o problema reportado", ...stamp },
@@ -429,6 +429,8 @@ function seed() {
       { id: "ses-5", baseScheduleId: "bs-2", academicPeriodId: "period-2", teacherId: "user-1", subjectId: "subj-2", laboratoryId: "lab-2", date: shiftISO(1), startTime: "10:00:00", endTime: "12:00:00", registeredStudentCount: 25, attendedStudentCount: 0, status: "SCHEDULED", teacherAttendance: "NOT_RECORDED", ...stamp },
       { id: "ses-6", baseScheduleId: "bs-6", academicPeriodId: "period-2", teacherId: "user-1", subjectId: "subj-1", laboratoryId: "lab-3", date: shiftISO(-1), startTime: "11:00:00", endTime: "13:00:00", registeredStudentCount: 20, attendedStudentCount: 15, status: "FINISHED", teacherAttendance: "LATE", ...stamp },
     ],
+    laboratoryImages: [],
+    incidentImages: [],
   }
 }
 
@@ -512,6 +514,12 @@ const stationsOf = (labId) => db.workstations.filter((w) => eqId(w.laboratoryId,
 const equipmentOf = (labId) => db.equipment.filter((e) => eqId(e.laboratoryId, labId))
 const incidentsOf = (labId) => db.incidents.filter((i) => eqId(i.laboratoryId, labId))
 const softwareOf = (equipmentId) => db.installedSoftware.filter((s) => eqId(s.equipmentId, equipmentId))
+/** A laboratory's images, cover first (falls back to upload order). */
+function laboratoryImagesOf(labId) {
+  return db.laboratoryImages
+    .filter((img) => eqId(img.laboratoryId, labId))
+    .sort((a, b) => (b.isCover ? 1 : 0) - (a.isCover ? 1 : 0) || String(a.createdAt).localeCompare(String(b.createdAt)))
+}
 const ACTIVE_INCIDENT = (i) => i.status === "OPEN" || i.status === "IN_PROGRESS"
 
 /** Compact inventory summary for the public status endpoint (null when no stations). */
@@ -913,6 +921,48 @@ function route(method, path, query, body) {
     lab.updatedAt = nowISO()
     return lab
   }
+  m = p.match(/^\/laboratories\/([^/]+)\/images\/([^/]+)\/cover$/)
+  if (m && method === "PATCH") {
+    if (!labOf(m[1])) notFound()
+    const target = db.laboratoryImages.find((img) => eqId(img.id, m[2]) && eqId(img.laboratoryId, m[1]))
+    if (!target) notFound()
+    db.laboratoryImages.forEach((img) => {
+      if (eqId(img.laboratoryId, m[1])) img.isCover = eqId(img.id, m[2])
+    })
+    return laboratoryImagesOf(m[1])
+  }
+  m = p.match(/^\/laboratories\/([^/]+)\/images\/([^/]+)$/)
+  if (m && method === "DELETE") {
+    const idx = db.laboratoryImages.findIndex((img) => eqId(img.id, m[2]) && eqId(img.laboratoryId, m[1]))
+    if (idx === -1) notFound()
+    db.laboratoryImages.splice(idx, 1)
+    return "Imagen de laboratorio eliminada correctamente"
+  }
+  m = p.match(/^\/laboratories\/([^/]+)\/images$/)
+  if (m) {
+    if (!labOf(m[1])) notFound()
+    if (method === "GET") {
+      return laboratoryImagesOf(m[1])
+    }
+    if (method === "POST") {
+      if (!body || !body.dataUrl) badRequest("No se recibió ningún archivo.")
+      const existing = db.laboratoryImages.filter((img) => eqId(img.laboratoryId, m[1]))
+      if (existing.length >= 3) badRequest("El laboratorio solo puede tener hasta 3 imágenes.")
+      const record = {
+        id: uid("labimg"),
+        laboratoryId: m[1],
+        fileName: body.fileName || "photo",
+        contentType: body.contentType || "image/*",
+        sizeBytes: body.sizeBytes || null,
+        storagePath: `laboratories/${m[1]}/${body.fileName || "photo"}`,
+        publicUrl: body.dataUrl,
+        createdAt: nowISO(),
+        isCover: existing.length === 0,
+      }
+      db.laboratoryImages.push(record)
+      return record
+    }
+  }
   if (p === "/laboratories") {
     if (method === "GET") {
       let list = db.laboratories
@@ -986,7 +1036,7 @@ function route(method, path, query, body) {
       if (query.status) list = list.filter((w) => w.status === query.status)
       return list
     }
-    if (method === "POST") return crud("workstations", method, null, body)
+    if (method === "POST") return crud("workstations", method, null, { status: "ACTIVE", ...body })
   }
   m = p.match(/^\/workstations\/([^/]+)\/status$/)
   if (m && method === "PATCH") {
@@ -1004,6 +1054,12 @@ function route(method, path, query, body) {
   if (m && method === "GET") {
     return softwareOf(m[1])
   }
+
+  // Installed software ----------------------------------------------------------
+  if (p === "/installed-software") return crud("installedSoftware", method, null, body)
+  m = p.match(/^\/installed-software\/(.+)$/)
+  if (m) return crud("installedSoftware", method, m[1], body)
+
   if (p === "/equipment") {
     if (method === "GET") {
       let list = db.equipment
@@ -1023,9 +1079,8 @@ function route(method, path, query, body) {
         laboratoryId,
         workstationId: body.workstationId || null,
         categoryId: body.categoryId || null,
-        // Free-text category (used when "Other…" is chosen without a catalog id).
         categoryName: body.categoryName || null,
-        code: `EQ-${labNum}-${String(seq).padStart(3, "0")}`,
+        code: body.code || `EQ-${labNum}-${String(seq).padStart(3, "0")}`,
         name: body.name || "",
         status: body.status || "ACTIVE",
         createdAt: ts,
@@ -1088,6 +1143,37 @@ function route(method, path, query, body) {
       return record
     }
   }
+  m = p.match(/^\/incidents\/([^/]+)\/images\/([^/]+)$/)
+  if (m && method === "DELETE") {
+    const idx = db.incidentImages.findIndex((img) => eqId(img.id, m[2]) && eqId(img.incidentId, m[1]))
+    if (idx === -1) notFound()
+    db.incidentImages.splice(idx, 1)
+    return "Imagen de incidencia eliminada correctamente"
+  }
+  m = p.match(/^\/incidents\/([^/]+)\/images$/)
+  if (m) {
+    if (!db.incidents.some((i) => eqId(i.id, m[1]))) notFound()
+    if (method === "GET") {
+      return db.incidentImages.filter((img) => eqId(img.incidentId, m[1]))
+    }
+    if (method === "POST") {
+      if (!body || !body.dataUrl) badRequest("No se recibió ningún archivo.")
+      const existing = db.incidentImages.filter((img) => eqId(img.incidentId, m[1]))
+      if (existing.length >= 3) badRequest("La incidencia solo puede tener hasta 3 imágenes.")
+      const record = {
+        id: uid("incimg"),
+        incidentId: m[1],
+        fileName: body.fileName || "photo",
+        contentType: body.contentType || "image/*",
+        sizeBytes: body.sizeBytes || null,
+        storagePath: `incidents/${m[1]}/${body.fileName || "photo"}`,
+        publicUrl: body.dataUrl,
+        createdAt: nowISO(),
+      }
+      db.incidentImages.push(record)
+      return record
+    }
+  }
   m = p.match(/^\/incidents\/(.+)$/)
   if (m) return crud("incidents", method, m[1], body)
 
@@ -1122,6 +1208,25 @@ function route(method, path, query, body) {
     db.incidents.push(record)
     return publicIncident(record)
   }
+  m = p.match(/^\/public\/incidents\/([^/]+)\/images$/)
+  if (m && method === "POST") {
+    if (!db.incidents.some((i) => eqId(i.id, m[1]))) notFound()
+    if (!body || !body.dataUrl) badRequest("No se recibió ningún archivo.")
+    const existing = db.incidentImages.filter((img) => eqId(img.incidentId, m[1]))
+    if (existing.length >= 3) badRequest("La incidencia solo puede tener hasta 3 imágenes.")
+    const record = {
+      id: uid("incimg"),
+      incidentId: m[1],
+      fileName: body.fileName || "photo",
+      contentType: body.contentType || "image/*",
+      sizeBytes: body.sizeBytes || null,
+      storagePath: `incidents/${m[1]}/${body.fileName || "photo"}`,
+      publicUrl: body.dataUrl,
+      createdAt: nowISO(),
+    }
+    db.incidentImages.push(record)
+    return record
+  }
   m = p.match(/^\/public\/faculties\/([^/]+)\/academic-programs$/)
   if (m && method === "GET") {
     return db.academicPrograms.filter((ap) => eqId(ap.facultyId, m[1]))
@@ -1142,8 +1247,7 @@ function route(method, path, query, body) {
   m = p.match(/^\/public\/laboratories\/([^/]+)\/images$/)
   if (m && method === "GET") {
     if (!labOf(m[1])) notFound()
-    // No demo images seeded yet; the card shows its category placeholder instead.
-    return []
+    return laboratoryImagesOf(m[1])
   }
   if (p === "/public/laboratories/status" && method === "GET") {
     const today = query.date || todayISO()
@@ -1205,6 +1309,7 @@ function route(method, path, query, body) {
         buildingName: lab.buildingName ?? null,
         floor: lab.floor ?? null,
         locationDescription: lab.locationDescription ?? null,
+        coverImageUrl: laboratoryImagesOf(lab.id)[0]?.publicUrl ?? null,
         currentSession: buildSession(current, true),
         nextSession: buildSession(next, false),
         inventorySummary: inventorySummaryFor(lab.id),

@@ -42,6 +42,8 @@ import com.sigla.sigla_backend.inventory.infrastructure.out.persistence.equipmen
 import com.sigla.sigla_backend.inventory.infrastructure.out.persistence.equipmentcategory.EquipmentCategoryJpaEntity;
 import com.sigla.sigla_backend.inventory.infrastructure.out.persistence.equipmentcategory.EquipmentCategoryJpaRepository;
 import com.sigla.sigla_backend.inventory.infrastructure.out.persistence.installedsoftware.InstalledSoftwareJpaRepository;
+import com.sigla.sigla_backend.laboratory.infrastructure.out.persistence.image.LaboratoryImageJpaEntity;
+import com.sigla.sigla_backend.laboratory.infrastructure.out.persistence.image.LaboratoryImageJpaRepository;
 import com.sigla.sigla_backend.inventory.infrastructure.out.persistence.workstation.WorkstationJpaEntity;
 import com.sigla.sigla_backend.inventory.infrastructure.out.persistence.workstation.WorkstationJpaRepository;
 import com.sigla.sigla_backend.laboratory.domain.model.LaboratoryStatus;
@@ -72,6 +74,7 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
     private final BuildingJpaRepository buildingRepository;
     private final EquipmentCategoryJpaRepository equipmentCategoryRepository;
     private final InstalledSoftwareJpaRepository installedSoftwareRepository;
+    private final LaboratoryImageJpaRepository laboratoryImageRepository;
 
     public PublicStatusPersistenceAdapter(
             LaboratoryJpaRepository laboratoryRepository,
@@ -86,7 +89,8 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
             LaboratoryCategoryJpaRepository laboratoryCategoryRepository,
             BuildingJpaRepository buildingRepository,
             EquipmentCategoryJpaRepository equipmentCategoryRepository,
-            InstalledSoftwareJpaRepository installedSoftwareRepository) {
+            InstalledSoftwareJpaRepository installedSoftwareRepository,
+            LaboratoryImageJpaRepository laboratoryImageRepository) {
         this.laboratoryRepository = laboratoryRepository;
         this.sessionRepository = sessionRepository;
         this.workstationRepository = workstationRepository;
@@ -100,6 +104,7 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
         this.buildingRepository = buildingRepository;
         this.installedSoftwareRepository = installedSoftwareRepository;
         this.equipmentCategoryRepository = equipmentCategoryRepository;
+        this.laboratoryImageRepository = laboratoryImageRepository;
     }
 
     @Override
@@ -137,6 +142,11 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
         var facultyNameById = facultyNameById();
         var categoryNameById = categoryNameById();
         var buildingNameById = buildingNameById();
+        var coverImageUrlByLaboratoryId = laboratoryImageRepository.findAll().stream()
+                .filter(image -> laboratoryIdsInPage.contains(image.getLaboratoryId()))
+                .collect(Collectors.groupingBy(
+                        LaboratoryImageJpaEntity::getLaboratoryId,
+                        Collectors.collectingAndThen(Collectors.toList(), this::pickCoverUrl)));
 
         var content = pageOfLaboratories.stream()
                 .map(laboratory -> toLaboratoryStatus(
@@ -150,6 +160,7 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
                         facultyNameById.get(laboratory.getFacultyId()),
                         categoryNameById.get(laboratory.getCategoryId()),
                         laboratory.getBuildingId() == null ? null : buildingNameById.get(laboratory.getBuildingId()),
+                        coverImageUrlByLaboratoryId.get(laboratory.getId()),
                         now))
                 .toList();
 
@@ -273,6 +284,7 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
             String facultyName,
             String categoryName,
             String buildingName,
+            String coverImageUrl,
             LocalTime now) {
 
         var currentSession = resolveCurrentSession(laboratory, todaySessions, now);
@@ -291,12 +303,23 @@ public class PublicStatusPersistenceAdapter implements PublicStatusQueryReposito
                 buildingName,
                 laboratory.getFloor(),
                 laboratory.getLocationDescription(),
+                coverImageUrl,
                 currentSession == null ? null
                         : toCurrentSessionResponse(currentSession, subjectNameById, teacherNameById, teacherImageUrlById),
                 nextSession == null ? null
                         : toNextSessionResponse(nextSession, subjectNameById, teacherNameById, teacherImageUrlById),
                 workstations.isEmpty() ? null : toInventorySummary(workstations),
                 incidents.isEmpty() ? PublicIncidentSummaryResponse.empty() : toIncidentSummary(incidents));
+    }
+
+    /** Cover photo: the image explicitly marked as cover, or the earliest uploaded one. */
+    private String pickCoverUrl(List<LaboratoryImageJpaEntity> images) {
+        return images.stream()
+                .sorted(Comparator.comparing(LaboratoryImageJpaEntity::isCover).reversed()
+                        .thenComparing(LaboratoryImageJpaEntity::getCreatedAt))
+                .map(LaboratoryImageJpaEntity::getPublicUrl)
+                .findFirst()
+                .orElse(null);
     }
 
     private SessionJpaEntity resolveCurrentSession(

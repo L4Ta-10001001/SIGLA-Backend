@@ -10,6 +10,8 @@ public interface LaboratoryImageJpaRepository extends JpaRepository<LaboratoryIm
 
     List<LaboratoryImageJpaEntity> findByLaboratoryId(UUID laboratoryId);
 
+    List<LaboratoryImageJpaEntity> findByLaboratoryIdOrderByCoverDescCreatedAtAsc(UUID laboratoryId);
+
     long countByLaboratoryId(UUID laboratoryId);
 
     Optional<LaboratoryImageJpaEntity> findByIdAndLaboratoryId(UUID id, UUID laboratoryId);

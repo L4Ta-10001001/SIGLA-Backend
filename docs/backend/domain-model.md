@@ -394,6 +394,7 @@ Ejemplos: computadora, dispositivo de red, maquinaria pesada, equipo odontologic
 | nombre | name | Nombre de la categoria. |
 | descripcion | description | Descripcion de la categoria. |
 | tipo | type | COMPUTER, NETWORK_DEVICE, PERIPHERAL, INDUSTRIAL_MACHINERY, MEDICAL_DEVICE u OTHER. |
+| soportaSoftware | supportsSoftware | Indica si los equipos de esta categoria pueden administrar software instalado. |
 | createdAt | createdAt | Fecha de creacion. |
 | updatedAt | updatedAt | Fecha de actualizacion. |
 
@@ -425,7 +426,7 @@ Relaciones:
 
 ### 10.4 Software Instalado (`InstalledSoftware`)
 
-Representa el software disponible en un equipo cuya categoria sea de tipo `COMPUTER`.
+Representa el software disponible en un equipo cuya categoria tenga soporte de software habilitado.
 
 | Atributo | Traduccion tecnica | Descripcion |
 | --- | --- | --- |
@@ -440,7 +441,7 @@ Relaciones:
 
 | Relacion | Descripcion |
 | --- | --- |
-| Software Instalado N:1 Equipo | Todo software instalado pertenece a un unico equipo, y solo puede registrarse si la categoria del equipo es de tipo COMPUTER. |
+| Software Instalado N:1 Equipo | Todo software instalado pertenece a un unico equipo, y solo puede registrarse si la categoria del equipo soporta software. |
 
 ## 11. Gestion de Incidencias
 

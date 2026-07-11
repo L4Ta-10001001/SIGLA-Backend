@@ -11,5 +11,6 @@ public record LaboratoryImageResponse(
         long sizeBytes,
         String storagePath,
         String publicUrl,
-        Instant createdAt) {
+        Instant createdAt,
+        boolean isCover) {
 }

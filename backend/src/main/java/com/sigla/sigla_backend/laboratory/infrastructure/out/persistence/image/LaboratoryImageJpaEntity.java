@@ -36,11 +36,14 @@ public class LaboratoryImageJpaEntity {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    @Column(name = "is_cover", nullable = false)
+    private boolean cover;
+
     protected LaboratoryImageJpaEntity() {
     }
 
     public LaboratoryImageJpaEntity(UUID id, UUID laboratoryId, String fileName, String contentType, long sizeBytes,
-                                    String storagePath, String publicUrl, Instant createdAt) {
+                                    String storagePath, String publicUrl, Instant createdAt, boolean cover) {
         this.id = id;
         this.laboratoryId = laboratoryId;
         this.fileName = fileName;
@@ -49,6 +52,7 @@ public class LaboratoryImageJpaEntity {
         this.storagePath = storagePath;
         this.publicUrl = publicUrl;
         this.createdAt = createdAt;
+        this.cover = cover;
     }
 
     public UUID getId() { return id; }
@@ -59,4 +63,6 @@ public class LaboratoryImageJpaEntity {
     public String getStoragePath() { return storagePath; }
     public String getPublicUrl() { return publicUrl; }
     public Instant getCreatedAt() { return createdAt; }
+    public boolean isCover() { return cover; }
+    public void setCover(boolean cover) { this.cover = cover; }
 }

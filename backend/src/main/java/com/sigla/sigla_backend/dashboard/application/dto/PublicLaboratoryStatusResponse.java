@@ -17,6 +17,7 @@ public record PublicLaboratoryStatusResponse(
         String buildingName,
         Integer floor,
         String locationDescription,
+        String coverImageUrl,
         PublicCurrentSessionResponse currentSession,
         PublicNextSessionResponse nextSession,
         PublicInventorySummaryResponse inventorySummary,

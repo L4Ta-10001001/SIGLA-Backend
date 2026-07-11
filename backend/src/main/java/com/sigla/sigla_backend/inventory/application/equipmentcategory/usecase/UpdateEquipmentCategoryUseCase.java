@@ -29,7 +29,7 @@ public class UpdateEquipmentCategoryUseCase {
             throw new EquipmentCategoryAlreadyExistsException(command.name());
         }
 
-        category.update(command.name(), command.description(), command.type());
+        category.update(command.name(), command.description(), command.type(), command.supportsSoftware());
         return EquipmentCategoryResponse.from(repository.save(category));
     }
 }

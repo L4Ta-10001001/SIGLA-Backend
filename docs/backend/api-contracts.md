@@ -426,8 +426,9 @@ No se puede eliminar un edificio con laboratorios asociados. `totalFloors` es op
 | PATCH  | `/api/v1/laboratories/{id}/status`           | Actualiza el estado del laboratorio. | Path: `id` UUID + `UpdateLaboratoryStatusRequest`    | `200 OK` + `LaboratoryResponse`                              |
 | DELETE | `/api/v1/laboratories/{id}`                  | Elimina un laboratorio.              | Path: `id` UUID.                                     | `200 OK` + `"Laboratorio eliminado correctamente"`           |
 | POST   | `/api/v1/laboratories/{id}/images`           | Carga una imagen del laboratorio.    | Path: `id` UUID + multipart `file`.                  | `200 OK` + `LaboratoryImageResponse`                         |
-| GET    | `/api/v1/laboratories/{id}/images`           | Lista imagenes del laboratorio.      | Path: `id` UUID.                                     | `200 OK` + `LaboratoryImageResponse[]`                       |
+| GET    | `/api/v1/laboratories/{id}/images`           | Lista imagenes del laboratorio, portada primero.  | Path: `id` UUID.                        | `200 OK` + `LaboratoryImageResponse[]`                       |
 | DELETE | `/api/v1/laboratories/{id}/images/{imageId}` | Elimina una imagen del laboratorio.  | Path: `id` UUID + `imageId` UUID.                    | `200 OK` + `"Imagen de laboratorio eliminada correctamente"` |
+| PATCH  | `/api/v1/laboratories/{id}/images/{imageId}/cover` | Marca una imagen como portada del laboratorio (las demas se desmarcan). | Path: `id` UUID + `imageId` UUID. | `200 OK` + `LaboratoryImageResponse[]` (lista actualizada, portada primero) |
 
 ### LaboratoryImageResponse
 
@@ -440,9 +441,12 @@ No se puede eliminar un edificio con laboratorios asociados. `totalFloors` es op
   "sizeBytes": 0,
   "storagePath": "string",
   "publicUrl": "string",
-  "createdAt": "timestamp"
+  "createdAt": "timestamp",
+  "isCover": false
 }
 ```
+
+La primera imagen cargada para un laboratorio se marca como portada (`isCover: true`) automaticamente; un administrador puede cambiarla luego con el endpoint `PATCH .../cover`. `GET /api/v1/laboratories/{id}/images` siempre devuelve la portada en la posicion 0.
 
 ### CreateLaboratoryRequest / UpdateLaboratoryRequest
 
@@ -647,6 +651,7 @@ No se puede eliminar un edificio con laboratorios asociados. `totalFloors` es op
   "name": "string",
   "description": "string",
   "type": "COMPUTER | NETWORK_DEVICE | PERIPHERAL | INDUSTRIAL_MACHINERY | MEDICAL_DEVICE | OTHER",
+  "supportsSoftware": true,
   "createdAt": "timestamp",
   "updatedAt": "timestamp"
 }
@@ -666,9 +671,12 @@ No se puede eliminar un edificio con laboratorios asociados. `totalFloors` es op
 {
   "name": "string",
   "description": "string",
-  "type": "COMPUTER | NETWORK_DEVICE | PERIPHERAL | INDUSTRIAL_MACHINERY | MEDICAL_DEVICE | OTHER"
+  "type": "COMPUTER | NETWORK_DEVICE | PERIPHERAL | INDUSTRIAL_MACHINERY | MEDICAL_DEVICE | OTHER",
+  "supportsSoftware": true
 }
 ```
+
+`supportsSoftware` indica si los equipos asociados a la categoria pueden administrar software instalado mediante los endpoints de `InstalledSoftware`. Si es `false`, el backend debe rechazar la creacion o actualizacion de software instalado para equipos de esa categoria.
 
 ### EquipmentResponse
 
@@ -987,6 +995,7 @@ Los endpoints bajo `/api/v1/public` no requieren autenticacion (`permitAll`), a 
   "buildingName": "string | null",
   "floor": 2,
   "locationDescription": "string | null",
+  "coverImageUrl": "string | null",
   "currentSession": {
     "subjectId": "uuid",
     "subject": "string",
@@ -1023,7 +1032,7 @@ Los endpoints bajo `/api/v1/public` no requieren autenticacion (`permitAll`), a 
 }
 ```
 
-`currentSession` es `null` si el laboratorio esta `UNDER_MAINTENANCE` o `CLOSED`, o si no hay ninguna sesion en curso. `inventorySummary` es `null` si el laboratorio no tiene puestos de trabajo registrados (por ejemplo, un aula teorica). `incidentSummary` siempre se devuelve, con ceros si no hay incidencias. `attendedStudentCount` y `teacherAttendance` reflejan la asistencia real registrada para la sesion en curso (los mismos valores que gestiona el panel autenticado de sesiones). `facultyName` y `categoryName` viajan resueltos junto a sus respectivos id, para que el cliente no necesite cruzarlos por separado contra `/public/faculties` o `/public/laboratory-categories`.
+`currentSession` es `null` si el laboratorio esta `UNDER_MAINTENANCE` o `CLOSED`, o si no hay ninguna sesion en curso. `inventorySummary` es `null` si el laboratorio no tiene puestos de trabajo registrados (por ejemplo, un aula teorica). `incidentSummary` siempre se devuelve, con ceros si no hay incidencias. `attendedStudentCount` y `teacherAttendance` reflejan la asistencia real registrada para la sesion en curso (los mismos valores que gestiona el panel autenticado de sesiones). `facultyName` y `categoryName` viajan resueltos junto a sus respectivos id, para que el cliente no necesite cruzarlos por separado contra `/public/faculties` o `/public/laboratory-categories`. `coverImageUrl` es la `publicUrl` de la imagen marcada como portada del laboratorio (o la mas antigua si ninguna esta marcada), o `null` si el laboratorio no tiene imagenes; se calcula en bloque para toda la pagina de resultados, sin requerir una llamada adicional a `/laboratories/{labId}/images` para mostrar la foto de portada.
 
 El parametro opcional `date` permite consultar el estado de los laboratorios en una fecha distinta a hoy; si se omite, se usa la fecha actual. `currentSession` y `nextSession` representan un indicador **en vivo** (que sesion esta pasando ahora mismo) y por lo tanto solo se calculan cuando `date` es hoy — para cualquier otra fecha (pasada o futura) ambos quedan en `null`, sin inventar un sustituto. Para consultar que sesiones hay programadas en una fecha especifica (incluyendo quien ocupa un horario puntual), usar `/api/v1/public/sessions?date=` en su lugar, que si esta disenado para cualquier fecha.
 
@@ -1124,12 +1133,13 @@ Todos los campos son obligatorios salvo `equipmentId` y `workstationId`; si se e
 | GET    | `/api/v1/public/laboratories/{labId}/images`              | Imagenes del laboratorio (delega en el mismo use case que `/laboratories/{id}/images`, sin requerir autenticacion). | Path: `labId` UUID.     | `200 OK` + `LaboratoryImageResponse[]`         |
 | GET    | `/api/v1/public/incident-types`                          | Lista tipos de incidencia (delega en el mismo use case que `/incident-types`).              | No requiere body.       | `200 OK` + `IncidentTypeResponse[]`            |
 | POST   | `/api/v1/public/incidents`                               | Registra una incidencia o solicitud publica, sin autenticacion.                             | `PublicCreateIncidentRequest` | `201 Created` + `IncidentResponse`        |
+| POST   | `/api/v1/public/incidents/{incidentId}/images`           | Carga una imagen de evidencia para un reporte publico (delega en `UploadIncidentImageUseCase`, mismo limite de 3 imagenes que el endpoint autenticado). | Path: `incidentId` UUID + multipart `file`. | `201 Created` + `IncidentImageResponse` |
 | GET    | `/api/v1/public/faculties`                               | Lista facultades (delega en el mismo use case que `/faculties`).                            | No requiere body.       | `200 OK` + `FacultyResponse[]`                 |
 | GET    | `/api/v1/public/subjects`                                | Lista materias (delega en el mismo use case que `/subjects`).                               | No requiere body.       | `200 OK` + `SubjectResponse[]`                 |
 | GET    | `/api/v1/public/faculties/{facultyId}/academic-programs` | Lista carreras por facultad.                                                                | Path: `facultyId` UUID. | `200 OK` + `AcademicProgramResponse[]`         |
 | GET    | `/api/v1/public/laboratory-categories`                   | Lista categorias de laboratorio.                                                            | No requiere body.       | `200 OK` + `LaboratoryCategoryResponse[]`      |
 
-Todos los `GET` bajo `/api/v1/public/**` son publicos (`permitAll`). `POST /api/v1/public/incidents` es la unica escritura publica habilitada en `SecurityConfig`; el resto de metodos de escritura siguen requiriendo autenticacion.
+Todos los `GET` bajo `/api/v1/public/**` son publicos (`permitAll`). `POST /api/v1/public/incidents` y `POST /api/v1/public/incidents/{incidentId}/images` son las unicas escrituras publicas habilitadas en `SecurityConfig`; el resto de metodos de escritura siguen requiriendo autenticacion.
 
 ### PagedResponse&lt;T&gt;
 
