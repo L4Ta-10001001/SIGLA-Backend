@@ -72,7 +72,8 @@ export function LabStatusCard({ lab, compact = false, fetchInventory, fetchIncid
       ? Math.min(100, Math.round((session.totalStudents / lab.capacity) * 100))
       : 0
 
-  const showFooter = Boolean(invSummary) || activeIncidents > 0
+  const showFooter =
+    Boolean(invSummary) || activeIncidents > 0 || (compact && Boolean(fetchInventory || fetchIncidents))
 
   async function loadDetails(which) {
     if (which === "equipment" && canEquip && inv == null && fetchInventory) {

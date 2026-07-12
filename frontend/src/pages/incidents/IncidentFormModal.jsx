@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react"
+import { ImagePlus, X } from "lucide-react"
 import { api } from "../../lib/api"
 import { asList } from "../../lib/useAsync"
 import { useToast } from "../../context/ToastContext"
 import { Modal } from "../../components/Modal"
 import { Button } from "../../components/Button"
 import { Field, Select, Textarea } from "../../components/Field"
+
+const MAX_PHOTOS = 3
 
 const SEVERITIES = [
   { value: "MINOR", label: "Menor" },
@@ -47,12 +50,37 @@ export function IncidentFormModal({ open, onClose, onCreated, labs = [], initial
   const [equipment, setEquipment] = useState([])
   const [incidentTypes, setIncidentTypes] = useState([])
   const [saving, setSaving] = useState(false)
+  // Staged photos: uploaded after the incident exists (POST /incidents returns its id).
+  const [stagedPhotos, setStagedPhotos] = useState([]) // [{ file, previewUrl }]
 
   // Reset the form each time the modal opens (picking up new prefilled values).
   useEffect(() => {
-    if (open) setForm(blankForm(initial))
+    if (open) {
+      setForm(blankForm(initial))
+      setStagedPhotos((prev) => {
+        prev.forEach((p) => URL.revokeObjectURL(p.previewUrl))
+        return []
+      })
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initial.laboratoryId, initial.workstationId, initial.equipmentId])
+
+  function addStagedPhotos(e) {
+    const files = Array.from(e.target.files || [])
+    e.target.value = ""
+    if (!files.length) return
+    setStagedPhotos((prev) =>
+      [...prev, ...files.map((file) => ({ file, previewUrl: URL.createObjectURL(file) }))].slice(0, MAX_PHOTOS),
+    )
+  }
+
+  function removeStagedPhoto(index) {
+    setStagedPhotos((prev) => {
+      const removed = prev[index]
+      if (removed) URL.revokeObjectURL(removed.previewUrl)
+      return prev.filter((_, i) => i !== index)
+    })
+  }
 
   // Load incident types once the modal opens.
   useEffect(() => {
@@ -103,7 +131,7 @@ export function IncidentFormModal({ open, onClose, onCreated, labs = [], initial
     if (!form.laboratoryId || !form.description.trim()) return
     setSaving(true)
     try {
-      await api.post("/incidents", {
+      const created = await api.post("/incidents", {
         laboratoryId: form.laboratoryId,
         workstationId: form.workstationId || null,
         equipmentId: form.equipmentId || null,
@@ -112,6 +140,17 @@ export function IncidentFormModal({ open, onClose, onCreated, labs = [], initial
         description: form.description.trim(),
         priority: form.priority,
       })
+      if (created?.id) {
+        for (const { file } of stagedPhotos) {
+          try {
+            const fd = new FormData()
+            fd.append("file", file)
+            await api.post(`/incidents/${created.id}/images`, fd)
+          } catch {
+            // Best-effort: the incident itself was already created successfully.
+          }
+        }
+      }
       toast.success("Incidencia registrada correctamente.")
       onClose?.()
       onCreated?.()
@@ -229,6 +268,53 @@ export function IncidentFormModal({ open, onClose, onCreated, labs = [], initial
             onChange={(e) => set("description", e.target.value)}
           />
         </Field>
+
+        <div className="border-t border-border pt-4">
+          <h4 className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            Fotos de evidencia
+          </h4>
+          <p className="mb-2 text-xs text-muted-foreground">
+            Las fotos se cargarán al registrar la incidencia.
+          </p>
+          <div className="space-y-2">
+            {stagedPhotos.length > 0 && (
+              <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                {stagedPhotos.map((p, index) => (
+                  <div
+                    key={p.previewUrl}
+                    className="group relative aspect-square overflow-hidden rounded-lg border border-border"
+                  >
+                    <img src={p.previewUrl} alt={p.file.name} className="h-full w-full object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => removeStagedPhoto(index)}
+                      className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-opacity group-hover:opacity-100"
+                      aria-label="Quitar foto"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+            {stagedPhotos.length < MAX_PHOTOS && (
+              <label className="flex h-10 w-full max-w-xs cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-border bg-card text-xs font-medium text-foreground hover:bg-muted">
+                <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
+                Agregar foto
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  multiple
+                  className="hidden"
+                  onChange={addStagedPhotos}
+                />
+              </label>
+            )}
+            <p className="text-xs text-muted-foreground">
+              {stagedPhotos.length}/{MAX_PHOTOS} fotos · JPG, PNG o WEBP
+            </p>
+          </div>
+        </div>
       </form>
     </Modal>
   )
